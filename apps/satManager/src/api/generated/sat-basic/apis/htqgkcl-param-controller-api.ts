@@ -33,7 +33,8 @@ import type { QueryHtqgkclParamDto } from '../models';
 export const HtqgkclParamControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 分页查询天气参数列表
+         * @summary 天气参数列表（分页）
          * @param {QueryHtqgkclParamDto} queryHtqgkclParamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -68,7 +69,8 @@ export const HtqgkclParamControllerApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * 
+         * 上传并解析天气参数XML文件导入参数
+         * @summary 解析天气参数文件
          * @param {File} file 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -113,7 +115,8 @@ export const HtqgkclParamControllerApiFp = function(configuration?: Configuratio
     const localVarAxiosParamCreator = HtqgkclParamControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 分页查询天气参数列表
+         * @summary 天气参数列表（分页）
          * @param {QueryHtqgkclParamDto} queryHtqgkclParamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -125,7 +128,8 @@ export const HtqgkclParamControllerApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 上传并解析天气参数XML文件导入参数
+         * @summary 解析天气参数文件
          * @param {File} file 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -146,7 +150,8 @@ export const HtqgkclParamControllerApiFactory = function (configuration?: Config
     const localVarFp = HtqgkclParamControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 分页查询天气参数列表
+         * @summary 天气参数列表（分页）
          * @param {QueryHtqgkclParamDto} queryHtqgkclParamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -155,7 +160,8 @@ export const HtqgkclParamControllerApiFactory = function (configuration?: Config
             return localVarFp.htqgkclParamControllerListPage(queryHtqgkclParamDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 上传并解析天气参数XML文件导入参数
+         * @summary 解析天气参数文件
          * @param {File} file 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -171,7 +177,8 @@ export const HtqgkclParamControllerApiFactory = function (configuration?: Config
  */
 export interface HtqgkclParamControllerApiInterface {
     /**
-     * 
+     * 分页查询天气参数列表
+     * @summary 天气参数列表（分页）
      * @param {QueryHtqgkclParamDto} queryHtqgkclParamDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -179,7 +186,8 @@ export interface HtqgkclParamControllerApiInterface {
     htqgkclParamControllerListPage(queryHtqgkclParamDto: QueryHtqgkclParamDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBHtqgkclParam>;
 
     /**
-     * 
+     * 上传并解析天气参数XML文件导入参数
+     * @summary 解析天气参数文件
      * @param {File} file 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -193,7 +201,8 @@ export interface HtqgkclParamControllerApiInterface {
  */
 export class HtqgkclParamControllerApi extends BaseAPI implements HtqgkclParamControllerApiInterface {
     /**
-     * 
+     * 分页查询天气参数列表
+     * @summary 天气参数列表（分页）
      * @param {QueryHtqgkclParamDto} queryHtqgkclParamDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -203,7 +212,8 @@ export class HtqgkclParamControllerApi extends BaseAPI implements HtqgkclParamCo
     }
 
     /**
-     * 
+     * 上传并解析天气参数XML文件导入参数
+     * @summary 解析天气参数文件
      * @param {File} file 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

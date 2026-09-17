@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **description** | **string** |  | [optional] [default to undefined]
 **bitMark** | **string** |  | [optional] [default to undefined]
 **isPassing** | **boolean** |  | [optional] [default to undefined]
+**aos** | **boolean** |  | [optional] [default to undefined]
 **currentElevation** | **number** |  | [optional] [default to undefined]
 **needStationDetails** | **boolean** |  | [optional] [default to undefined]
 **stationDetails** | [**Array&lt;RStationDetail&gt;**](RStationDetail.md) |  | [optional] [default to undefined]
@@ -59,6 +60,7 @@ const instance: BStation = {
     description,
     bitMark,
     isPassing,
+    aos,
     currentElevation,
     needStationDetails,
     stationDetails,

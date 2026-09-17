@@ -20,8 +20,8 @@ Name | Type | Description | Notes
 **lastGnssData** | **string** |  | [optional] [default to undefined]
 **msg** | **string** |  | [optional] [default to undefined]
 **orbitalElements** | [**OrbitalElements**](OrbitalElements.md) |  | [optional] [default to undefined]
-**semiMajorAxisM** | **number** |  | [optional] [default to undefined]
 **j2000Orbit** | **string** |  | [optional] [default to undefined]
+**semiMajorAxisM** | **number** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -44,8 +44,8 @@ const instance: BAlnesMeanOrbit = {
     lastGnssData,
     msg,
     orbitalElements,
-    semiMajorAxisM,
     j2000Orbit,
+    semiMajorAxisM,
 };
 ```
 

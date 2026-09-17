@@ -14,10 +14,25 @@
 
 
 
+/**
+ * 规则参数配置
+ */
 export interface RuleParamVo {
+    /**
+     * 参数代号
+     */
     'paramCode'?: string;
+    /**
+     * 参数ID
+     */
     'paramId'?: string;
+    /**
+     * 判定类型
+     */
     'ruleType'?: RuleParamVoRuleTypeEnum;
+    /**
+     * 判定值数组
+     */
     'values'?: Array<string>;
 }
 

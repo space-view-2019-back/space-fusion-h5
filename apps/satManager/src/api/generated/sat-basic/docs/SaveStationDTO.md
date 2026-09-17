@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **managerMobile** | **string** |  | [optional] [default to undefined]
 **description** | **string** |  | [optional] [default to undefined]
 **bitMark** | **string** |  | [default to undefined]
+**aos** | **boolean** |  | [optional] [default to undefined]
 **stationDetails** | [**Array&lt;SaveStationDetailDTO&gt;**](SaveStationDetailDTO.md) |  | [default to undefined]
 
 ## Example
@@ -39,6 +40,7 @@ const instance: SaveStationDTO = {
     managerMobile,
     description,
     bitMark,
+    aos,
     stationDetails,
 };
 ```

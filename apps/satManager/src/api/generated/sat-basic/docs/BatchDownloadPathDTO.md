@@ -1,12 +1,13 @@
 # BatchDownloadPathDTO
 
+批量下载路径配置项
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**name** | **string** |  | [optional] [default to undefined]
-**path** | **string** |  | [optional] [default to undefined]
+**name** | **string** | 下载路径名称 | [optional] [default to undefined]
+**path** | **string** | 下载路径地址 | [optional] [default to undefined]
 
 ## Example
 

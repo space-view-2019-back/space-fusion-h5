@@ -11,6 +11,7 @@ configuration.ts
 docs/AlgorithmControllerApi.md
 docs/AlgorithmPackageVo.md
 docs/AlgorithmTimerJobParamDataDTO.md
+docs/AlnesImageGenerateDTO.md
 docs/AlnesOrbitCtlControllerApi.md
 docs/AnomalyAnalyzeParamVo.md
 docs/BAlnesOrbitCtl.md
@@ -18,9 +19,6 @@ docs/BCurve.md
 docs/BCurvePoint.md
 docs/BParam.md
 docs/BParamData.md
-docs/BProvider.md
-docs/BStation.md
-docs/BTelemetryPlan.md
 docs/BTemperature.md
 docs/CommonResponseListAlgorithmPackageVo.md
 docs/CommonResponseListAnomalyAnalyzeParamVo.md
@@ -71,7 +69,6 @@ docs/QueryParamDataDTO.md
 docs/QueryParamResultVO.md
 docs/QuerySatelliteGnssData.md
 docs/QuerySbtParamDataDTO.md
-docs/RStationDetail.md
 docs/RTelemetryPlanInstruction.md
 docs/STelemetryPlanInstructionLog.md
 docs/SatelliteGnssData.md
@@ -79,20 +76,17 @@ docs/ShowFramePackageVo.md
 docs/ShowFrameVo.md
 docs/ShowPackageVo.md
 docs/TelemetryDownloadTaskBO.md
-docs/UserBasicInfoVo.md
 git_push.sh
 index.ts
 models/algorithm-package-vo.ts
 models/algorithm-timer-job-param-data-dto.ts
+models/alnes-image-generate-dto.ts
 models/anomaly-analyze-param-vo.ts
 models/balnes-orbit-ctl.ts
 models/bcurve-point.ts
 models/bcurve.ts
 models/bparam-data.ts
 models/bparam.ts
-models/bprovider.ts
-models/bstation.ts
-models/btelemetry-plan.ts
 models/btemperature.ts
 models/common-response-list-algorithm-package-vo.ts
 models/common-response-list-anomaly-analyze-param-vo.ts
@@ -142,7 +136,6 @@ models/query-param-data-dto.ts
 models/query-param-result-vo.ts
 models/query-satellite-gnss-data.ts
 models/query-sbt-param-data-dto.ts
-models/rstation-detail.ts
 models/rtelemetry-plan-instruction.ts
 models/satellite-gnss-data.ts
 models/show-frame-package-vo.ts
@@ -150,4 +143,3 @@ models/show-frame-vo.ts
 models/show-package-vo.ts
 models/stelemetry-plan-instruction-log.ts
 models/telemetry-download-task-bo.ts
-models/user-basic-info-vo.ts

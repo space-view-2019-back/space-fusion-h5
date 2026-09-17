@@ -1,5 +1,6 @@
 # QueryWatchV2Vo
 
+判读规则视图对象（V2）
 
 ## Properties
 

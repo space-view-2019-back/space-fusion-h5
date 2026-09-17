@@ -14,8 +14,14 @@
 
 
 
+/**
+ * 按参数查询判读规则请求参数
+ */
 export interface QueryParamWatchRuleDTO {
     'satelliteId': string;
+    /**
+     * 参数ID集合
+     */
     'paramIds': Array<string>;
 }
 

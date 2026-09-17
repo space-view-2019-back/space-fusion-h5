@@ -23,6 +23,13 @@
       <vxe-column field="latitude" title="纬度" min-width="120" />
       <vxe-column field="altitude" title="高程" min-width="120" />
       <vxe-column field="antennaAperture" title="天线口径" min-width="100" />
+      <vxe-column field="aos" title="QV站" min-width="120">
+        <template #default="{ row }">
+          <Tag :type="row.aos ? 'success' : 'info'" size="small">
+            {{ row.aos ? '是' : '否' }}
+          </Tag>
+        </template>
+      </vxe-column>
 
       <!-- <vxe-column field="minElevation" title="最低仰角" width="100" /> -->
       <!-- <vxe-column field="maxElevation" title="最高仰角" width="100" /> -->
@@ -125,7 +132,7 @@ import { computed, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { Button } from '@monorepo/ui'
+import { Button, Tag } from '@monorepo/ui'
 
 const props = defineProps<{
   tableData: any[]

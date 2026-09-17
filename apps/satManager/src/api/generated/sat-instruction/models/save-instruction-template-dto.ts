@@ -24,6 +24,7 @@ export interface SaveInstructionTemplateDTO {
     'description'?: string;
     'type': SaveInstructionTemplateDTOTypeEnum;
     'blockCategoryList': Array<SaveTemplateBlockCategoryDTO>;
+    'openApi'?: boolean;
 }
 
 export const SaveInstructionTemplateDTOTypeEnum = {

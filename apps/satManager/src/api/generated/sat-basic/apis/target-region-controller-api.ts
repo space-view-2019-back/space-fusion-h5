@@ -31,7 +31,8 @@ import type { SaveTargetRegionDTO } from '../models';
 export const TargetRegionControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 查询当前用户创建的目标区域列表
+         * @summary 目标区域列表查询
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -60,7 +61,8 @@ export const TargetRegionControllerApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * 
+         * 根据ID删除目标区域
+         * @summary 删除目标区域
          * @param {string} dataId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -96,7 +98,8 @@ export const TargetRegionControllerApiAxiosParamCreator = function (configuratio
             };
         },
         /**
-         * 
+         * 新增或更新目标区域规划信息
+         * @summary 保存或修改目标区域
          * @param {SaveTargetRegionDTO} saveTargetRegionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -140,7 +143,8 @@ export const TargetRegionControllerApiFp = function(configuration?: Configuratio
     const localVarAxiosParamCreator = TargetRegionControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 查询当前用户创建的目标区域列表
+         * @summary 目标区域列表查询
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -151,7 +155,8 @@ export const TargetRegionControllerApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据ID删除目标区域
+         * @summary 删除目标区域
          * @param {string} dataId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -163,7 +168,8 @@ export const TargetRegionControllerApiFp = function(configuration?: Configuratio
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 新增或更新目标区域规划信息
+         * @summary 保存或修改目标区域
          * @param {SaveTargetRegionDTO} saveTargetRegionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -184,7 +190,8 @@ export const TargetRegionControllerApiFactory = function (configuration?: Config
     const localVarFp = TargetRegionControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 查询当前用户创建的目标区域列表
+         * @summary 目标区域列表查询
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -192,7 +199,8 @@ export const TargetRegionControllerApiFactory = function (configuration?: Config
             return localVarFp.targetRegionControllerList(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据ID删除目标区域
+         * @summary 删除目标区域
          * @param {string} dataId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -201,7 +209,8 @@ export const TargetRegionControllerApiFactory = function (configuration?: Config
             return localVarFp.targetRegionControllerRemove(dataId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 新增或更新目标区域规划信息
+         * @summary 保存或修改目标区域
          * @param {SaveTargetRegionDTO} saveTargetRegionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -217,14 +226,16 @@ export const TargetRegionControllerApiFactory = function (configuration?: Config
  */
 export interface TargetRegionControllerApiInterface {
     /**
-     * 
+     * 查询当前用户创建的目标区域列表
+     * @summary 目标区域列表查询
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     targetRegionControllerList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据ID删除目标区域
+     * @summary 删除目标区域
      * @param {string} dataId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -232,7 +243,8 @@ export interface TargetRegionControllerApiInterface {
     targetRegionControllerRemove(dataId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 新增或更新目标区域规划信息
+     * @summary 保存或修改目标区域
      * @param {SaveTargetRegionDTO} saveTargetRegionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -246,7 +258,8 @@ export interface TargetRegionControllerApiInterface {
  */
 export class TargetRegionControllerApi extends BaseAPI implements TargetRegionControllerApiInterface {
     /**
-     * 
+     * 查询当前用户创建的目标区域列表
+     * @summary 目标区域列表查询
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -255,7 +268,8 @@ export class TargetRegionControllerApi extends BaseAPI implements TargetRegionCo
     }
 
     /**
-     * 
+     * 根据ID删除目标区域
+     * @summary 删除目标区域
      * @param {string} dataId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -265,7 +279,8 @@ export class TargetRegionControllerApi extends BaseAPI implements TargetRegionCo
     }
 
     /**
-     * 
+     * 新增或更新目标区域规划信息
+     * @summary 保存或修改目标区域
      * @param {SaveTargetRegionDTO} saveTargetRegionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

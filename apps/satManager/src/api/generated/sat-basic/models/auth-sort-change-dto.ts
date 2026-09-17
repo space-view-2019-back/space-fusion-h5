@@ -14,9 +14,18 @@
 
 
 
+/**
+ * 授权参数顺序调整请求参数
+ */
 export interface AuthSortChangeDto {
     'satelliteId': string;
+    /**
+     * 授权范围ID
+     */
     'id': string;
+    /**
+     * 调整后的关联参数ID顺序
+     */
     'refIds': Array<string>;
 }
 

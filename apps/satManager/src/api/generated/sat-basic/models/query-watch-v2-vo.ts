@@ -20,6 +20,9 @@ import type { BWatchApplyCache } from './bwatch-apply-cache';
 // @ts-ignore
 import type { BWatchRule } from './bwatch-rule';
 
+/**
+ * 判读规则视图对象（V2）
+ */
 export interface QueryWatchV2Vo {
     'applyCache'?: BWatchApplyCache;
     'watchRule'?: BWatchRule;

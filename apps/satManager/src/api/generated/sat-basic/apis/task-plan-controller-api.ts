@@ -35,7 +35,8 @@ import type { QueryTelemetryPlanVO } from '../models';
 export const TaskPlanControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 对单个任务进行站点与时间冲突检测
+         * @summary 任务冲突检测
          * @param {CheckConflictPlanBO} checkConflictPlanBO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -70,7 +71,8 @@ export const TaskPlanControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 对多个任务进行冲突检测
+         * @summary 批量任务冲突检测
          * @param {BatchCheckConflictPlanBO} batchCheckConflictPlanBO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -141,7 +143,8 @@ export const TaskPlanControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 分页查询数传、测控、成像等任务列表
+         * @summary 任务列表（分页）
          * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -185,7 +188,8 @@ export const TaskPlanControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = TaskPlanControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 对单个任务进行站点与时间冲突检测
+         * @summary 任务冲突检测
          * @param {CheckConflictPlanBO} checkConflictPlanBO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -197,7 +201,8 @@ export const TaskPlanControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 对多个任务进行冲突检测
+         * @summary 批量任务冲突检测
          * @param {BatchCheckConflictPlanBO} batchCheckConflictPlanBO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -222,7 +227,8 @@ export const TaskPlanControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分页查询数传、测控、成像等任务列表
+         * @summary 任务列表（分页）
          * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -243,7 +249,8 @@ export const TaskPlanControllerApiFactory = function (configuration?: Configurat
     const localVarFp = TaskPlanControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 对单个任务进行站点与时间冲突检测
+         * @summary 任务冲突检测
          * @param {CheckConflictPlanBO} checkConflictPlanBO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -252,7 +259,8 @@ export const TaskPlanControllerApiFactory = function (configuration?: Configurat
             return localVarFp.taskPlanControllerCheckConflict(checkConflictPlanBO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 对多个任务进行冲突检测
+         * @summary 批量任务冲突检测
          * @param {BatchCheckConflictPlanBO} batchCheckConflictPlanBO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -271,7 +279,8 @@ export const TaskPlanControllerApiFactory = function (configuration?: Configurat
             return localVarFp.taskPlanControllerList(queryTelemetryPlanVO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分页查询数传、测控、成像等任务列表
+         * @summary 任务列表（分页）
          * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -287,7 +296,8 @@ export const TaskPlanControllerApiFactory = function (configuration?: Configurat
  */
 export interface TaskPlanControllerApiInterface {
     /**
-     * 
+     * 对单个任务进行站点与时间冲突检测
+     * @summary 任务冲突检测
      * @param {CheckConflictPlanBO} checkConflictPlanBO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -295,7 +305,8 @@ export interface TaskPlanControllerApiInterface {
     taskPlanControllerCheckConflict(checkConflictPlanBO: CheckConflictPlanBO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 对多个任务进行冲突检测
+     * @summary 批量任务冲突检测
      * @param {BatchCheckConflictPlanBO} batchCheckConflictPlanBO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -312,7 +323,8 @@ export interface TaskPlanControllerApiInterface {
     taskPlanControllerList(queryTelemetryPlanVO: QueryTelemetryPlanVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 分页查询数传、测控、成像等任务列表
+     * @summary 任务列表（分页）
      * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -326,7 +338,8 @@ export interface TaskPlanControllerApiInterface {
  */
 export class TaskPlanControllerApi extends BaseAPI implements TaskPlanControllerApiInterface {
     /**
-     * 
+     * 对单个任务进行站点与时间冲突检测
+     * @summary 任务冲突检测
      * @param {CheckConflictPlanBO} checkConflictPlanBO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -336,7 +349,8 @@ export class TaskPlanControllerApi extends BaseAPI implements TaskPlanController
     }
 
     /**
-     * 
+     * 对多个任务进行冲突检测
+     * @summary 批量任务冲突检测
      * @param {BatchCheckConflictPlanBO} batchCheckConflictPlanBO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -357,7 +371,8 @@ export class TaskPlanControllerApi extends BaseAPI implements TaskPlanController
     }
 
     /**
-     * 
+     * 分页查询数传、测控、成像等任务列表
+     * @summary 任务列表（分页）
      * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

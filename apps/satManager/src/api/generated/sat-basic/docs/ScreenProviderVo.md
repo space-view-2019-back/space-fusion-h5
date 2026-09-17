@@ -1,13 +1,14 @@
 # ScreenProviderVo
 
+大屏供应商信息
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **string** |  | [optional] [default to undefined]
-**name** | **string** |  | [optional] [default to undefined]
-**stationList** | [**Array&lt;BStation&gt;**](BStation.md) |  | [optional] [default to undefined]
+**id** | **string** | 供应商ID | [optional] [default to undefined]
+**name** | **string** | 供应商中文名称 | [optional] [default to undefined]
+**stationList** | [**Array&lt;BStation&gt;**](BStation.md) | 关联地面站列表 | [optional] [default to undefined]
 
 ## Example
 

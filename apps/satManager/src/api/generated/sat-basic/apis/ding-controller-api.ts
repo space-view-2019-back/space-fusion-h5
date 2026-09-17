@@ -31,7 +31,8 @@ import type { QuerySatellitesDTO } from '../models';
 export const DingControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 查询指定卫星近三天的钉钉消息发送记录
+         * @summary 获取钉钉消息发送列表
          * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -75,7 +76,8 @@ export const DingControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = DingControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 查询指定卫星近三天的钉钉消息发送记录
+         * @summary 获取钉钉消息发送列表
          * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -96,7 +98,8 @@ export const DingControllerApiFactory = function (configuration?: Configuration,
     const localVarFp = DingControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 查询指定卫星近三天的钉钉消息发送记录
+         * @summary 获取钉钉消息发送列表
          * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -112,7 +115,8 @@ export const DingControllerApiFactory = function (configuration?: Configuration,
  */
 export interface DingControllerApiInterface {
     /**
-     * 
+     * 查询指定卫星近三天的钉钉消息发送记录
+     * @summary 获取钉钉消息发送列表
      * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -126,7 +130,8 @@ export interface DingControllerApiInterface {
  */
 export class DingControllerApi extends BaseAPI implements DingControllerApiInterface {
     /**
-     * 
+     * 查询指定卫星近三天的钉钉消息发送记录
+     * @summary 获取钉钉消息发送列表
      * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

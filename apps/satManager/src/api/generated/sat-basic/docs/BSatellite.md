@@ -49,6 +49,7 @@ Name | Type | Description | Notes
 **pushChannel** | **string** |  | [optional] [default to undefined]
 **manage** | **boolean** |  | [optional] [default to undefined]
 **lastMeanOrbitId** | **string** |  | [optional] [default to undefined]
+**imageConfig** | **string** |  | [optional] [default to undefined]
 **constellation** | **string** |  | [optional] [default to undefined]
 **paramList** | [**Array&lt;BParam&gt;**](BParam.md) |  | [optional] [default to undefined]
 **paramName** | **string** |  | [optional] [default to undefined]
@@ -115,6 +116,7 @@ const instance: BSatellite = {
     pushChannel,
     manage,
     lastMeanOrbitId,
+    imageConfig,
     constellation,
     paramList,
     paramName,

@@ -4,14 +4,15 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**instructionGroupControllerGetList**](#instructiongroupcontrollergetlist) | **POST** /instructionGroup/getList | |
-|[**instructionGroupControllerGetMapping**](#instructiongroupcontrollergetmapping) | **POST** /instructionGroup/getMapping | |
-|[**instructionGroupControllerRemove**](#instructiongroupcontrollerremove) | **POST** /instructionGroup/remove | |
-|[**instructionGroupControllerSaveOrUpdate**](#instructiongroupcontrollersaveorupdate) | **POST** /instructionGroup/saveOrUpdate | |
+|[**instructionGroupControllerGetList**](#instructiongroupcontrollergetlist) | **POST** /instructionGroup/getList | 获取分组列表|
+|[**instructionGroupControllerGetMapping**](#instructiongroupcontrollergetmapping) | **POST** /instructionGroup/getMapping | 获取分组映射|
+|[**instructionGroupControllerRemove**](#instructiongroupcontrollerremove) | **POST** /instructionGroup/remove | 删除指令分组|
+|[**instructionGroupControllerSaveOrUpdate**](#instructiongroupcontrollersaveorupdate) | **POST** /instructionGroup/saveOrUpdate | 保存或更新指令分组|
 
 # **instructionGroupControllerGetList**
 > CommonResponseObject instructionGroupControllerGetList(querySatelliteDTO)
 
+根据卫星获取指令分组列表
 
 ### Example
 
@@ -63,6 +64,7 @@ No authorization required
 # **instructionGroupControllerGetMapping**
 > CommonResponseMapLongString instructionGroupControllerGetMapping()
 
+获取指令分组ID与代号名称的映射
 
 ### Example
 
@@ -106,6 +108,7 @@ No authorization required
 # **instructionGroupControllerRemove**
 > CommonResponseObject instructionGroupControllerRemove()
 
+删除指令分组，存在未审批指令时禁止删除
 
 ### Example
 
@@ -156,6 +159,7 @@ No authorization required
 # **instructionGroupControllerSaveOrUpdate**
 > CommonResponseObject instructionGroupControllerSaveOrUpdate(saveInsGroupDTO)
 
+新增或更新指令分组信息
 
 ### Example
 

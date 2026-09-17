@@ -1,11 +1,12 @@
 # RespEmergencyApplyHeaderVO
 
+寰宇应急使用申请响应集合
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**responses** | [**Array&lt;RespEmergencyApplyVO&gt;**](RespEmergencyApplyVO.md) |  | [optional] [default to undefined]
+**responses** | [**Array&lt;RespEmergencyApplyVO&gt;**](RespEmergencyApplyVO.md) | 应急使用申请列表 | [optional] [default to undefined]
 
 ## Example
 

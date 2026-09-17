@@ -82,9 +82,23 @@ export const useTelemetryFrameWebsocket = (props: any) => {
     // 返回添加了新时间的数组
     return newTime
   }
+  // 数据接收
+  const socketData = ref<WebSocketData>({
+    timeList: [],
+    rightList: [],
+    emptyList: [],
+    tags: [],
+  })
+
   // 重连socket
   const reconnectSocket = () => {
     if (!props.plan?.id || !props.satelliteId) {
+      socketData.value = {
+        timeList: [],
+        rightList: [],
+        emptyList: [],
+        tags: [],
+      }
       return
     }
 
@@ -110,14 +124,6 @@ export const useTelemetryFrameWebsocket = (props: any) => {
       immediate: true,
     }
   )
-
-  // 数据接收
-  const socketData = ref<WebSocketData>({
-    timeList: [],
-    rightList: [],
-    emptyList: [],
-    tags: [],
-  })
   const onWSMessage = (data: WebSocketData) => {
     if (!Object.keys(data).length) {
       socketData.value = {

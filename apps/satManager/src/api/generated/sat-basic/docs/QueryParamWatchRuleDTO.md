@@ -1,12 +1,13 @@
 # QueryParamWatchRuleDTO
 
+按参数查询判读规则请求参数
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteId** | **string** |  | [default to undefined]
-**paramIds** | **Array&lt;string&gt;** |  | [default to undefined]
+**paramIds** | **Array&lt;string&gt;** | 参数ID集合 | [default to undefined]
 
 ## Example
 

@@ -45,7 +45,8 @@ import type { ValidSatelliteUnitBo } from '../models';
 export const SatelliteUnitControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 查询部件关联的监控规则授权信息
+         * @summary 查询部件授权信息
          * @param {string} unitId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -81,7 +82,8 @@ export const SatelliteUnitControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 根据ID删除当前用户创建的卫星部件信息
+         * @summary 删除部件信息
          * @param {string} dataId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -117,7 +119,8 @@ export const SatelliteUnitControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 获取卫星部件供应商配置列表
+         * @summary 获取部件供应商列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -146,7 +149,8 @@ export const SatelliteUnitControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 获取卫星部件分组配置列表
+         * @summary 获取部件列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -175,7 +179,8 @@ export const SatelliteUnitControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 按部件或卫星维度获取部件统计查询下拉结构
+         * @summary 获取部件统计查询列表
          * @param {boolean} groupByUnit 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -211,7 +216,8 @@ export const SatelliteUnitControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 根据卫星ID获取其部件分组下拉列表
+         * @summary 获取卫星部件列表
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -247,7 +253,8 @@ export const SatelliteUnitControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 分页查询卫星部件列表
+         * @summary 查询部件列表
          * @param {QuerySatelliteUnitBo} querySatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -282,7 +289,8 @@ export const SatelliteUnitControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 新增或更新卫星部件信息
+         * @summary 保存部件信息
          * @param {SaveSatelliteUnitBo} saveSatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -317,7 +325,8 @@ export const SatelliteUnitControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 校验卫星部件是否存在重复设备信息
+         * @summary 校验部件入库条件
          * @param {ValidSatelliteUnitBo} validSatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -361,7 +370,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
     const localVarAxiosParamCreator = SatelliteUnitControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 查询部件关联的监控规则授权信息
+         * @summary 查询部件授权信息
          * @param {string} unitId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -373,7 +383,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据ID删除当前用户创建的卫星部件信息
+         * @summary 删除部件信息
          * @param {string} dataId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -385,7 +396,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取卫星部件供应商配置列表
+         * @summary 获取部件供应商列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -396,7 +408,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取卫星部件分组配置列表
+         * @summary 获取部件列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -407,7 +420,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 按部件或卫星维度获取部件统计查询下拉结构
+         * @summary 获取部件统计查询列表
          * @param {boolean} groupByUnit 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -419,7 +433,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID获取其部件分组下拉列表
+         * @summary 获取卫星部件列表
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -431,7 +446,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分页查询卫星部件列表
+         * @summary 查询部件列表
          * @param {QuerySatelliteUnitBo} querySatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -443,7 +459,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 新增或更新卫星部件信息
+         * @summary 保存部件信息
          * @param {SaveSatelliteUnitBo} saveSatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -455,7 +472,8 @@ export const SatelliteUnitControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 校验卫星部件是否存在重复设备信息
+         * @summary 校验部件入库条件
          * @param {ValidSatelliteUnitBo} validSatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -476,7 +494,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
     const localVarFp = SatelliteUnitControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 查询部件关联的监控规则授权信息
+         * @summary 查询部件授权信息
          * @param {string} unitId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -485,7 +504,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
             return localVarFp.satelliteUnitControllerAssignRuleList(unitId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据ID删除当前用户创建的卫星部件信息
+         * @summary 删除部件信息
          * @param {string} dataId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -494,7 +514,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
             return localVarFp.satelliteUnitControllerDelete(dataId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取卫星部件供应商配置列表
+         * @summary 获取部件供应商列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -502,7 +523,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
             return localVarFp.satelliteUnitControllerGetProviderConfig(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取卫星部件分组配置列表
+         * @summary 获取部件列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -510,7 +532,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
             return localVarFp.satelliteUnitControllerGetQueryConfig(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 按部件或卫星维度获取部件统计查询下拉结构
+         * @summary 获取部件统计查询列表
          * @param {boolean} groupByUnit 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -519,7 +542,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
             return localVarFp.satelliteUnitControllerGetTotalQueryInfo(groupByUnit, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID获取其部件分组下拉列表
+         * @summary 获取卫星部件列表
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -528,7 +552,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
             return localVarFp.satelliteUnitControllerGetUnitQueryList(satelliteId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分页查询卫星部件列表
+         * @summary 查询部件列表
          * @param {QuerySatelliteUnitBo} querySatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -537,7 +562,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
             return localVarFp.satelliteUnitControllerList(querySatelliteUnitBo, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 新增或更新卫星部件信息
+         * @summary 保存部件信息
          * @param {SaveSatelliteUnitBo} saveSatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -546,7 +572,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
             return localVarFp.satelliteUnitControllerSaveSatelliteUnit(saveSatelliteUnitBo, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 校验卫星部件是否存在重复设备信息
+         * @summary 校验部件入库条件
          * @param {ValidSatelliteUnitBo} validSatelliteUnitBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -562,7 +589,8 @@ export const SatelliteUnitControllerApiFactory = function (configuration?: Confi
  */
 export interface SatelliteUnitControllerApiInterface {
     /**
-     * 
+     * 查询部件关联的监控规则授权信息
+     * @summary 查询部件授权信息
      * @param {string} unitId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -570,7 +598,8 @@ export interface SatelliteUnitControllerApiInterface {
     satelliteUnitControllerAssignRuleList(unitId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringListQueryWatchVo>;
 
     /**
-     * 
+     * 根据ID删除当前用户创建的卫星部件信息
+     * @summary 删除部件信息
      * @param {string} dataId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -578,21 +607,24 @@ export interface SatelliteUnitControllerApiInterface {
     satelliteUnitControllerDelete(dataId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponse>;
 
     /**
-     * 
+     * 获取卫星部件供应商配置列表
+     * @summary 获取部件供应商列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     satelliteUnitControllerGetProviderConfig(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListString>;
 
     /**
-     * 
+     * 获取卫星部件分组配置列表
+     * @summary 获取部件列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     satelliteUnitControllerGetQueryConfig(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseSatelliteUnitQueryVo>;
 
     /**
-     * 
+     * 按部件或卫星维度获取部件统计查询下拉结构
+     * @summary 获取部件统计查询列表
      * @param {boolean} groupByUnit 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -600,7 +632,8 @@ export interface SatelliteUnitControllerApiInterface {
     satelliteUnitControllerGetTotalQueryInfo(groupByUnit: boolean, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
     /**
-     * 
+     * 根据卫星ID获取其部件分组下拉列表
+     * @summary 获取卫星部件列表
      * @param {string} satelliteId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -608,7 +641,8 @@ export interface SatelliteUnitControllerApiInterface {
     satelliteUnitControllerGetUnitQueryList(satelliteId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
     /**
-     * 
+     * 分页查询卫星部件列表
+     * @summary 查询部件列表
      * @param {QuerySatelliteUnitBo} querySatelliteUnitBo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -616,7 +650,8 @@ export interface SatelliteUnitControllerApiInterface {
     satelliteUnitControllerList(querySatelliteUnitBo: QuerySatelliteUnitBo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBSatelliteUnit>;
 
     /**
-     * 
+     * 新增或更新卫星部件信息
+     * @summary 保存部件信息
      * @param {SaveSatelliteUnitBo} saveSatelliteUnitBo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -624,7 +659,8 @@ export interface SatelliteUnitControllerApiInterface {
     satelliteUnitControllerSaveSatelliteUnit(saveSatelliteUnitBo: SaveSatelliteUnitBo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponse>;
 
     /**
-     * 
+     * 校验卫星部件是否存在重复设备信息
+     * @summary 校验部件入库条件
      * @param {ValidSatelliteUnitBo} validSatelliteUnitBo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -638,7 +674,8 @@ export interface SatelliteUnitControllerApiInterface {
  */
 export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnitControllerApiInterface {
     /**
-     * 
+     * 查询部件关联的监控规则授权信息
+     * @summary 查询部件授权信息
      * @param {string} unitId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -648,7 +685,8 @@ export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnit
     }
 
     /**
-     * 
+     * 根据ID删除当前用户创建的卫星部件信息
+     * @summary 删除部件信息
      * @param {string} dataId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -658,7 +696,8 @@ export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnit
     }
 
     /**
-     * 
+     * 获取卫星部件供应商配置列表
+     * @summary 获取部件供应商列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -667,7 +706,8 @@ export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnit
     }
 
     /**
-     * 
+     * 获取卫星部件分组配置列表
+     * @summary 获取部件列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -676,7 +716,8 @@ export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnit
     }
 
     /**
-     * 
+     * 按部件或卫星维度获取部件统计查询下拉结构
+     * @summary 获取部件统计查询列表
      * @param {boolean} groupByUnit 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -686,7 +727,8 @@ export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnit
     }
 
     /**
-     * 
+     * 根据卫星ID获取其部件分组下拉列表
+     * @summary 获取卫星部件列表
      * @param {string} satelliteId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -696,7 +738,8 @@ export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnit
     }
 
     /**
-     * 
+     * 分页查询卫星部件列表
+     * @summary 查询部件列表
      * @param {QuerySatelliteUnitBo} querySatelliteUnitBo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -706,7 +749,8 @@ export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnit
     }
 
     /**
-     * 
+     * 新增或更新卫星部件信息
+     * @summary 保存部件信息
      * @param {SaveSatelliteUnitBo} saveSatelliteUnitBo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -716,7 +760,8 @@ export class SatelliteUnitControllerApi extends BaseAPI implements SatelliteUnit
     }
 
     /**
-     * 
+     * 校验卫星部件是否存在重复设备信息
+     * @summary 校验部件入库条件
      * @param {ValidSatelliteUnitBo} validSatelliteUnitBo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

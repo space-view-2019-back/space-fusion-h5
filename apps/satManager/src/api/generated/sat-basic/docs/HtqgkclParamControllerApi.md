@@ -4,12 +4,13 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**htqgkclParamControllerListPage**](#htqgkclparamcontrollerlistpage) | **POST** /htqgkclParam/listPage | |
-|[**htqgkclParamControllerParseFile**](#htqgkclparamcontrollerparsefile) | **POST** /htqgkclParam/parseFile | |
+|[**htqgkclParamControllerListPage**](#htqgkclparamcontrollerlistpage) | **POST** /htqgkclParam/listPage | 天气参数列表（分页）|
+|[**htqgkclParamControllerParseFile**](#htqgkclparamcontrollerparsefile) | **POST** /htqgkclParam/parseFile | 解析天气参数文件|
 
 # **htqgkclParamControllerListPage**
 > CommonResponsePageBHtqgkclParam htqgkclParamControllerListPage(queryHtqgkclParamDto)
 
+分页查询天气参数列表
 
 ### Example
 
@@ -61,6 +62,7 @@ No authorization required
 # **htqgkclParamControllerParseFile**
 > CommonResponseString htqgkclParamControllerParseFile()
 
+上传并解析天气参数XML文件导入参数
 
 ### Example
 

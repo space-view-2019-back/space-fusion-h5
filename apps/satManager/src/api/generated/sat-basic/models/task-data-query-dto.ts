@@ -34,6 +34,7 @@ export const TaskDataQueryDTOTaskDataTypeEnum = {
     DATA_FILE_485: '8',
     DCS_FILE: '6',
     CAN_TELEMETRY_FRAME_FILE: '7',
+    TELEMETRY_AOS_FRAME_FILE: '11',
     OTHER_DATA: '99'
 } as const;
 

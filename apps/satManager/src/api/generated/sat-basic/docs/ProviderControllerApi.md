@@ -4,15 +4,16 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**providerControllerList**](#providercontrollerlist) | **GET** /provider/list | |
-|[**providerControllerSendInstruction**](#providercontrollersendinstruction) | **POST** /provider/emergencyApply/notify | |
-|[**providerControllerTotalInfo**](#providercontrollertotalinfo) | **POST** /provider/screenList | |
-|[**providerControllerWorkPlanChange**](#providercontrollerworkplanchange) | **POST** /provider/workPlanChange/notify | |
-|[**providerControllerWorkPlanList**](#providercontrollerworkplanlist) | **POST** /provider/workPlan/List | |
+|[**providerControllerList**](#providercontrollerlist) | **GET** /provider/list | 获取供应商列表|
+|[**providerControllerSendInstruction**](#providercontrollersendinstruction) | **POST** /provider/emergencyApply/notify | 设备应急使用申请响应|
+|[**providerControllerTotalInfo**](#providercontrollertotalinfo) | **POST** /provider/screenList | 获取大屏供应商列表|
+|[**providerControllerWorkPlanChange**](#providercontrollerworkplanchange) | **POST** /provider/workPlanChange/notify | 设备工作计划更动通知|
+|[**providerControllerWorkPlanList**](#providercontrollerworkplanlist) | **POST** /provider/workPlan/List | 工作计划列表|
 
 # **providerControllerList**
 > CommonResponseListBProvider providerControllerList()
 
+获取全部供应商列表
 
 ### Example
 
@@ -56,6 +57,7 @@ No authorization required
 # **providerControllerSendInstruction**
 > CommonResponseBoolean providerControllerSendInstruction(respEmergencyApplyHeaderVO)
 
+响应设备应急使用申请并更新相关计划
 
 ### Example
 
@@ -107,6 +109,7 @@ No authorization required
 # **providerControllerTotalInfo**
 > CommonResponseListScreenProviderVo providerControllerTotalInfo(queryMenuSatelliteDTO)
 
+根据授权卫星获取大屏供应商列表
 
 ### Example
 
@@ -158,6 +161,7 @@ No authorization required
 # **providerControllerWorkPlanChange**
 > CommonResponseBoolean providerControllerWorkPlanChange()
 
+通知设备工作计划更动并取消相关遥测计划
 
 ### Example
 
@@ -217,6 +221,7 @@ No authorization required
 # **providerControllerWorkPlanList**
 > CommonResponseObject providerControllerWorkPlanList(reqWorkPlanVO)
 
+查询设备工作计划列表
 
 ### Example
 

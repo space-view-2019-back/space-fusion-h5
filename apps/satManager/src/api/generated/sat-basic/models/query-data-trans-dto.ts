@@ -23,6 +23,9 @@ import type { OrderItem } from './order-item';
 // @ts-ignore
 import type { PageBDataTransmissionTask } from './page-bdata-transmission-task';
 
+/**
+ * 数传任务查询请求参数
+ */
 export interface QueryDataTransDto {
     'records'?: Array<BDataTransmissionTask>;
     'total'?: string;
@@ -34,8 +37,17 @@ export interface QueryDataTransDto {
     'optimizeJoinOfCountSql'?: boolean;
     'maxLimit'?: string;
     'countId'?: string;
+    /**
+     * 卫星ID集合
+     */
     'satelliteIdList': Array<string>;
+    /**
+     * 查询开始时间
+     */
     'startTime': string;
+    /**
+     * 查询结束时间
+     */
     'endTime': string;
     'pages'?: string;
 }

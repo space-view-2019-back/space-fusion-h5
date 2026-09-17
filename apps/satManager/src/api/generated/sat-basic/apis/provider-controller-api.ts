@@ -41,7 +41,8 @@ import type { RespEmergencyApplyHeaderVO } from '../models';
 export const ProviderControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 获取全部供应商列表
+         * @summary 获取供应商列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -70,7 +71,8 @@ export const ProviderControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 响应设备应急使用申请并更新相关计划
+         * @summary 设备应急使用申请响应
          * @param {RespEmergencyApplyHeaderVO} respEmergencyApplyHeaderVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -105,7 +107,8 @@ export const ProviderControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 根据授权卫星获取大屏供应商列表
+         * @summary 获取大屏供应商列表
          * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -140,7 +143,8 @@ export const ProviderControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 通知设备工作计划更动并取消相关遥测计划
+         * @summary 设备工作计划更动通知
          * @param {string} satelliteCatlogNum 
          * @param {string} stationId 
          * @param {string} startTime 
@@ -197,7 +201,8 @@ export const ProviderControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 查询设备工作计划列表
+         * @summary 工作计划列表
          * @param {ReqWorkPlanVO} reqWorkPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -241,7 +246,8 @@ export const ProviderControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ProviderControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 获取全部供应商列表
+         * @summary 获取供应商列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -252,7 +258,8 @@ export const ProviderControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 响应设备应急使用申请并更新相关计划
+         * @summary 设备应急使用申请响应
          * @param {RespEmergencyApplyHeaderVO} respEmergencyApplyHeaderVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -264,7 +271,8 @@ export const ProviderControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据授权卫星获取大屏供应商列表
+         * @summary 获取大屏供应商列表
          * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -276,7 +284,8 @@ export const ProviderControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 通知设备工作计划更动并取消相关遥测计划
+         * @summary 设备工作计划更动通知
          * @param {string} satelliteCatlogNum 
          * @param {string} stationId 
          * @param {string} startTime 
@@ -291,7 +300,8 @@ export const ProviderControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询设备工作计划列表
+         * @summary 工作计划列表
          * @param {ReqWorkPlanVO} reqWorkPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -312,7 +322,8 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
     const localVarFp = ProviderControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 获取全部供应商列表
+         * @summary 获取供应商列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -320,7 +331,8 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
             return localVarFp.providerControllerList(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 响应设备应急使用申请并更新相关计划
+         * @summary 设备应急使用申请响应
          * @param {RespEmergencyApplyHeaderVO} respEmergencyApplyHeaderVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -329,7 +341,8 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
             return localVarFp.providerControllerSendInstruction(respEmergencyApplyHeaderVO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据授权卫星获取大屏供应商列表
+         * @summary 获取大屏供应商列表
          * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -338,7 +351,8 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
             return localVarFp.providerControllerTotalInfo(queryMenuSatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 通知设备工作计划更动并取消相关遥测计划
+         * @summary 设备工作计划更动通知
          * @param {string} satelliteCatlogNum 
          * @param {string} stationId 
          * @param {string} startTime 
@@ -350,7 +364,8 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
             return localVarFp.providerControllerWorkPlanChange(satelliteCatlogNum, stationId, startTime, endTime, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询设备工作计划列表
+         * @summary 工作计划列表
          * @param {ReqWorkPlanVO} reqWorkPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -366,14 +381,16 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
  */
 export interface ProviderControllerApiInterface {
     /**
-     * 
+     * 获取全部供应商列表
+     * @summary 获取供应商列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     providerControllerList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBProvider>;
 
     /**
-     * 
+     * 响应设备应急使用申请并更新相关计划
+     * @summary 设备应急使用申请响应
      * @param {RespEmergencyApplyHeaderVO} respEmergencyApplyHeaderVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -381,7 +398,8 @@ export interface ProviderControllerApiInterface {
     providerControllerSendInstruction(respEmergencyApplyHeaderVO: RespEmergencyApplyHeaderVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
 
     /**
-     * 
+     * 根据授权卫星获取大屏供应商列表
+     * @summary 获取大屏供应商列表
      * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -389,7 +407,8 @@ export interface ProviderControllerApiInterface {
     providerControllerTotalInfo(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo>;
 
     /**
-     * 
+     * 通知设备工作计划更动并取消相关遥测计划
+     * @summary 设备工作计划更动通知
      * @param {string} satelliteCatlogNum 
      * @param {string} stationId 
      * @param {string} startTime 
@@ -400,7 +419,8 @@ export interface ProviderControllerApiInterface {
     providerControllerWorkPlanChange(satelliteCatlogNum: string, stationId: string, startTime: string, endTime: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
 
     /**
-     * 
+     * 查询设备工作计划列表
+     * @summary 工作计划列表
      * @param {ReqWorkPlanVO} reqWorkPlanVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -414,7 +434,8 @@ export interface ProviderControllerApiInterface {
  */
 export class ProviderControllerApi extends BaseAPI implements ProviderControllerApiInterface {
     /**
-     * 
+     * 获取全部供应商列表
+     * @summary 获取供应商列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -423,7 +444,8 @@ export class ProviderControllerApi extends BaseAPI implements ProviderController
     }
 
     /**
-     * 
+     * 响应设备应急使用申请并更新相关计划
+     * @summary 设备应急使用申请响应
      * @param {RespEmergencyApplyHeaderVO} respEmergencyApplyHeaderVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -433,7 +455,8 @@ export class ProviderControllerApi extends BaseAPI implements ProviderController
     }
 
     /**
-     * 
+     * 根据授权卫星获取大屏供应商列表
+     * @summary 获取大屏供应商列表
      * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -443,7 +466,8 @@ export class ProviderControllerApi extends BaseAPI implements ProviderController
     }
 
     /**
-     * 
+     * 通知设备工作计划更动并取消相关遥测计划
+     * @summary 设备工作计划更动通知
      * @param {string} satelliteCatlogNum 
      * @param {string} stationId 
      * @param {string} startTime 
@@ -456,7 +480,8 @@ export class ProviderControllerApi extends BaseAPI implements ProviderController
     }
 
     /**
-     * 
+     * 查询设备工作计划列表
+     * @summary 工作计划列表
      * @param {ReqWorkPlanVO} reqWorkPlanVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

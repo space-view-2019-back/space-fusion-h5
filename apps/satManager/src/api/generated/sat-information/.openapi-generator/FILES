@@ -23,6 +23,7 @@ docs/DingRobotControllerApi.md
 docs/HyPlanAppNotifyDTO.md
 docs/InstructionQueueMessage.md
 docs/InstructionTcpSendMessage.md
+docs/ManualReceiveEndSatelliteDTO.md
 docs/MemoryControllerApi.md
 docs/NotifyTaskDetail.md
 docs/NotifyTasks.md
@@ -59,6 +60,7 @@ models/hy-plan-app-notify-dto.ts
 models/index.ts
 models/instruction-queue-message.ts
 models/instruction-tcp-send-message.ts
+models/manual-receive-end-satellite-dto.ts
 models/notify-task-detail.ts
 models/notify-tasks.ts
 models/operate-tcp-status-dto.ts

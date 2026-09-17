@@ -225,7 +225,8 @@ export const ParamControllerApiAxiosParamCreator = function (configuration?: Con
             };
         },
         /**
-         * 
+         * 根据卫星标识刷新参数缓存
+         * @summary 刷新参数缓存
          * @param {string} data 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -371,7 +372,8 @@ export const ParamControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星标识刷新参数缓存
+         * @summary 刷新参数缓存
          * @param {string} data 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -455,7 +457,8 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
             return localVarFp.paramControllerParamGroup(querySatellitesDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星标识刷新参数缓存
+         * @summary 刷新参数缓存
          * @param {string} data 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -526,7 +529,8 @@ export interface ParamControllerApiInterface {
     paramControllerParamGroup(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListPackageGroup>;
 
     /**
-     * 
+     * 根据卫星标识刷新参数缓存
+     * @summary 刷新参数缓存
      * @param {string} data 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -604,7 +608,8 @@ export class ParamControllerApi extends BaseAPI implements ParamControllerApiInt
     }
 
     /**
-     * 
+     * 根据卫星标识刷新参数缓存
+     * @summary 刷新参数缓存
      * @param {string} data 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

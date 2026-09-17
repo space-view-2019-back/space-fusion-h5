@@ -176,6 +176,21 @@
                 placeholder="请输入天线口径"
               />
             </div>
+            <div :class="fromClass">
+              <CustomFormItem
+                label="是否为QV站"
+                prop="aos"
+                v-model="formData.aos"
+                form-type="switch"
+                :input-full-width="true"
+                label-position="left"
+                showType="dialog"
+                inline-prompt
+                active-text="是"
+                inactive-text="否"
+                class="aos-switch-item"
+              />
+            </div>
           </div>
 
           <div>
@@ -349,6 +364,9 @@ watch(
     if (val) {
       if (props.initData) {
         formData.value = JSON.parse(JSON.stringify(props.initData))
+        if (formData.value.aos == null) {
+          formData.value.aos = false
+        }
         if (
           !formData.value.stationDetails ||
           formData.value.stationDetails.length === 0
@@ -364,6 +382,7 @@ watch(
         }
       } else {
         formData.value = {
+          aos: false,
           stationDetails: [
             {
               minElevation: null,
@@ -512,6 +531,30 @@ const handleSave = () => {
 
   :deep(.dialog-form-item) {
     padding-top: 0 !important;
+  }
+}
+
+:deep(.aos-switch-item) {
+  align-items: center !important;
+
+  .el-form-item__label {
+    margin-bottom: 0 !important;
+    height: 32px !important;
+    line-height: 32px !important;
+  }
+
+  .el-form-item__content {
+    line-height: 32px;
+  }
+
+  .switch-container {
+    width: auto !important;
+    margin-left: 0 !important;
+  }
+
+  .switch-full-width {
+    width: auto !important;
+    justify-content: flex-start !important;
   }
 }
 

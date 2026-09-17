@@ -1,5 +1,6 @@
 # RespEmergencyApplyPlanVO
 
+寰宇应急使用申请计划信息
 
 ## Properties
 

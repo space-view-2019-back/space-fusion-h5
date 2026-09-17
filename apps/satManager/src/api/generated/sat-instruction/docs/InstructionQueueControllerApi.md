@@ -1,6 +1,6 @@
 # InstructionQueueControllerApi
 
-All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
+All URIs are relative to *http://10.67.206.11:32101/sat-instruction*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
@@ -12,9 +12,10 @@ All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
 |[**instructionQueueControllerSkipJudge**](#instructionqueuecontrollerskipjudge) | **POST** /instructionQueue/skipJudge | 跳过当前指令|
 |[**instructionQueueControllerStopInsSending**](#instructionqueuecontrollerstopinssending) | **POST** /instructionQueue/stopInsSending | 终止指令队列|
 |[**instructionQueueControllerSuspendInsSending**](#instructionqueuecontrollersuspendinssending) | **POST** /instructionQueue/suspendInsSending | 暂停指令队列|
+|[**instructionQueueControllerTest**](#instructionqueuecontrollertest) | **POST** /instructionQueue/test | |
 
 # **instructionQueueControllerGetInsList**
-> CommonResponseString instructionQueueControllerGetInsList(operationQueueDTO)
+> CommonResponseString instructionQueueControllerGetInsList(queryInstructionQueueDto)
 
 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
 
@@ -24,16 +25,16 @@ All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
 import {
     InstructionQueueControllerApi,
     Configuration,
-    OperationQueueDTO
+    QueryInstructionQueueDto
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new InstructionQueueControllerApi(configuration);
 
-let operationQueueDTO: OperationQueueDTO; //
+let queryInstructionQueueDto: QueryInstructionQueueDto; //
 
 const { status, data } = await apiInstance.instructionQueueControllerGetInsList(
-    operationQueueDTO
+    queryInstructionQueueDto
 );
 ```
 
@@ -41,7 +42,7 @@ const { status, data } = await apiInstance.instructionQueueControllerGetInsList(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **operationQueueDTO** | **OperationQueueDTO**|  | |
+| **queryInstructionQueueDto** | **QueryInstructionQueueDto**|  | |
 
 
 ### Return type
@@ -419,6 +420,56 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **instructionQueueControllerTest**
+> CommonResponseObject instructionQueueControllerTest()
+
+
+### Example
+
+```typescript
+import {
+    InstructionQueueControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new InstructionQueueControllerApi(configuration);
+
+let telemetryPlanId: string; // (default to undefined)
+
+const { status, data } = await apiInstance.instructionQueueControllerTest(
+    telemetryPlanId
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **telemetryPlanId** | [**string**] |  | defaults to undefined|
+
+
+### Return type
+
+**CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: */*
 
 

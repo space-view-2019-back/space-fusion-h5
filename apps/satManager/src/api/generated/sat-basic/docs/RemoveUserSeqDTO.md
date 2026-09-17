@@ -1,12 +1,13 @@
 # RemoveUserSeqDTO
 
+删除用户遥测序列请求参数
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteId** | **string** |  | [default to undefined]
-**id** | **string** |  | [optional] [default to undefined]
+**id** | **string** | 序列ID | [optional] [default to undefined]
 
 ## Example
 

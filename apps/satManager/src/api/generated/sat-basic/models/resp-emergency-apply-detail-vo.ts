@@ -14,10 +14,25 @@
 
 
 
+/**
+ * 寰宇应急使用申请明细
+ */
 export interface RespEmergencyApplyDetailVO {
+    /**
+     * 全局唯一标识
+     */
     'uuid'?: string;
+    /**
+     * 测控设备UAC对应十进制
+     */
     'device'?: number;
+    /**
+     * 弧段开始时间
+     */
     'start'?: string;
+    /**
+     * 弧段结束时间
+     */
     'end'?: string;
 }
 

@@ -17,12 +17,30 @@
 // @ts-ignore
 import type { RuleParamVo } from './rule-param-vo';
 
+/**
+ * 规则计算表达式
+ */
 export interface RuleCalcExpVo {
+    /**
+     * 前端临时ID
+     */
     'fakeId'?: string;
+    /**
+     * 表达式类型
+     */
     'type': string;
     'form'?: RuleParamVo;
+    /**
+     * 逻辑关系
+     */
     'logic'?: string;
+    /**
+     * 子表达式列表
+     */
     'children'?: Array<RuleCalcExpVo>;
+    /**
+     * 是否最后一级
+     */
     'isLast'?: boolean;
 }
 

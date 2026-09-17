@@ -17,6 +17,9 @@
 // @ts-ignore
 import type { InstructionApplyInfoDTO } from './instruction-apply-info-dto';
 
+/**
+ * 判读规则信息
+ */
 export interface BWatchRule {
     'id'?: string;
     'type'?: BWatchRuleTypeEnum;

@@ -1,12 +1,11 @@
 # ProviderControllerApi
 
-All URIs are relative to *http://10.67.206.150:32101/sat-information*
+All URIs are relative to *http://10.67.206.11:32101/sat-information*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**providerControllerCombineTasks**](#providercontrollercombinetasks) | **POST** /provider/combineTasks | 合并任务|
 |[**providerControllerConfirmApplication**](#providercontrollerconfirmapplication) | **POST** /provider/confirmApplication | 资源申请确认通知|
-|[**providerControllerFilePushNotify**](#providercontrollerfilepushnotify) | **POST** /provider/filePush/notify | 文件推送到达通知|
 |[**providerControllerInfoFilePushNotify**](#providercontrollerinfofilepushnotify) | **POST** /provider/info/filePush/notify | 文件推送通知（推送至供应商）|
 |[**providerControllerNotifyTasks**](#providercontrollernotifytasks) | **POST** /provider/notifyTasks | 任务通知|
 |[**providerControllerNotifyTelemetryPlanStart**](#providercontrollernotifytelemetryplanstart) | **POST** /provider/notify/telemetryPlan/start | 通知圈次开始|
@@ -107,69 +106,6 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: */*
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **providerControllerFilePushNotify**
-> CommonResponseBoolean providerControllerFilePushNotify()
-
-供应商调用此接口通知文件推送到达，触发FTP文件扫描
-
-### Example
-
-```typescript
-import {
-    ProviderControllerApi,
-    Configuration
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new ProviderControllerApi(configuration);
-
-let satelliteCatlogNum: string; // (default to undefined)
-let fileName: string; // (default to undefined)
-let fileSize: string; // (default to undefined)
-let filePath: string; // (default to undefined)
-let md5: string; // (default to undefined)
-
-const { status, data } = await apiInstance.providerControllerFilePushNotify(
-    satelliteCatlogNum,
-    fileName,
-    fileSize,
-    filePath,
-    md5
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **satelliteCatlogNum** | [**string**] |  | defaults to undefined|
-| **fileName** | [**string**] |  | defaults to undefined|
-| **fileSize** | [**string**] |  | defaults to undefined|
-| **filePath** | [**string**] |  | defaults to undefined|
-| **md5** | [**string**] |  | defaults to undefined|
-
-
-### Return type
-
-**CommonResponseBoolean**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
  - **Accept**: */*
 
 

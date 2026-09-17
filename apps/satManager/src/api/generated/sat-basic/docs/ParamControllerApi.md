@@ -9,7 +9,7 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 |[**paramControllerGetParamAssignInfo**](#paramcontrollergetparamassigninfo) | **POST** /param/getParamAssignInfo | 获取用户参数分配信息|
 |[**paramControllerGetParamTotal**](#paramcontrollergetparamtotal) | **POST** /param/getParamTotal | 获取卫星参数统计|
 |[**paramControllerParamGroup**](#paramcontrollerparamgroup) | **POST** /param/paramGroup | 获取参数包分组|
-|[**paramControllerRefreshParamCache**](#paramcontrollerrefreshparamcache) | **POST** /param/refreshParamCache | |
+|[**paramControllerRefreshParamCache**](#paramcontrollerrefreshparamcache) | **POST** /param/refreshParamCache | 刷新参数缓存|
 |[**paramControllerSearchParam**](#paramcontrollersearchparam) | **POST** /param/searchParam | 参数检索|
 
 # **paramControllerGetAuthRangeParam**
@@ -275,6 +275,7 @@ No authorization required
 # **paramControllerRefreshParamCache**
 > CommonResponseObject paramControllerRefreshParamCache()
 
+根据卫星标识刷新参数缓存
 
 ### Example
 

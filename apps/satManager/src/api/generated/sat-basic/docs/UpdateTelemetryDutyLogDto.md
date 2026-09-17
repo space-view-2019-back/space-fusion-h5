@@ -1,14 +1,15 @@
 # UpdateTelemetryDutyLogDto
 
+更新遥测值班日志请求参数
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteId** | **string** |  | [default to undefined]
-**id** | **string** |  | [default to undefined]
-**dutyLog** | **string** |  | [optional] [default to undefined]
-**errorLog** | **string** |  | [optional] [default to undefined]
+**id** | **string** | 值班日志ID | [default to undefined]
+**dutyLog** | **string** | 值班日志内容 | [optional] [default to undefined]
+**errorLog** | **string** | 异常日志内容 | [optional] [default to undefined]
 
 ## Example
 

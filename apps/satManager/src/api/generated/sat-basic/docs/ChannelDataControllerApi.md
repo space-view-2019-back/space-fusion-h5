@@ -4,11 +4,12 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**channelDataControllerNotify**](#channeldatacontrollernotify) | **POST** /channelData/notify | |
+|[**channelDataControllerNotify**](#channeldatacontrollernotify) | **POST** /channelData/notify | 数传虚拟信道数据通知|
 
 # **channelDataControllerNotify**
 > CommonResponseObject channelDataControllerNotify(channelDataNotifyDto)
 
+接收数传虚拟信道数据通知并下载解压处理
 
 ### Example
 

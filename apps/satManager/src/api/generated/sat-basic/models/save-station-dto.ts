@@ -31,6 +31,7 @@ export interface SaveStationDTO {
     'managerMobile'?: string;
     'description'?: string;
     'bitMark': string;
+    'aos'?: boolean;
     'stationDetails': Array<SaveStationDetailDTO>;
 }
 

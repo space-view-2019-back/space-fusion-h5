@@ -4,31 +4,32 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**instructionControllerChangeStatus**](#instructioncontrollerchangestatus) | **POST** /instruction/changeStatus | |
-|[**instructionControllerExcelBatchImport**](#instructioncontrollerexcelbatchimport) | **POST** /instruction/excelBatchImport | |
+|[**instructionControllerChangeStatus**](#instructioncontrollerchangestatus) | **POST** /instruction/changeStatus | 修改指令状态|
+|[**instructionControllerExcelBatchImport**](#instructioncontrollerexcelbatchimport) | **POST** /instruction/excelBatchImport | 指令批量导入|
 |[**instructionControllerExportExcel**](#instructioncontrollerexportexcel) | **POST** /instruction/exportExcel | 根据指令模板生成自定义指令|
-|[**instructionControllerGetExcelTemplate**](#instructioncontrollergetexceltemplate) | **POST** /instruction/getExcelTemplate | |
-|[**instructionControllerGetInsLogList**](#instructioncontrollergetinsloglist) | **POST** /instruction/getInsLogList | |
-|[**instructionControllerGetList**](#instructioncontrollergetlist) | **POST** /instruction/getList | |
-|[**instructionControllerGetManageCount**](#instructioncontrollergetmanagecount) | **POST** /instruction/getManageCount | |
-|[**instructionControllerGetManageList**](#instructioncontrollergetmanagelist) | **POST** /instruction/getManageList | |
-|[**instructionControllerGetOperateUser**](#instructioncontrollergetoperateuser) | **POST** /instruction/getOperateUser | |
-|[**instructionControllerGetParamAssignInfo**](#instructioncontrollergetparamassigninfo) | **POST** /instruction/getAssignInfo | |
-|[**instructionControllerInstructionAnalysis**](#instructioncontrollerinstructionanalysis) | **POST** /instruction/instructionAnalysis | |
-|[**instructionControllerInstructionSeqAnalysis**](#instructioncontrollerinstructionseqanalysis) | **POST** /instruction/instructionSeqAnalysis | |
-|[**instructionControllerJoinParam**](#instructioncontrollerjoinparam) | **POST** /instruction/joinParam | |
-|[**instructionControllerMyApplyList**](#instructioncontrollermyapplylist) | **POST** /instruction/myApplyList | |
-|[**instructionControllerOperateIns**](#instructioncontrolleroperateins) | **POST** /instruction/operateIns | |
-|[**instructionControllerRemove**](#instructioncontrollerremove) | **POST** /instruction/remove | |
+|[**instructionControllerGetExcelTemplate**](#instructioncontrollergetexceltemplate) | **POST** /instruction/getExcelTemplate | 获取指令模板|
+|[**instructionControllerGetInsLogList**](#instructioncontrollergetinsloglist) | **POST** /instruction/getInsLogList | 获取指令日志列表|
+|[**instructionControllerGetList**](#instructioncontrollergetlist) | **POST** /instruction/getList | 获取指令列表|
+|[**instructionControllerGetManageCount**](#instructioncontrollergetmanagecount) | **POST** /instruction/getManageCount | 待审批统计|
+|[**instructionControllerGetManageList**](#instructioncontrollergetmanagelist) | **POST** /instruction/getManageList | 获取审批列表|
+|[**instructionControllerGetOperateUser**](#instructioncontrollergetoperateuser) | **POST** /instruction/getOperateUser | 获取操作人员列表|
+|[**instructionControllerGetParamAssignInfo**](#instructioncontrollergetparamassigninfo) | **POST** /instruction/getAssignInfo | 获取卫星授权指令信息|
+|[**instructionControllerInstructionAnalysis**](#instructioncontrollerinstructionanalysis) | **POST** /instruction/instructionAnalysis | 指令表格解析|
+|[**instructionControllerInstructionSeqAnalysis**](#instructioncontrollerinstructionseqanalysis) | **POST** /instruction/instructionSeqAnalysis | 指令序列模板解析|
+|[**instructionControllerJoinParam**](#instructioncontrollerjoinparam) | **POST** /instruction/joinParam | 指令关联参数查询|
+|[**instructionControllerMyApplyList**](#instructioncontrollermyapplylist) | **POST** /instruction/myApplyList | 我发起的流程|
+|[**instructionControllerOperateIns**](#instructioncontrolleroperateins) | **POST** /instruction/operateIns | 指令审批|
+|[**instructionControllerRemove**](#instructioncontrollerremove) | **POST** /instruction/remove | 批量删除指令|
 |[**instructionControllerSaveOrUpdate**](#instructioncontrollersaveorupdate) | **POST** /instruction/saveOrUpdate | 添加或更新指令|
-|[**instructionControllerSendList**](#instructioncontrollersendlist) | **POST** /instruction/sendList | |
-|[**instructionControllerSyncInstruction**](#instructioncontrollersyncinstruction) | **POST** /instruction/syncInstruction | |
-|[**instructionControllerTelemetryList**](#instructioncontrollertelemetrylist) | **POST** /instruction/telemetryList | |
-|[**instructionControllerYgUser**](#instructioncontrolleryguser) | **POST** /instruction/ygUser | |
+|[**instructionControllerSendList**](#instructioncontrollersendlist) | **POST** /instruction/sendList | 指令查询|
+|[**instructionControllerSyncInstruction**](#instructioncontrollersyncinstruction) | **POST** /instruction/syncInstruction | 遥控指令同步|
+|[**instructionControllerTelemetryList**](#instructioncontrollertelemetrylist) | **POST** /instruction/telemetryList | 获取指令圈次列表|
+|[**instructionControllerYgUser**](#instructioncontrolleryguser) | **POST** /instruction/ygUser | 获取运管人员信息|
 
 # **instructionControllerChangeStatus**
 > CommonResponseObject instructionControllerChangeStatus(updateInsUseStatusDTO)
 
+启用或禁用指令并提交审批
 
 ### Example
 
@@ -80,6 +81,7 @@ No authorization required
 # **instructionControllerExcelBatchImport**
 > CommonResponseObject instructionControllerExcelBatchImport(batchSaveInsDTO)
 
+批量导入指令数据并保存指令与指令组
 
 ### Example
 
@@ -185,6 +187,7 @@ No authorization required
 # **instructionControllerGetExcelTemplate**
 > CommonResponseString instructionControllerGetExcelTemplate()
 
+获取指令导入Excel模板地址
 
 ### Example
 
@@ -228,6 +231,7 @@ No authorization required
 # **instructionControllerGetInsLogList**
 > CommonResponseListInstructionLogVo instructionControllerGetInsLogList()
 
+查询指定指令的更新日志列表
 
 ### Example
 
@@ -278,6 +282,7 @@ No authorization required
 # **instructionControllerGetList**
 > CommonResponseListBInstruction instructionControllerGetList(queryInsDTO)
 
+根据条件查询指令列表
 
 ### Example
 
@@ -329,6 +334,7 @@ No authorization required
 # **instructionControllerGetManageCount**
 > CommonResponseObject instructionControllerGetManageCount(queryApplyInsDTO)
 
+统计当前用户待审批的指令数量
 
 ### Example
 
@@ -380,6 +386,7 @@ No authorization required
 # **instructionControllerGetManageList**
 > CommonResponseObject instructionControllerGetManageList(queryApplyInsDTO)
 
+分页查询指令审批列表
 
 ### Example
 
@@ -431,6 +438,7 @@ No authorization required
 # **instructionControllerGetOperateUser**
 > CommonResponseMapApplyStatusListVueSelectVO instructionControllerGetOperateUser(getOperateUser)
 
+根据操作类型获取指令审批/申请人员列表
 
 ### Example
 
@@ -482,6 +490,7 @@ No authorization required
 # **instructionControllerGetParamAssignInfo**
 > CommonResponseListVueBigSelectVO instructionControllerGetParamAssignInfo(querySatelliteDTO)
 
+获取当前用户对指定卫星的授权指令信息
 
 ### Example
 
@@ -533,6 +542,7 @@ No authorization required
 # **instructionControllerInstructionAnalysis**
 > CommonResponseObject instructionControllerInstructionAnalysis()
 
+解析指令Excel表格并保存指令数据
 
 ### Example
 
@@ -583,6 +593,7 @@ No authorization required
 # **instructionControllerInstructionSeqAnalysis**
 > CommonResponseBatchSaveInstructionSeqDTO instructionControllerInstructionSeqAnalysis()
 
+解析指令序列Excel模板并生成批量保存数据
 
 ### Example
 
@@ -636,6 +647,7 @@ No authorization required
 # **instructionControllerJoinParam**
 > CommonResponseListInstructionJoinParamVo instructionControllerJoinParam(instructionJoinParamDTO)
 
+查询指令关联的参数信息
 
 ### Example
 
@@ -687,6 +699,7 @@ No authorization required
 # **instructionControllerMyApplyList**
 > CommonResponseObject instructionControllerMyApplyList(queryApplyCenterInsDTO)
 
+查询当前用户发起的指令审批流程列表
 
 ### Example
 
@@ -738,6 +751,7 @@ No authorization required
 # **instructionControllerOperateIns**
 > CommonResponseObject instructionControllerOperateIns(operateInsDTO)
 
+对指令进行审批操作，更新指令状态
 
 ### Example
 
@@ -789,6 +803,7 @@ No authorization required
 # **instructionControllerRemove**
 > CommonResponseObject instructionControllerRemove(batchRemoveInsDTO)
 
+批量删除指令并提交删除审批
 
 ### Example
 
@@ -892,6 +907,7 @@ No authorization required
 # **instructionControllerSendList**
 > CommonResponsePageInstructionRecordVo instructionControllerSendList(queryInstructionRecordDTO)
 
+分页查询指令发送记录列表
 
 ### Example
 
@@ -943,6 +959,7 @@ No authorization required
 # **instructionControllerSyncInstruction**
 > CommonResponseObject instructionControllerSyncInstruction(syncSatelliteInsBo)
 
+接收外部系统同步的遥控指令与指令组数据
 
 ### Example
 
@@ -994,6 +1011,7 @@ No authorization required
 # **instructionControllerTelemetryList**
 > CommonResponseListTelemetryVO instructionControllerTelemetryList(queryTelemetryListDto)
 
+查询指令关联的遥测圈次列表
 
 ### Example
 
@@ -1045,6 +1063,7 @@ No authorization required
 # **instructionControllerYgUser**
 > CommonResponseListVueSelectVO instructionControllerYgUser()
 
+获取运管人员下拉选择项
 
 ### Example
 

@@ -202,10 +202,26 @@ const changeSelectAllSatellite = (checked: boolean) => {
   }
 }
 
-// 获取所有地面站
-const getAllStation = async () => {
+// 清空地面站下拉与已选（无卫星勾选时展示 0）
+const clearStationData = () => {
+  stationOptions.value = []
+  stationSelect.value = []
+  idStationMaps.value = {}
+  nameStationMaps.value = {}
+  transitAutoRefs.clear()
+  eventbus.$emit('stationSelectChange', [])
+}
+
+// 按卫星勾选结果获取地面站下拉数据
+const getAllStation = async (satelliteIds: string[] = []) => {
+  if (!satelliteIds.length) {
+    clearStationData()
+    return
+  }
   try {
-    const res = await stationApi.stationControllerSelectList({})
+    const res = await stationApi.stationControllerSelectList({
+      satelliteIds,
+    })
     if (res.data.status) {
       stationOptions.value = res.data.info || []
       const idStationMapsTemp: Record<string, any> = {}
@@ -223,6 +239,12 @@ const getAllStation = async () => {
       })
       idStationMaps.value = idStationMapsTemp
       nameStationMaps.value = nameStationMapsTemp
+      // 过滤掉已不在新目录中的已选地面站
+      const validSelect = stationSelect.value.filter(
+        (path) => idStationMapsTemp[path[path.length - 1]]
+      )
+      stationSelect.value = validSelect
+      changeStation(validSelect)
     }
   } catch (error) {
     console.error(error)
@@ -240,6 +262,7 @@ const changeSatellite = (e: any[]) => {
   const satelliteIdList = e.map((e) => e[e.length - 1])
   monitorCenterStore.setSatelliteIds(satelliteIdList)
   eventbus.$emit('satelliteSelectChange', satelliteIdList)
+  getAllStation(satelliteIdList)
 }
 
 /** 过境自动并选引用计数表（仅程序并入的站；跨事件持久，减选销账的唯一账本） */
@@ -383,7 +406,6 @@ watch(satelliteSelect, () => {
 })
 
 onMounted(() => {
-  getAllStation()
   const timer = setInterval(() => {
     updateTime()
   }, 1000)

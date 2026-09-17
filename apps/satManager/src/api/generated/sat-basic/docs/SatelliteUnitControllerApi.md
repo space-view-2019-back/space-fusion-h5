@@ -4,19 +4,20 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**satelliteUnitControllerAssignRuleList**](#satelliteunitcontrollerassignrulelist) | **POST** /satelliteUnit/assignRuleList | |
-|[**satelliteUnitControllerDelete**](#satelliteunitcontrollerdelete) | **POST** /satelliteUnit/delete | |
-|[**satelliteUnitControllerGetProviderConfig**](#satelliteunitcontrollergetproviderconfig) | **POST** /satelliteUnit/getProviderConfig | |
-|[**satelliteUnitControllerGetQueryConfig**](#satelliteunitcontrollergetqueryconfig) | **POST** /satelliteUnit/getQueryConfig | |
-|[**satelliteUnitControllerGetTotalQueryInfo**](#satelliteunitcontrollergettotalqueryinfo) | **POST** /satelliteUnit/getTotalQueryInfo | |
-|[**satelliteUnitControllerGetUnitQueryList**](#satelliteunitcontrollergetunitquerylist) | **POST** /satelliteUnit/getUnitQueryList | |
-|[**satelliteUnitControllerList**](#satelliteunitcontrollerlist) | **POST** /satelliteUnit/list | |
-|[**satelliteUnitControllerSaveSatelliteUnit**](#satelliteunitcontrollersavesatelliteunit) | **POST** /satelliteUnit/saveSatelliteUnit | |
-|[**satelliteUnitControllerValidUnitInfo**](#satelliteunitcontrollervalidunitinfo) | **POST** /satelliteUnit/validUnitInfo | |
+|[**satelliteUnitControllerAssignRuleList**](#satelliteunitcontrollerassignrulelist) | **POST** /satelliteUnit/assignRuleList | 查询部件授权信息|
+|[**satelliteUnitControllerDelete**](#satelliteunitcontrollerdelete) | **POST** /satelliteUnit/delete | 删除部件信息|
+|[**satelliteUnitControllerGetProviderConfig**](#satelliteunitcontrollergetproviderconfig) | **POST** /satelliteUnit/getProviderConfig | 获取部件供应商列表|
+|[**satelliteUnitControllerGetQueryConfig**](#satelliteunitcontrollergetqueryconfig) | **POST** /satelliteUnit/getQueryConfig | 获取部件列表|
+|[**satelliteUnitControllerGetTotalQueryInfo**](#satelliteunitcontrollergettotalqueryinfo) | **POST** /satelliteUnit/getTotalQueryInfo | 获取部件统计查询列表|
+|[**satelliteUnitControllerGetUnitQueryList**](#satelliteunitcontrollergetunitquerylist) | **POST** /satelliteUnit/getUnitQueryList | 获取卫星部件列表|
+|[**satelliteUnitControllerList**](#satelliteunitcontrollerlist) | **POST** /satelliteUnit/list | 查询部件列表|
+|[**satelliteUnitControllerSaveSatelliteUnit**](#satelliteunitcontrollersavesatelliteunit) | **POST** /satelliteUnit/saveSatelliteUnit | 保存部件信息|
+|[**satelliteUnitControllerValidUnitInfo**](#satelliteunitcontrollervalidunitinfo) | **POST** /satelliteUnit/validUnitInfo | 校验部件入库条件|
 
 # **satelliteUnitControllerAssignRuleList**
 > CommonResponseMapStringListQueryWatchVo satelliteUnitControllerAssignRuleList()
 
+查询部件关联的监控规则授权信息
 
 ### Example
 
@@ -67,6 +68,7 @@ No authorization required
 # **satelliteUnitControllerDelete**
 > CommonResponse satelliteUnitControllerDelete()
 
+根据ID删除当前用户创建的卫星部件信息
 
 ### Example
 
@@ -117,6 +119,7 @@ No authorization required
 # **satelliteUnitControllerGetProviderConfig**
 > CommonResponseListString satelliteUnitControllerGetProviderConfig()
 
+获取卫星部件供应商配置列表
 
 ### Example
 
@@ -160,6 +163,7 @@ No authorization required
 # **satelliteUnitControllerGetQueryConfig**
 > CommonResponseSatelliteUnitQueryVo satelliteUnitControllerGetQueryConfig()
 
+获取卫星部件分组配置列表
 
 ### Example
 
@@ -203,6 +207,7 @@ No authorization required
 # **satelliteUnitControllerGetTotalQueryInfo**
 > CommonResponseListVueSelectVO satelliteUnitControllerGetTotalQueryInfo()
 
+按部件或卫星维度获取部件统计查询下拉结构
 
 ### Example
 
@@ -253,6 +258,7 @@ No authorization required
 # **satelliteUnitControllerGetUnitQueryList**
 > CommonResponseListVueSelectVO satelliteUnitControllerGetUnitQueryList()
 
+根据卫星ID获取其部件分组下拉列表
 
 ### Example
 
@@ -303,6 +309,7 @@ No authorization required
 # **satelliteUnitControllerList**
 > CommonResponsePageBSatelliteUnit satelliteUnitControllerList(querySatelliteUnitBo)
 
+分页查询卫星部件列表
 
 ### Example
 
@@ -354,6 +361,7 @@ No authorization required
 # **satelliteUnitControllerSaveSatelliteUnit**
 > CommonResponse satelliteUnitControllerSaveSatelliteUnit(saveSatelliteUnitBo)
 
+新增或更新卫星部件信息
 
 ### Example
 
@@ -405,6 +413,7 @@ No authorization required
 # **satelliteUnitControllerValidUnitInfo**
 > CommonResponse satelliteUnitControllerValidUnitInfo(validSatelliteUnitBo)
 
+校验卫星部件是否存在重复设备信息
 
 ### Example
 

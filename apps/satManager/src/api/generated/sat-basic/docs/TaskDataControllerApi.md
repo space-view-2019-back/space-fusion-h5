@@ -4,14 +4,68 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**taskDataControllerGetHandleConfig**](#taskdatacontrollergethandleconfig) | **POST** /taskData/getHandleConfig | |
-|[**taskDataControllerGetTaskDataType**](#taskdatacontrollergettaskdatatype) | **POST** /taskData/getTaskDataType | |
-|[**taskDataControllerHandleTaskData**](#taskdatacontrollerhandletaskdata) | **POST** /taskData/handleTaskData | |
-|[**taskDataControllerListPaging**](#taskdatacontrollerlistpaging) | **POST** /taskData/listPaging | |
+|[**taskDataControllerFileDownload**](#taskdatacontrollerfiledownload) | **POST** /taskData/fileDownload | 下载任务数据文件|
+|[**taskDataControllerGetHandleConfig**](#taskdatacontrollergethandleconfig) | **POST** /taskData/getHandleConfig | 获取卫星文件处理类型|
+|[**taskDataControllerGetTaskDataType**](#taskdatacontrollergettaskdatatype) | **POST** /taskData/getTaskDataType | 获取任务文件类型接口|
+|[**taskDataControllerHandleTaskData**](#taskdatacontrollerhandletaskdata) | **POST** /taskData/handleTaskData | 处理任务数据|
+|[**taskDataControllerListPaging**](#taskdatacontrollerlistpaging) | **POST** /taskData/listPaging | 查询任务数据列表（分页）|
+
+# **taskDataControllerFileDownload**
+> CommonResponseObject taskDataControllerFileDownload(taskDataDownloadDTO)
+
+根据任务数据ID从OBS下载对应的数据文件到前端
+
+### Example
+
+```typescript
+import {
+    TaskDataControllerApi,
+    Configuration,
+    TaskDataDownloadDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new TaskDataControllerApi(configuration);
+
+let taskDataDownloadDTO: TaskDataDownloadDTO; //
+
+const { status, data } = await apiInstance.taskDataControllerFileDownload(
+    taskDataDownloadDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **taskDataDownloadDTO** | **TaskDataDownloadDTO**|  | |
+
+
+### Return type
+
+**CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **taskDataControllerGetHandleConfig**
 > CommonResponseObject taskDataControllerGetHandleConfig(querySatelliteDTO)
 
+获取指定卫星的文件处理类型配置
 
 ### Example
 
@@ -63,6 +117,7 @@ No authorization required
 # **taskDataControllerGetTaskDataType**
 > CommonResponseObject taskDataControllerGetTaskDataType()
 
+获取任务文件类型下拉选项列表
 
 ### Example
 
@@ -106,6 +161,7 @@ No authorization required
 # **taskDataControllerHandleTaskData**
 > CommonResponseObject taskDataControllerHandleTaskData(taskDataHandleTypeDTO)
 
+校验并处理任务数据，支持不同类型与虚拟通道配置
 
 ### Example
 
@@ -157,6 +213,7 @@ No authorization required
 # **taskDataControllerListPaging**
 > CommonResponseObject taskDataControllerListPaging(taskDataQueryDTO)
 
+分页查询任务数据列表，支持遥测帧与数传任务数据关联展示
 
 ### Example
 

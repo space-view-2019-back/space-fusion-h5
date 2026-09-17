@@ -23,12 +23,24 @@ import type { BInstructionTemplate } from './binstruction-template';
 // @ts-ignore
 import type { PageBDataTransmissionTask } from './page-bdata-transmission-task';
 
+/**
+ * 数传任务编辑请求参数
+ */
 export interface DataTransmissionTaskEditVO {
     'satelliteId': string;
+    /**
+     * 前端预设的雪花ID
+     */
     'presetId'?: string;
     'dataTransmissionTask'?: BDataTransmissionTask;
+    /**
+     * 是否需要生成数传指令
+     */
     'isNeedInstruction'?: boolean;
     'instructionTemplate'?: BInstructionTemplate;
+    /**
+     * 数传指令模板配置项
+     */
     'templateOptions'?: { [key: string]: string; };
     'page'?: PageBDataTransmissionTask;
 }

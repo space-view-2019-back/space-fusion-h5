@@ -14,8 +14,17 @@
 
 
 
+/**
+ * 任务计划自定义数据块
+ */
 export interface TaskPlanCustomBlockVO {
+    /**
+     * 数据块内容
+     */
     'content'?: string;
+    /**
+     * 数据块描述
+     */
     'description'?: string;
 }
 

@@ -17,6 +17,9 @@
 // @ts-ignore
 import type { InstructionApplyInfoDTO } from './instruction-apply-info-dto';
 
+/**
+ * 审批缓存信息
+ */
 export interface BWatchApplyCache {
     'id'?: string;
     'ruleId'?: string;

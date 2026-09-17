@@ -1,10 +1,11 @@
 # TcpServiceControllerApi
 
-All URIs are relative to *http://10.67.206.150:32101/sat-information*
+All URIs are relative to *http://10.67.206.11:32101/sat-information*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**tcpServiceControllerList**](#tcpservicecontrollerlist) | **POST** /tcpService/list | 获取TCP服务列表|
+|[**tcpServiceControllerManualReceiveEndPlan**](#tcpservicecontrollermanualreceiveendplan) | **POST** /tcpService/manualReceiveEndPlan | 手动触发圈次出境|
 |[**tcpServiceControllerOperateStatus**](#tcpservicecontrolleroperatestatus) | **POST** /tcpService/operateStatus | TCP状态变更|
 |[**tcpServiceControllerReceiveFrame**](#tcpservicecontrollerreceiveframe) | **POST** /tcpService/receiveFrame | 接收遥测帧|
 |[**tcpServiceControllerReceiveTempFrame**](#tcpservicecontrollerreceivetempframe) | **POST** /tcpService/receiveTempFrame | 接收临时测试帧|
@@ -48,6 +49,58 @@ const { status, data } = await apiInstance.tcpServiceControllerList(
 ### Return type
 
 **CommonResponseListProviderTcpVo**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **tcpServiceControllerManualReceiveEndPlan**
+> CommonResponseObject tcpServiceControllerManualReceiveEndPlan(manualReceiveEndSatelliteDTO)
+
+根据卫星ID匹配接收中的遥测线程，手动触发接收结束（圈次出境）
+
+### Example
+
+```typescript
+import {
+    TcpServiceControllerApi,
+    Configuration,
+    ManualReceiveEndSatelliteDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new TcpServiceControllerApi(configuration);
+
+let manualReceiveEndSatelliteDTO: ManualReceiveEndSatelliteDTO; //
+
+const { status, data } = await apiInstance.tcpServiceControllerManualReceiveEndPlan(
+    manualReceiveEndSatelliteDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **manualReceiveEndSatelliteDTO** | **ManualReceiveEndSatelliteDTO**|  | |
+
+
+### Return type
+
+**CommonResponseObject**
 
 ### Authorization
 

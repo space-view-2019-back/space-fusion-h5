@@ -1,15 +1,16 @@
 # UserInsSeqDTO
 
+用户指令序列明细请求参数
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**type** | **string** |  | [default to undefined]
-**code** | **string** |  | [default to undefined]
-**name** | **string** |  | [default to undefined]
-**content** | **string** |  | [default to undefined]
-**instructionId** | **string** |  | [optional] [default to undefined]
+**type** | **string** | 指令类型 | [default to undefined]
+**code** | **string** | 指令代号 | [default to undefined]
+**name** | **string** | 指令名称 | [default to undefined]
+**content** | **string** | 指令内容 | [default to undefined]
+**instructionId** | **string** | 指令ID（对应b_instruction表） | [optional] [default to undefined]
 
 ## Example
 

@@ -21,7 +21,6 @@ export interface BProvider {
     'srcMark'?: string;
     'tarMark'?: string;
     'isDisable'?: boolean;
-    'encryptionType'?: string;
     'isHighBit'?: boolean;
     'heartbeatMark'?: string;
     'isUseTarMark'?: boolean;

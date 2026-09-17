@@ -3,7 +3,7 @@
   <div class="real-time-frame">
     <!-- 实时遥测帧柱状图 -->
     <TelemetryFrame
-      v-if="realTimeData"
+      v-if="hasChartData"
       ref="splitterPanelRef"
       :data="telemetryFrameData"
       :systemTime="app.systemTime"
@@ -62,6 +62,10 @@ const {
   webSocket,
   socketData: realTimeData,
 } = useTelemetryFrameWebsocket(props)
+
+const hasChartData = computed(
+  () => !!props.plan?.id && !!realTimeData.value?.timeList?.length
+)
 
 const telemetryFrameData = computed(() => {
   return {

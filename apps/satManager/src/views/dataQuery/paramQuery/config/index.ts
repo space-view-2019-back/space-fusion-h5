@@ -3,6 +3,8 @@ export const telemetryTypes = [
   { label: '延时(随路+测控)', code: '2' },
   { label: '实时(CAN)', code: '3' },
   { label: '数传(除CAN)', code: '7' },
+  { label: '实时_QV', code: '9' },
+  { label: '延时_QV', code: '10' },
 ]
 
 export const queryTypeList = [

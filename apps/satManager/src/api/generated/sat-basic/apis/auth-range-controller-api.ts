@@ -45,7 +45,8 @@ import type { SaveAuthRangeDto } from '../models';
 export const AuthRangeControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 将指定授权范围复制到其他卫星，依据参数编码映射关联参数
+         * @summary 复制授权信息
          * @param {AuthRangeCopyDto} authRangeCopyDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -80,7 +81,8 @@ export const AuthRangeControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据授权范围ID删除授权范围记录
+         * @summary 移除授权
          * @param {MoveAuthRangeDto} moveAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -115,7 +117,8 @@ export const AuthRangeControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 从授权范围中移除指定的关联参数，若参数为空则删除该授权
+         * @summary 移除授权的某个参数
          * @param {CancelAuthRangeDto} cancelAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -150,7 +153,8 @@ export const AuthRangeControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询当前用户可编辑的授权范围列表
+         * @summary 查询可编辑授权列表
          * @param {QueryAuthRangeDto} queryAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -185,7 +189,8 @@ export const AuthRangeControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据查询条件获取授权范围列表
+         * @summary 获取授权列表
          * @param {QueryAuthRangeDto} queryAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -220,7 +225,8 @@ export const AuthRangeControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 新增或更新授权范围信息，需至少包含一个关联参数ID
+         * @summary 保存授权信息
          * @param {SaveAuthRangeDto} saveAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -255,7 +261,8 @@ export const AuthRangeControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据传入的ID顺序更新授权范围中关联参数的排序
+         * @summary 授权参数顺序调整
          * @param {AuthSortChangeDto} authSortChangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -299,7 +306,8 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
     const localVarAxiosParamCreator = AuthRangeControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 将指定授权范围复制到其他卫星，依据参数编码映射关联参数
+         * @summary 复制授权信息
          * @param {AuthRangeCopyDto} authRangeCopyDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -311,7 +319,8 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据授权范围ID删除授权范围记录
+         * @summary 移除授权
          * @param {MoveAuthRangeDto} moveAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -323,7 +332,8 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 从授权范围中移除指定的关联参数，若参数为空则删除该授权
+         * @summary 移除授权的某个参数
          * @param {CancelAuthRangeDto} cancelAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -335,7 +345,8 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询当前用户可编辑的授权范围列表
+         * @summary 查询可编辑授权列表
          * @param {QueryAuthRangeDto} queryAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -347,7 +358,8 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据查询条件获取授权范围列表
+         * @summary 获取授权列表
          * @param {QueryAuthRangeDto} queryAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -359,7 +371,8 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 新增或更新授权范围信息，需至少包含一个关联参数ID
+         * @summary 保存授权信息
          * @param {SaveAuthRangeDto} saveAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -371,7 +384,8 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据传入的ID顺序更新授权范围中关联参数的排序
+         * @summary 授权参数顺序调整
          * @param {AuthSortChangeDto} authSortChangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -392,7 +406,8 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
     const localVarFp = AuthRangeControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 将指定授权范围复制到其他卫星，依据参数编码映射关联参数
+         * @summary 复制授权信息
          * @param {AuthRangeCopyDto} authRangeCopyDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -401,7 +416,8 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
             return localVarFp.authRangeControllerCopy(authRangeCopyDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据授权范围ID删除授权范围记录
+         * @summary 移除授权
          * @param {MoveAuthRangeDto} moveAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -410,7 +426,8 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
             return localVarFp.authRangeControllerMoveAuth(moveAuthRangeDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 从授权范围中移除指定的关联参数，若参数为空则删除该授权
+         * @summary 移除授权的某个参数
          * @param {CancelAuthRangeDto} cancelAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -419,7 +436,8 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
             return localVarFp.authRangeControllerMoveRef(cancelAuthRangeDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询当前用户可编辑的授权范围列表
+         * @summary 查询可编辑授权列表
          * @param {QueryAuthRangeDto} queryAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -428,7 +446,8 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
             return localVarFp.authRangeControllerQueryEditList(queryAuthRangeDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据查询条件获取授权范围列表
+         * @summary 获取授权列表
          * @param {QueryAuthRangeDto} queryAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -437,7 +456,8 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
             return localVarFp.authRangeControllerQueryList(queryAuthRangeDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 新增或更新授权范围信息，需至少包含一个关联参数ID
+         * @summary 保存授权信息
          * @param {SaveAuthRangeDto} saveAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -446,7 +466,8 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
             return localVarFp.authRangeControllerSave(saveAuthRangeDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据传入的ID顺序更新授权范围中关联参数的排序
+         * @summary 授权参数顺序调整
          * @param {AuthSortChangeDto} authSortChangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -462,7 +483,8 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
  */
 export interface AuthRangeControllerApiInterface {
     /**
-     * 
+     * 将指定授权范围复制到其他卫星，依据参数编码映射关联参数
+     * @summary 复制授权信息
      * @param {AuthRangeCopyDto} authRangeCopyDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -470,7 +492,8 @@ export interface AuthRangeControllerApiInterface {
     authRangeControllerCopy(authRangeCopyDto: AuthRangeCopyDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据授权范围ID删除授权范围记录
+     * @summary 移除授权
      * @param {MoveAuthRangeDto} moveAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -478,7 +501,8 @@ export interface AuthRangeControllerApiInterface {
     authRangeControllerMoveAuth(moveAuthRangeDto: MoveAuthRangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
     /**
-     * 
+     * 从授权范围中移除指定的关联参数，若参数为空则删除该授权
+     * @summary 移除授权的某个参数
      * @param {CancelAuthRangeDto} cancelAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -486,7 +510,8 @@ export interface AuthRangeControllerApiInterface {
     authRangeControllerMoveRef(cancelAuthRangeDto: CancelAuthRangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
     /**
-     * 
+     * 查询当前用户可编辑的授权范围列表
+     * @summary 查询可编辑授权列表
      * @param {QueryAuthRangeDto} queryAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -494,7 +519,8 @@ export interface AuthRangeControllerApiInterface {
     authRangeControllerQueryEditList(queryAuthRangeDto: QueryAuthRangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
     /**
-     * 
+     * 根据查询条件获取授权范围列表
+     * @summary 获取授权列表
      * @param {QueryAuthRangeDto} queryAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -502,7 +528,8 @@ export interface AuthRangeControllerApiInterface {
     authRangeControllerQueryList(queryAuthRangeDto: QueryAuthRangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListAuthRangeVo>;
 
     /**
-     * 
+     * 新增或更新授权范围信息，需至少包含一个关联参数ID
+     * @summary 保存授权信息
      * @param {SaveAuthRangeDto} saveAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -510,7 +537,8 @@ export interface AuthRangeControllerApiInterface {
     authRangeControllerSave(saveAuthRangeDto: SaveAuthRangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
     /**
-     * 
+     * 根据传入的ID顺序更新授权范围中关联参数的排序
+     * @summary 授权参数顺序调整
      * @param {AuthSortChangeDto} authSortChangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -524,7 +552,8 @@ export interface AuthRangeControllerApiInterface {
  */
 export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControllerApiInterface {
     /**
-     * 
+     * 将指定授权范围复制到其他卫星，依据参数编码映射关联参数
+     * @summary 复制授权信息
      * @param {AuthRangeCopyDto} authRangeCopyDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -534,7 +563,8 @@ export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControll
     }
 
     /**
-     * 
+     * 根据授权范围ID删除授权范围记录
+     * @summary 移除授权
      * @param {MoveAuthRangeDto} moveAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -544,7 +574,8 @@ export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControll
     }
 
     /**
-     * 
+     * 从授权范围中移除指定的关联参数，若参数为空则删除该授权
+     * @summary 移除授权的某个参数
      * @param {CancelAuthRangeDto} cancelAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -554,7 +585,8 @@ export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControll
     }
 
     /**
-     * 
+     * 查询当前用户可编辑的授权范围列表
+     * @summary 查询可编辑授权列表
      * @param {QueryAuthRangeDto} queryAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -564,7 +596,8 @@ export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControll
     }
 
     /**
-     * 
+     * 根据查询条件获取授权范围列表
+     * @summary 获取授权列表
      * @param {QueryAuthRangeDto} queryAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -574,7 +607,8 @@ export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControll
     }
 
     /**
-     * 
+     * 新增或更新授权范围信息，需至少包含一个关联参数ID
+     * @summary 保存授权信息
      * @param {SaveAuthRangeDto} saveAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -584,7 +618,8 @@ export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControll
     }
 
     /**
-     * 
+     * 根据传入的ID顺序更新授权范围中关联参数的排序
+     * @summary 授权参数顺序调整
      * @param {AuthSortChangeDto} authSortChangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

@@ -77,7 +77,8 @@ import type { UpdateInsUseStatusDTO } from '../models';
 export const InstructionControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 启用或禁用指令并提交审批
+         * @summary 修改指令状态
          * @param {UpdateInsUseStatusDTO} updateInsUseStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -112,7 +113,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 批量导入指令数据并保存指令与指令组
+         * @summary 指令批量导入
          * @param {BatchSaveInsDTO} batchSaveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -191,7 +193,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 获取指令导入Excel模板地址
+         * @summary 获取指令模板
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -220,7 +223,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 查询指定指令的更新日志列表
+         * @summary 获取指令日志列表
          * @param {string} insId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -256,7 +260,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 根据条件查询指令列表
+         * @summary 获取指令列表
          * @param {QueryInsDTO} queryInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -291,7 +296,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 统计当前用户待审批的指令数量
+         * @summary 待审批统计
          * @param {QueryApplyInsDTO} queryApplyInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -326,7 +332,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 分页查询指令审批列表
+         * @summary 获取审批列表
          * @param {QueryApplyInsDTO} queryApplyInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -361,7 +368,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 根据操作类型获取指令审批/申请人员列表
+         * @summary 获取操作人员列表
          * @param {GetOperateUser} getOperateUser 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -396,7 +404,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 获取当前用户对指定卫星的授权指令信息
+         * @summary 获取卫星授权指令信息
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -431,7 +440,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 解析指令Excel表格并保存指令数据
+         * @summary 指令表格解析
          * @param {File} file 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -467,7 +477,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 解析指令序列Excel模板并生成批量保存数据
+         * @summary 指令序列模板解析
          * @param {File} file 
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
@@ -510,7 +521,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 查询指令关联的参数信息
+         * @summary 指令关联参数查询
          * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -545,7 +557,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 查询当前用户发起的指令审批流程列表
+         * @summary 我发起的流程
          * @param {QueryApplyCenterInsDTO} queryApplyCenterInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -580,7 +593,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 对指令进行审批操作，更新指令状态
+         * @summary 指令审批
          * @param {OperateInsDTO} operateInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -615,7 +629,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 批量删除指令并提交删除审批
+         * @summary 批量删除指令
          * @param {BatchRemoveInsDTO} batchRemoveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -686,7 +701,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 分页查询指令发送记录列表
+         * @summary 指令查询
          * @param {QueryInstructionRecordDTO} queryInstructionRecordDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -721,7 +737,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 接收外部系统同步的遥控指令与指令组数据
+         * @summary 遥控指令同步
          * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -756,7 +773,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 查询指令关联的遥测圈次列表
+         * @summary 获取指令圈次列表
          * @param {QueryTelemetryListDto} queryTelemetryListDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -791,7 +809,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 获取运管人员下拉选择项
+         * @summary 获取运管人员信息
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -829,7 +848,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
     const localVarAxiosParamCreator = InstructionControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 启用或禁用指令并提交审批
+         * @summary 修改指令状态
          * @param {UpdateInsUseStatusDTO} updateInsUseStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -841,7 +861,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 批量导入指令数据并保存指令与指令组
+         * @summary 指令批量导入
          * @param {BatchSaveInsDTO} batchSaveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -867,7 +888,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取指令导入Excel模板地址
+         * @summary 获取指令模板
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -878,7 +900,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询指定指令的更新日志列表
+         * @summary 获取指令日志列表
          * @param {string} insId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -890,7 +913,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据条件查询指令列表
+         * @summary 获取指令列表
          * @param {QueryInsDTO} queryInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -902,7 +926,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 统计当前用户待审批的指令数量
+         * @summary 待审批统计
          * @param {QueryApplyInsDTO} queryApplyInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -914,7 +939,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分页查询指令审批列表
+         * @summary 获取审批列表
          * @param {QueryApplyInsDTO} queryApplyInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -926,7 +952,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据操作类型获取指令审批/申请人员列表
+         * @summary 获取操作人员列表
          * @param {GetOperateUser} getOperateUser 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -938,7 +965,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取当前用户对指定卫星的授权指令信息
+         * @summary 获取卫星授权指令信息
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -950,7 +978,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 解析指令Excel表格并保存指令数据
+         * @summary 指令表格解析
          * @param {File} file 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -962,7 +991,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 解析指令序列Excel模板并生成批量保存数据
+         * @summary 指令序列模板解析
          * @param {File} file 
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
@@ -975,7 +1005,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询指令关联的参数信息
+         * @summary 指令关联参数查询
          * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -987,7 +1018,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询当前用户发起的指令审批流程列表
+         * @summary 我发起的流程
          * @param {QueryApplyCenterInsDTO} queryApplyCenterInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -999,7 +1031,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 对指令进行审批操作，更新指令状态
+         * @summary 指令审批
          * @param {OperateInsDTO} operateInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1011,7 +1044,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 批量删除指令并提交删除审批
+         * @summary 批量删除指令
          * @param {BatchRemoveInsDTO} batchRemoveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1036,7 +1070,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分页查询指令发送记录列表
+         * @summary 指令查询
          * @param {QueryInstructionRecordDTO} queryInstructionRecordDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1048,7 +1083,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 接收外部系统同步的遥控指令与指令组数据
+         * @summary 遥控指令同步
          * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1060,7 +1096,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询指令关联的遥测圈次列表
+         * @summary 获取指令圈次列表
          * @param {QueryTelemetryListDto} queryTelemetryListDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1072,7 +1109,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取运管人员下拉选择项
+         * @summary 获取运管人员信息
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -1092,7 +1130,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
     const localVarFp = InstructionControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 启用或禁用指令并提交审批
+         * @summary 修改指令状态
          * @param {UpdateInsUseStatusDTO} updateInsUseStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1101,7 +1140,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerChangeStatus(updateInsUseStatusDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 批量导入指令数据并保存指令与指令组
+         * @summary 指令批量导入
          * @param {BatchSaveInsDTO} batchSaveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1121,7 +1161,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerExportExcel(file, satelliteId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取指令导入Excel模板地址
+         * @summary 获取指令模板
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -1129,7 +1170,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGetExcelTemplate(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询指定指令的更新日志列表
+         * @summary 获取指令日志列表
          * @param {string} insId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1138,7 +1180,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGetInsLogList(insId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据条件查询指令列表
+         * @summary 获取指令列表
          * @param {QueryInsDTO} queryInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1147,7 +1190,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGetList(queryInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 统计当前用户待审批的指令数量
+         * @summary 待审批统计
          * @param {QueryApplyInsDTO} queryApplyInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1156,7 +1200,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGetManageCount(queryApplyInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分页查询指令审批列表
+         * @summary 获取审批列表
          * @param {QueryApplyInsDTO} queryApplyInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1165,7 +1210,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGetManageList(queryApplyInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据操作类型获取指令审批/申请人员列表
+         * @summary 获取操作人员列表
          * @param {GetOperateUser} getOperateUser 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1174,7 +1220,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGetOperateUser(getOperateUser, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取当前用户对指定卫星的授权指令信息
+         * @summary 获取卫星授权指令信息
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1183,7 +1230,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGetParamAssignInfo(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 解析指令Excel表格并保存指令数据
+         * @summary 指令表格解析
          * @param {File} file 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1192,7 +1240,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerInstructionAnalysis(file, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 解析指令序列Excel模板并生成批量保存数据
+         * @summary 指令序列模板解析
          * @param {File} file 
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
@@ -1202,7 +1251,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerInstructionSeqAnalysis(file, satelliteId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询指令关联的参数信息
+         * @summary 指令关联参数查询
          * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1211,7 +1261,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerJoinParam(instructionJoinParamDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询当前用户发起的指令审批流程列表
+         * @summary 我发起的流程
          * @param {QueryApplyCenterInsDTO} queryApplyCenterInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1220,7 +1271,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerMyApplyList(queryApplyCenterInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 对指令进行审批操作，更新指令状态
+         * @summary 指令审批
          * @param {OperateInsDTO} operateInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1229,7 +1281,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerOperateIns(operateInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 批量删除指令并提交删除审批
+         * @summary 批量删除指令
          * @param {BatchRemoveInsDTO} batchRemoveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1248,7 +1301,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerSaveOrUpdate(saveInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分页查询指令发送记录列表
+         * @summary 指令查询
          * @param {QueryInstructionRecordDTO} queryInstructionRecordDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1257,7 +1311,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerSendList(queryInstructionRecordDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 接收外部系统同步的遥控指令与指令组数据
+         * @summary 遥控指令同步
          * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1266,7 +1321,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerSyncInstruction(syncSatelliteInsBo, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询指令关联的遥测圈次列表
+         * @summary 获取指令圈次列表
          * @param {QueryTelemetryListDto} queryTelemetryListDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1275,7 +1331,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerTelemetryList(queryTelemetryListDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取运管人员下拉选择项
+         * @summary 获取运管人员信息
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -1290,7 +1347,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
  */
 export interface InstructionControllerApiInterface {
     /**
-     * 
+     * 启用或禁用指令并提交审批
+     * @summary 修改指令状态
      * @param {UpdateInsUseStatusDTO} updateInsUseStatusDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1298,7 +1356,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerChangeStatus(updateInsUseStatusDTO: UpdateInsUseStatusDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 批量导入指令数据并保存指令与指令组
+     * @summary 指令批量导入
      * @param {BatchSaveInsDTO} batchSaveInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1316,14 +1375,16 @@ export interface InstructionControllerApiInterface {
     instructionControllerExportExcel(file: File, satelliteId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 获取指令导入Excel模板地址
+     * @summary 获取指令模板
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     instructionControllerGetExcelTemplate(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 查询指定指令的更新日志列表
+     * @summary 获取指令日志列表
      * @param {string} insId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1331,7 +1392,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGetInsLogList(insId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListInstructionLogVo>;
 
     /**
-     * 
+     * 根据条件查询指令列表
+     * @summary 获取指令列表
      * @param {QueryInsDTO} queryInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1339,7 +1401,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGetList(queryInsDTO: QueryInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBInstruction>;
 
     /**
-     * 
+     * 统计当前用户待审批的指令数量
+     * @summary 待审批统计
      * @param {QueryApplyInsDTO} queryApplyInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1347,7 +1410,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGetManageCount(queryApplyInsDTO: QueryApplyInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 分页查询指令审批列表
+     * @summary 获取审批列表
      * @param {QueryApplyInsDTO} queryApplyInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1355,7 +1419,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGetManageList(queryApplyInsDTO: QueryApplyInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据操作类型获取指令审批/申请人员列表
+     * @summary 获取操作人员列表
      * @param {GetOperateUser} getOperateUser 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1363,7 +1428,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGetOperateUser(getOperateUser: GetOperateUser, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapApplyStatusListVueSelectVO>;
 
     /**
-     * 
+     * 获取当前用户对指定卫星的授权指令信息
+     * @summary 获取卫星授权指令信息
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1371,7 +1437,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGetParamAssignInfo(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueBigSelectVO>;
 
     /**
-     * 
+     * 解析指令Excel表格并保存指令数据
+     * @summary 指令表格解析
      * @param {File} file 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1379,7 +1446,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerInstructionAnalysis(file: File, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 解析指令序列Excel模板并生成批量保存数据
+     * @summary 指令序列模板解析
      * @param {File} file 
      * @param {string} satelliteId 
      * @param {*} [options] Override http request option.
@@ -1388,7 +1456,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerInstructionSeqAnalysis(file: File, satelliteId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBatchSaveInstructionSeqDTO>;
 
     /**
-     * 
+     * 查询指令关联的参数信息
+     * @summary 指令关联参数查询
      * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1396,7 +1465,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerJoinParam(instructionJoinParamDTO: InstructionJoinParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListInstructionJoinParamVo>;
 
     /**
-     * 
+     * 查询当前用户发起的指令审批流程列表
+     * @summary 我发起的流程
      * @param {QueryApplyCenterInsDTO} queryApplyCenterInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1404,7 +1474,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerMyApplyList(queryApplyCenterInsDTO: QueryApplyCenterInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 对指令进行审批操作，更新指令状态
+     * @summary 指令审批
      * @param {OperateInsDTO} operateInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1412,7 +1483,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerOperateIns(operateInsDTO: OperateInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 批量删除指令并提交删除审批
+     * @summary 批量删除指令
      * @param {BatchRemoveInsDTO} batchRemoveInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1429,7 +1501,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerSaveOrUpdate(saveInsDTO: SaveInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 分页查询指令发送记录列表
+     * @summary 指令查询
      * @param {QueryInstructionRecordDTO} queryInstructionRecordDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1437,7 +1510,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerSendList(queryInstructionRecordDTO: QueryInstructionRecordDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageInstructionRecordVo>;
 
     /**
-     * 
+     * 接收外部系统同步的遥控指令与指令组数据
+     * @summary 遥控指令同步
      * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1445,7 +1519,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerSyncInstruction(syncSatelliteInsBo: SyncSatelliteInsBo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 查询指令关联的遥测圈次列表
+     * @summary 获取指令圈次列表
      * @param {QueryTelemetryListDto} queryTelemetryListDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1453,7 +1528,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerTelemetryList(queryTelemetryListDto: QueryTelemetryListDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListTelemetryVO>;
 
     /**
-     * 
+     * 获取运管人员下拉选择项
+     * @summary 获取运管人员信息
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -1466,7 +1542,8 @@ export interface InstructionControllerApiInterface {
  */
 export class InstructionControllerApi extends BaseAPI implements InstructionControllerApiInterface {
     /**
-     * 
+     * 启用或禁用指令并提交审批
+     * @summary 修改指令状态
      * @param {UpdateInsUseStatusDTO} updateInsUseStatusDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1476,7 +1553,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 批量导入指令数据并保存指令与指令组
+     * @summary 指令批量导入
      * @param {BatchSaveInsDTO} batchSaveInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1498,7 +1576,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 获取指令导入Excel模板地址
+     * @summary 获取指令模板
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -1507,7 +1586,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 查询指定指令的更新日志列表
+     * @summary 获取指令日志列表
      * @param {string} insId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1517,7 +1597,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 根据条件查询指令列表
+     * @summary 获取指令列表
      * @param {QueryInsDTO} queryInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1527,7 +1608,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 统计当前用户待审批的指令数量
+     * @summary 待审批统计
      * @param {QueryApplyInsDTO} queryApplyInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1537,7 +1619,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 分页查询指令审批列表
+     * @summary 获取审批列表
      * @param {QueryApplyInsDTO} queryApplyInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1547,7 +1630,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 根据操作类型获取指令审批/申请人员列表
+     * @summary 获取操作人员列表
      * @param {GetOperateUser} getOperateUser 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1557,7 +1641,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 获取当前用户对指定卫星的授权指令信息
+     * @summary 获取卫星授权指令信息
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1567,7 +1652,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 解析指令Excel表格并保存指令数据
+     * @summary 指令表格解析
      * @param {File} file 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1577,7 +1663,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 解析指令序列Excel模板并生成批量保存数据
+     * @summary 指令序列模板解析
      * @param {File} file 
      * @param {string} satelliteId 
      * @param {*} [options] Override http request option.
@@ -1588,7 +1675,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 查询指令关联的参数信息
+     * @summary 指令关联参数查询
      * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1598,7 +1686,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 查询当前用户发起的指令审批流程列表
+     * @summary 我发起的流程
      * @param {QueryApplyCenterInsDTO} queryApplyCenterInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1608,7 +1697,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 对指令进行审批操作，更新指令状态
+     * @summary 指令审批
      * @param {OperateInsDTO} operateInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1618,7 +1708,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 批量删除指令并提交删除审批
+     * @summary 批量删除指令
      * @param {BatchRemoveInsDTO} batchRemoveInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1639,7 +1730,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 分页查询指令发送记录列表
+     * @summary 指令查询
      * @param {QueryInstructionRecordDTO} queryInstructionRecordDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1649,7 +1741,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 接收外部系统同步的遥控指令与指令组数据
+     * @summary 遥控指令同步
      * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1659,7 +1752,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 查询指令关联的遥测圈次列表
+     * @summary 获取指令圈次列表
      * @param {QueryTelemetryListDto} queryTelemetryListDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1669,7 +1763,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 获取运管人员下拉选择项
+     * @summary 获取运管人员信息
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */

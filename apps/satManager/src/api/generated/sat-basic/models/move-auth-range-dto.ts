@@ -14,8 +14,14 @@
 
 
 
+/**
+ * 移除授权请求参数
+ */
 export interface MoveAuthRangeDto {
     'satelliteId': string;
+    /**
+     * 授权范围ID
+     */
     'id': string;
 }
 

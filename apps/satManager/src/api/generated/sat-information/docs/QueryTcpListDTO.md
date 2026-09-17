@@ -6,8 +6,7 @@ TCP服务列表查询DTO
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**satelliteId** | **string** |  | [default to undefined]
-**menuId** | **string** |  | [optional] [default to undefined]
+**satelliteId** | **string** |  | [optional] [default to undefined]
 **enable** | **boolean** | 是否启用 | [optional] [default to undefined]
 **providerId** | **string** | 供应商ID | [optional] [default to undefined]
 **hostInfo** | **string** | 端口信息 | [optional] [default to undefined]
@@ -20,7 +19,6 @@ import { QueryTcpListDTO } from './api';
 
 const instance: QueryTcpListDTO = {
     satelliteId,
-    menuId,
     enable,
     providerId,
     hostInfo,

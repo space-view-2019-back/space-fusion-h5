@@ -169,7 +169,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **paramDataControllerImageGenerate**
-> CommonResponseObject paramDataControllerImageGenerate(bTelemetryPlan)
+> CommonResponseObject paramDataControllerImageGenerate(alnesImageGenerateDTO)
 
 根据遥测计划生成图像
 
@@ -179,16 +179,16 @@ No authorization required
 import {
     ParamDataControllerApi,
     Configuration,
-    BTelemetryPlan
+    AlnesImageGenerateDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new ParamDataControllerApi(configuration);
 
-let bTelemetryPlan: BTelemetryPlan; //
+let alnesImageGenerateDTO: AlnesImageGenerateDTO; //
 
 const { status, data } = await apiInstance.paramDataControllerImageGenerate(
-    bTelemetryPlan
+    alnesImageGenerateDTO
 );
 ```
 
@@ -196,7 +196,7 @@ const { status, data } = await apiInstance.paramDataControllerImageGenerate(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **bTelemetryPlan** | **BTelemetryPlan**|  | |
+| **alnesImageGenerateDTO** | **AlnesImageGenerateDTO**|  | |
 
 
 ### Return type

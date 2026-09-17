@@ -7,8 +7,6 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteInfoBinRegex** | **string** |  | [optional] [default to undefined]
 **satelliteTimeBaseTime** | **string** |  | [optional] [default to undefined]
-**imageParam** | **string** |  | [optional] [default to undefined]
-**imagePackageFlag** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -18,8 +16,6 @@ import { ALNESFrameParseConfig } from './api';
 const instance: ALNESFrameParseConfig = {
     satelliteInfoBinRegex,
     satelliteTimeBaseTime,
-    imageParam,
-    imagePackageFlag,
 };
 ```
 

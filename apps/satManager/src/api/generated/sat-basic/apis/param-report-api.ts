@@ -51,7 +51,8 @@ import type { ShareReportDTO } from '../models';
 export const ParamReportApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 新增参数报表生成队列任务
+         * @summary 添加参数报表队列
          * @param {ParamReportQueueDTO} paramReportQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -86,7 +87,8 @@ export const ParamReportApiAxiosParamCreator = function (configuration?: Configu
             };
         },
         /**
-         * 
+         * 预览参数报表生成条件
+         * @summary 报表条件预览
          * @param {ReportPreviewDTO} reportPreviewDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -121,7 +123,8 @@ export const ParamReportApiAxiosParamCreator = function (configuration?: Configu
             };
         },
         /**
-         * 
+         * 根据报表ID删除参数报表
+         * @summary 删除报表
          * @param {DeleteReportDTO} deleteReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -156,7 +159,8 @@ export const ParamReportApiAxiosParamCreator = function (configuration?: Configu
             };
         },
         /**
-         * 
+         * 根据报告样例AI提取参数规则
+         * @summary 参数规则提取
          * @param {AiReportParamExtDTO} aiReportParamExtDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -191,7 +195,8 @@ export const ParamReportApiAxiosParamCreator = function (configuration?: Configu
             };
         },
         /**
-         * 
+         * 分页查询参数报表列表
+         * @summary 查询参数报表列表
          * @param {QueryParamReportDTO} queryParamReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -226,7 +231,8 @@ export const ParamReportApiAxiosParamCreator = function (configuration?: Configu
             };
         },
         /**
-         * 
+         * 预览参数报表数据内容
+         * @summary 报表数据预览
          * @param {ReportPreviewDTO} reportPreviewDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -261,7 +267,8 @@ export const ParamReportApiAxiosParamCreator = function (configuration?: Configu
             };
         },
         /**
-         * 
+         * 保存参数报表数据内容
+         * @summary 报表数据保存
          * @param {SaveParamReportDTO} saveParamReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -296,7 +303,8 @@ export const ParamReportApiAxiosParamCreator = function (configuration?: Configu
             };
         },
         /**
-         * 
+         * 分享参数报表给指定用户
+         * @summary 报表分享
          * @param {ShareReportDTO} shareReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -340,7 +348,8 @@ export const ParamReportApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ParamReportApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 新增参数报表生成队列任务
+         * @summary 添加参数报表队列
          * @param {ParamReportQueueDTO} paramReportQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -352,7 +361,8 @@ export const ParamReportApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 预览参数报表生成条件
+         * @summary 报表条件预览
          * @param {ReportPreviewDTO} reportPreviewDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -364,7 +374,8 @@ export const ParamReportApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据报表ID删除参数报表
+         * @summary 删除报表
          * @param {DeleteReportDTO} deleteReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -376,7 +387,8 @@ export const ParamReportApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据报告样例AI提取参数规则
+         * @summary 参数规则提取
          * @param {AiReportParamExtDTO} aiReportParamExtDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -388,7 +400,8 @@ export const ParamReportApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分页查询参数报表列表
+         * @summary 查询参数报表列表
          * @param {QueryParamReportDTO} queryParamReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -400,7 +413,8 @@ export const ParamReportApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 预览参数报表数据内容
+         * @summary 报表数据预览
          * @param {ReportPreviewDTO} reportPreviewDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -412,7 +426,8 @@ export const ParamReportApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 保存参数报表数据内容
+         * @summary 报表数据保存
          * @param {SaveParamReportDTO} saveParamReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -424,7 +439,8 @@ export const ParamReportApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分享参数报表给指定用户
+         * @summary 报表分享
          * @param {ShareReportDTO} shareReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -445,7 +461,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
     const localVarFp = ParamReportApiFp(configuration)
     return {
         /**
-         * 
+         * 新增参数报表生成队列任务
+         * @summary 添加参数报表队列
          * @param {ParamReportQueueDTO} paramReportQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -454,7 +471,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
             return localVarFp.paramReportControllerAddReportQueue(paramReportQueueDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 预览参数报表生成条件
+         * @summary 报表条件预览
          * @param {ReportPreviewDTO} reportPreviewDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -463,7 +481,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
             return localVarFp.paramReportControllerConditionPreview(reportPreviewDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据报表ID删除参数报表
+         * @summary 删除报表
          * @param {DeleteReportDTO} deleteReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -472,7 +491,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
             return localVarFp.paramReportControllerDeleteReport(deleteReportDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据报告样例AI提取参数规则
+         * @summary 参数规则提取
          * @param {AiReportParamExtDTO} aiReportParamExtDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -481,7 +501,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
             return localVarFp.paramReportControllerExtParam(aiReportParamExtDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分页查询参数报表列表
+         * @summary 查询参数报表列表
          * @param {QueryParamReportDTO} queryParamReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -490,7 +511,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
             return localVarFp.paramReportControllerReportListPage(queryParamReportDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 预览参数报表数据内容
+         * @summary 报表数据预览
          * @param {ReportPreviewDTO} reportPreviewDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -499,7 +521,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
             return localVarFp.paramReportControllerReportPreview(reportPreviewDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 保存参数报表数据内容
+         * @summary 报表数据保存
          * @param {SaveParamReportDTO} saveParamReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -508,7 +531,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
             return localVarFp.paramReportControllerSaveReport(saveParamReportDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分享参数报表给指定用户
+         * @summary 报表分享
          * @param {ShareReportDTO} shareReportDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -524,7 +548,8 @@ export const ParamReportApiFactory = function (configuration?: Configuration, ba
  */
 export interface ParamReportApiInterface {
     /**
-     * 
+     * 新增参数报表生成队列任务
+     * @summary 添加参数报表队列
      * @param {ParamReportQueueDTO} paramReportQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -532,7 +557,8 @@ export interface ParamReportApiInterface {
     paramReportControllerAddReportQueue(paramReportQueueDTO: ParamReportQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 预览参数报表生成条件
+     * @summary 报表条件预览
      * @param {ReportPreviewDTO} reportPreviewDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -540,7 +566,8 @@ export interface ParamReportApiInterface {
     paramReportControllerConditionPreview(reportPreviewDTO: ReportPreviewDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseParamReportQueueDTO>;
 
     /**
-     * 
+     * 根据报表ID删除参数报表
+     * @summary 删除报表
      * @param {DeleteReportDTO} deleteReportDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -548,7 +575,8 @@ export interface ParamReportApiInterface {
     paramReportControllerDeleteReport(deleteReportDTO: DeleteReportDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 根据报告样例AI提取参数规则
+     * @summary 参数规则提取
      * @param {AiReportParamExtDTO} aiReportParamExtDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -556,7 +584,8 @@ export interface ParamReportApiInterface {
     paramReportControllerExtParam(aiReportParamExtDTO: AiReportParamExtDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseReportExtParamVO>;
 
     /**
-     * 
+     * 分页查询参数报表列表
+     * @summary 查询参数报表列表
      * @param {QueryParamReportDTO} queryParamReportDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -564,7 +593,8 @@ export interface ParamReportApiInterface {
     paramReportControllerReportListPage(queryParamReportDTO: QueryParamReportDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageParamReportDetailVO>;
 
     /**
-     * 
+     * 预览参数报表数据内容
+     * @summary 报表数据预览
      * @param {ReportPreviewDTO} reportPreviewDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -572,7 +602,8 @@ export interface ParamReportApiInterface {
     paramReportControllerReportPreview(reportPreviewDTO: ReportPreviewDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseParamReportDataVO>;
 
     /**
-     * 
+     * 保存参数报表数据内容
+     * @summary 报表数据保存
      * @param {SaveParamReportDTO} saveParamReportDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -580,7 +611,8 @@ export interface ParamReportApiInterface {
     paramReportControllerSaveReport(saveParamReportDTO: SaveParamReportDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 分享参数报表给指定用户
+     * @summary 报表分享
      * @param {ShareReportDTO} shareReportDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -594,7 +626,8 @@ export interface ParamReportApiInterface {
  */
 export class ParamReportApi extends BaseAPI implements ParamReportApiInterface {
     /**
-     * 
+     * 新增参数报表生成队列任务
+     * @summary 添加参数报表队列
      * @param {ParamReportQueueDTO} paramReportQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -604,7 +637,8 @@ export class ParamReportApi extends BaseAPI implements ParamReportApiInterface {
     }
 
     /**
-     * 
+     * 预览参数报表生成条件
+     * @summary 报表条件预览
      * @param {ReportPreviewDTO} reportPreviewDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -614,7 +648,8 @@ export class ParamReportApi extends BaseAPI implements ParamReportApiInterface {
     }
 
     /**
-     * 
+     * 根据报表ID删除参数报表
+     * @summary 删除报表
      * @param {DeleteReportDTO} deleteReportDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -624,7 +659,8 @@ export class ParamReportApi extends BaseAPI implements ParamReportApiInterface {
     }
 
     /**
-     * 
+     * 根据报告样例AI提取参数规则
+     * @summary 参数规则提取
      * @param {AiReportParamExtDTO} aiReportParamExtDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -634,7 +670,8 @@ export class ParamReportApi extends BaseAPI implements ParamReportApiInterface {
     }
 
     /**
-     * 
+     * 分页查询参数报表列表
+     * @summary 查询参数报表列表
      * @param {QueryParamReportDTO} queryParamReportDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -644,7 +681,8 @@ export class ParamReportApi extends BaseAPI implements ParamReportApiInterface {
     }
 
     /**
-     * 
+     * 预览参数报表数据内容
+     * @summary 报表数据预览
      * @param {ReportPreviewDTO} reportPreviewDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -654,7 +692,8 @@ export class ParamReportApi extends BaseAPI implements ParamReportApiInterface {
     }
 
     /**
-     * 
+     * 保存参数报表数据内容
+     * @summary 报表数据保存
      * @param {SaveParamReportDTO} saveParamReportDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -664,7 +703,8 @@ export class ParamReportApi extends BaseAPI implements ParamReportApiInterface {
     }
 
     /**
-     * 
+     * 分享参数报表给指定用户
+     * @summary 报表分享
      * @param {ShareReportDTO} shareReportDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

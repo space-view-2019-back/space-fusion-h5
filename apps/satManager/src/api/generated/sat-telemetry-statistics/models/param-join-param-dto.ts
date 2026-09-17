@@ -60,7 +60,10 @@ export const ParamJoinParamDTOTelemetryTypeEnum = {
     MIXED: '5',
     CAN_MIXED: '6',
     DATA_TRANSMISSION: '7',
-    BDS_REALTIME: '8'
+    BDS_REALTIME: '8',
+    REALTIME_AOS: '9',
+    DELAYED_AOS: '10',
+    AOS_MIXED: '11'
 } as const;
 
 export type ParamJoinParamDTOTelemetryTypeEnum = typeof ParamJoinParamDTOTelemetryTypeEnum[keyof typeof ParamJoinParamDTOTelemetryTypeEnum];

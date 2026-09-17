@@ -14,16 +14,46 @@
 
 
 
+/**
+ * 保存授权范围请求参数
+ */
 export interface SaveAuthRangeDto {
     'satelliteId': string;
+    /**
+     * 授权范围ID，新增时为空，更新时必填
+     */
     'id'?: string;
+    /**
+     * 授权名称
+     */
     'authName': string;
+    /**
+     * 分组名称
+     */
     'groupName'?: string;
+    /**
+     * 授权类型
+     */
     'authType': SaveAuthRangeDtoAuthTypeEnum;
+    /**
+     * 授权范围（PUBLIC/PRIVATE），默认私有
+     */
     'authRange': SaveAuthRangeDtoAuthRangeEnum;
+    /**
+     * 单个关联参数ID
+     */
     'refId'?: string;
+    /**
+     * 关联参数ID集合
+     */
     'refIds'?: Array<string>;
+    /**
+     * 授权ID集合
+     */
     'authIds'?: Array<string>;
+    /**
+     * 授权详情
+     */
     'authDetail'?: string;
 }
 

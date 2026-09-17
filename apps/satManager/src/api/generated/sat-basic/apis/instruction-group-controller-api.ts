@@ -35,7 +35,8 @@ import type { SaveInsGroupDTO } from '../models';
 export const InstructionGroupControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 根据卫星获取指令分组列表
+         * @summary 获取分组列表
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -70,7 +71,8 @@ export const InstructionGroupControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 获取指令分组ID与代号名称的映射
+         * @summary 获取分组映射
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -99,7 +101,8 @@ export const InstructionGroupControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 删除指令分组，存在未审批指令时禁止删除
+         * @summary 删除指令分组
          * @param {string} groupId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -135,7 +138,8 @@ export const InstructionGroupControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 新增或更新指令分组信息
+         * @summary 保存或更新指令分组
          * @param {SaveInsGroupDTO} saveInsGroupDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -179,7 +183,8 @@ export const InstructionGroupControllerApiFp = function(configuration?: Configur
     const localVarAxiosParamCreator = InstructionGroupControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 根据卫星获取指令分组列表
+         * @summary 获取分组列表
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -191,7 +196,8 @@ export const InstructionGroupControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取指令分组ID与代号名称的映射
+         * @summary 获取分组映射
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -202,7 +208,8 @@ export const InstructionGroupControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 删除指令分组，存在未审批指令时禁止删除
+         * @summary 删除指令分组
          * @param {string} groupId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -214,7 +221,8 @@ export const InstructionGroupControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 新增或更新指令分组信息
+         * @summary 保存或更新指令分组
          * @param {SaveInsGroupDTO} saveInsGroupDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -235,7 +243,8 @@ export const InstructionGroupControllerApiFactory = function (configuration?: Co
     const localVarFp = InstructionGroupControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 根据卫星获取指令分组列表
+         * @summary 获取分组列表
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -244,7 +253,8 @@ export const InstructionGroupControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionGroupControllerGetList(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取指令分组ID与代号名称的映射
+         * @summary 获取分组映射
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -252,7 +262,8 @@ export const InstructionGroupControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionGroupControllerGetMapping(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 删除指令分组，存在未审批指令时禁止删除
+         * @summary 删除指令分组
          * @param {string} groupId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -261,7 +272,8 @@ export const InstructionGroupControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionGroupControllerRemove(groupId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 新增或更新指令分组信息
+         * @summary 保存或更新指令分组
          * @param {SaveInsGroupDTO} saveInsGroupDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -277,7 +289,8 @@ export const InstructionGroupControllerApiFactory = function (configuration?: Co
  */
 export interface InstructionGroupControllerApiInterface {
     /**
-     * 
+     * 根据卫星获取指令分组列表
+     * @summary 获取分组列表
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -285,14 +298,16 @@ export interface InstructionGroupControllerApiInterface {
     instructionGroupControllerGetList(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 获取指令分组ID与代号名称的映射
+     * @summary 获取分组映射
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     instructionGroupControllerGetMapping(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapLongString>;
 
     /**
-     * 
+     * 删除指令分组，存在未审批指令时禁止删除
+     * @summary 删除指令分组
      * @param {string} groupId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -300,7 +315,8 @@ export interface InstructionGroupControllerApiInterface {
     instructionGroupControllerRemove(groupId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 新增或更新指令分组信息
+     * @summary 保存或更新指令分组
      * @param {SaveInsGroupDTO} saveInsGroupDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -314,7 +330,8 @@ export interface InstructionGroupControllerApiInterface {
  */
 export class InstructionGroupControllerApi extends BaseAPI implements InstructionGroupControllerApiInterface {
     /**
-     * 
+     * 根据卫星获取指令分组列表
+     * @summary 获取分组列表
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -324,7 +341,8 @@ export class InstructionGroupControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 获取指令分组ID与代号名称的映射
+     * @summary 获取分组映射
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -333,7 +351,8 @@ export class InstructionGroupControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 删除指令分组，存在未审批指令时禁止删除
+     * @summary 删除指令分组
      * @param {string} groupId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -343,7 +362,8 @@ export class InstructionGroupControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 新增或更新指令分组信息
+     * @summary 保存或更新指令分组
      * @param {SaveInsGroupDTO} saveInsGroupDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

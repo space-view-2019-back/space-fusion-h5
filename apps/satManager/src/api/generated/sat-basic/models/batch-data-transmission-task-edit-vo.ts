@@ -17,8 +17,14 @@
 // @ts-ignore
 import type { DataTransmissionTaskEditVO } from './data-transmission-task-edit-vo';
 
+/**
+ * 批量数传任务编辑请求参数
+ */
 export interface BatchDataTransmissionTaskEditVO {
     'satelliteId': string;
+    /**
+     * 数传任务列表
+     */
     'dataTransmissionTasks': Array<DataTransmissionTaskEditVO>;
 }
 

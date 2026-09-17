@@ -4,11 +4,12 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**customDictControllerGetValue**](#customdictcontrollergetvalue) | **POST** /customDict/get | |
+|[**customDictControllerGetValue**](#customdictcontrollergetvalue) | **POST** /customDict/get | 字典值获取|
 
 # **customDictControllerGetValue**
 > CommonResponseString customDictControllerGetValue()
 
+根据字典标识获取自定义字典值
 
 ### Example
 

@@ -35,7 +35,8 @@ import type { QuerySatelliteUnitTotal } from '../models';
 export const SatelliteUnitTotalControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 查询指定规则与时间范围的部组统计详情及计划数据
+         * @summary 部组统计详情
          * @param {QuerySatUnitTotalDetail} querySatUnitTotalDetail 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -70,7 +71,8 @@ export const SatelliteUnitTotalControllerApiAxiosParamCreator = function (config
             };
         },
         /**
-         * 
+         * 按条件统计卫星部组及关联监控规则数据
+         * @summary 部组统计列表
          * @param {QuerySatelliteUnitTotal} querySatelliteUnitTotal 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -114,7 +116,8 @@ export const SatelliteUnitTotalControllerApiFp = function(configuration?: Config
     const localVarAxiosParamCreator = SatelliteUnitTotalControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 查询指定规则与时间范围的部组统计详情及计划数据
+         * @summary 部组统计详情
          * @param {QuerySatUnitTotalDetail} querySatUnitTotalDetail 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -126,7 +129,8 @@ export const SatelliteUnitTotalControllerApiFp = function(configuration?: Config
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 按条件统计卫星部组及关联监控规则数据
+         * @summary 部组统计列表
          * @param {QuerySatelliteUnitTotal} querySatelliteUnitTotal 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -147,7 +151,8 @@ export const SatelliteUnitTotalControllerApiFactory = function (configuration?: 
     const localVarFp = SatelliteUnitTotalControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 查询指定规则与时间范围的部组统计详情及计划数据
+         * @summary 部组统计详情
          * @param {QuerySatUnitTotalDetail} querySatUnitTotalDetail 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -156,7 +161,8 @@ export const SatelliteUnitTotalControllerApiFactory = function (configuration?: 
             return localVarFp.satelliteUnitTotalControllerTotalDetail(querySatUnitTotalDetail, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 按条件统计卫星部组及关联监控规则数据
+         * @summary 部组统计列表
          * @param {QuerySatelliteUnitTotal} querySatelliteUnitTotal 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -172,7 +178,8 @@ export const SatelliteUnitTotalControllerApiFactory = function (configuration?: 
  */
 export interface SatelliteUnitTotalControllerApiInterface {
     /**
-     * 
+     * 查询指定规则与时间范围的部组统计详情及计划数据
+     * @summary 部组统计详情
      * @param {QuerySatUnitTotalDetail} querySatUnitTotalDetail 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -180,7 +187,8 @@ export interface SatelliteUnitTotalControllerApiInterface {
     satelliteUnitTotalControllerTotalDetail(querySatUnitTotalDetail: QuerySatUnitTotalDetail, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseShowSatUnitTotalDetail>;
 
     /**
-     * 
+     * 按条件统计卫星部组及关联监控规则数据
+     * @summary 部组统计列表
      * @param {QuerySatelliteUnitTotal} querySatelliteUnitTotal 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -194,7 +202,8 @@ export interface SatelliteUnitTotalControllerApiInterface {
  */
 export class SatelliteUnitTotalControllerApi extends BaseAPI implements SatelliteUnitTotalControllerApiInterface {
     /**
-     * 
+     * 查询指定规则与时间范围的部组统计详情及计划数据
+     * @summary 部组统计详情
      * @param {QuerySatUnitTotalDetail} querySatUnitTotalDetail 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -204,7 +213,8 @@ export class SatelliteUnitTotalControllerApi extends BaseAPI implements Satellit
     }
 
     /**
-     * 
+     * 按条件统计卫星部组及关联监控规则数据
+     * @summary 部组统计列表
      * @param {QuerySatelliteUnitTotal} querySatelliteUnitTotal 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

@@ -4,17 +4,18 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**authRangeControllerCopy**](#authrangecontrollercopy) | **POST** /authRange/copy | |
-|[**authRangeControllerMoveAuth**](#authrangecontrollermoveauth) | **POST** /authRange/moveAuth | |
-|[**authRangeControllerMoveRef**](#authrangecontrollermoveref) | **POST** /authRange/moveRef | |
-|[**authRangeControllerQueryEditList**](#authrangecontrollerqueryeditlist) | **POST** /authRange/queryEditList | |
-|[**authRangeControllerQueryList**](#authrangecontrollerquerylist) | **POST** /authRange/queryList | |
-|[**authRangeControllerSave**](#authrangecontrollersave) | **POST** /authRange/save | |
-|[**authRangeControllerSortChange**](#authrangecontrollersortchange) | **POST** /authRange/sortChange | |
+|[**authRangeControllerCopy**](#authrangecontrollercopy) | **POST** /authRange/copy | 复制授权信息|
+|[**authRangeControllerMoveAuth**](#authrangecontrollermoveauth) | **POST** /authRange/moveAuth | 移除授权|
+|[**authRangeControllerMoveRef**](#authrangecontrollermoveref) | **POST** /authRange/moveRef | 移除授权的某个参数|
+|[**authRangeControllerQueryEditList**](#authrangecontrollerqueryeditlist) | **POST** /authRange/queryEditList | 查询可编辑授权列表|
+|[**authRangeControllerQueryList**](#authrangecontrollerquerylist) | **POST** /authRange/queryList | 获取授权列表|
+|[**authRangeControllerSave**](#authrangecontrollersave) | **POST** /authRange/save | 保存授权信息|
+|[**authRangeControllerSortChange**](#authrangecontrollersortchange) | **POST** /authRange/sortChange | 授权参数顺序调整|
 
 # **authRangeControllerCopy**
 > CommonResponseObject authRangeControllerCopy(authRangeCopyDto)
 
+将指定授权范围复制到其他卫星，依据参数编码映射关联参数
 
 ### Example
 
@@ -66,6 +67,7 @@ No authorization required
 # **authRangeControllerMoveAuth**
 > CommonResponseListVueSelectVO authRangeControllerMoveAuth(moveAuthRangeDto)
 
+根据授权范围ID删除授权范围记录
 
 ### Example
 
@@ -117,6 +119,7 @@ No authorization required
 # **authRangeControllerMoveRef**
 > CommonResponseListVueSelectVO authRangeControllerMoveRef(cancelAuthRangeDto)
 
+从授权范围中移除指定的关联参数，若参数为空则删除该授权
 
 ### Example
 
@@ -168,6 +171,7 @@ No authorization required
 # **authRangeControllerQueryEditList**
 > CommonResponseListVueSelectVO authRangeControllerQueryEditList(queryAuthRangeDto)
 
+查询当前用户可编辑的授权范围列表
 
 ### Example
 
@@ -219,6 +223,7 @@ No authorization required
 # **authRangeControllerQueryList**
 > CommonResponseListAuthRangeVo authRangeControllerQueryList(queryAuthRangeDto)
 
+根据查询条件获取授权范围列表
 
 ### Example
 
@@ -270,6 +275,7 @@ No authorization required
 # **authRangeControllerSave**
 > CommonResponseListVueSelectVO authRangeControllerSave(saveAuthRangeDto)
 
+新增或更新授权范围信息，需至少包含一个关联参数ID
 
 ### Example
 
@@ -321,6 +327,7 @@ No authorization required
 # **authRangeControllerSortChange**
 > CommonResponseListVueSelectVO authRangeControllerSortChange(authSortChangeDto)
 
+根据传入的ID顺序更新授权范围中关联参数的排序
 
 ### Example
 

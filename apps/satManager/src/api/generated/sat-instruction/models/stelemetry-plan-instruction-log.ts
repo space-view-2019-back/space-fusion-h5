@@ -27,6 +27,7 @@ export interface STelemetryPlanInstructionLog {
     'insertTime'?: string;
     'instructionId'?: string;
     'telemetryPlanId'?: string;
+    'satelliteId'?: string;
     'planInstruction'?: RTelemetryPlanInstruction;
 }
 

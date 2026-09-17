@@ -14,11 +14,29 @@
 
 
 
+/**
+ * 用户指令序列明细请求参数
+ */
 export interface UserInsSeqDTO {
+    /**
+     * 指令类型
+     */
     'type': UserInsSeqDTOTypeEnum;
+    /**
+     * 指令代号
+     */
     'code': string;
+    /**
+     * 指令名称
+     */
     'name': string;
+    /**
+     * 指令内容
+     */
     'content': string;
+    /**
+     * 指令ID（对应b_instruction表）
+     */
     'instructionId'?: string;
 }
 

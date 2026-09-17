@@ -20,6 +20,9 @@ import type { BDataTransmissionTask } from './bdata-transmission-task';
 // @ts-ignore
 import type { OrderItem } from './order-item';
 
+/**
+ * 分页条件
+ */
 export interface PageBDataTransmissionTask {
     'records'?: Array<BDataTransmissionTask>;
     'total'?: string;

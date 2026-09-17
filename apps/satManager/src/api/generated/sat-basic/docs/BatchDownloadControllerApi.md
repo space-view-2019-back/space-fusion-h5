@@ -4,11 +4,12 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**batchDownloadControllerGetBatchDownloadPathList**](#batchdownloadcontrollergetbatchdownloadpathlist) | **POST** /batchDownload/getBatchDownloadPathList | |
+|[**batchDownloadControllerGetBatchDownloadPathList**](#batchdownloadcontrollergetbatchdownloadpathlist) | **POST** /batchDownload/getBatchDownloadPathList | 获取下载路径列表|
 
 # **batchDownloadControllerGetBatchDownloadPathList**
 > CommonResponseListBatchDownloadPathDTO batchDownloadControllerGetBatchDownloadPathList()
 
+获取批量下载路径配置列表
 
 ### Example
 

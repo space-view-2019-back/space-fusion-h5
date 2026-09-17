@@ -47,7 +47,8 @@ export const DingMsgConfigDTOMsgTypesEnum = {
     PLAN_STATION_HY_APP: '17',
     AIS_RECEIVE_ERROR: '18',
     HY_TASK_PUSH: '19',
-    ORBIT_RAAN_EXCEPTION: '20'
+    ORBIT_RAAN_EXCEPTION: '20',
+    TELEMETRY_PLAN_CHECK: '21'
 } as const;
 
 export type DingMsgConfigDTOMsgTypesEnum = typeof DingMsgConfigDTOMsgTypesEnum[keyof typeof DingMsgConfigDTOMsgTypesEnum];

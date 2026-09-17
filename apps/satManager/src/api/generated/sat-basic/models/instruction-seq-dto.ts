@@ -14,6 +14,9 @@
 
 
 
+/**
+ * 指令序列列表
+ */
 export interface InstructionSeqDTO {
     'insType': string;
     'insCode'?: string;

@@ -33,7 +33,7 @@ export interface BAlnesMeanOrbit {
     'lastGnssData'?: string;
     'msg'?: string;
     'orbitalElements'?: OrbitalElements;
-    'semiMajorAxisM'?: number;
     'j2000Orbit'?: string;
+    'semiMajorAxisM'?: number;
 }
 

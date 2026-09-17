@@ -1,12 +1,13 @@
 # ChannelDataNotifyDto
 
+数传虚拟信道数据通知请求参数
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**satelliteIdentify** | **string** |  | [default to undefined]
-**filePath** | **string** |  | [default to undefined]
+**satelliteIdentify** | **string** | 卫星代号 | [default to undefined]
+**filePath** | **string** | 数传文件ZIP包路径 | [default to undefined]
 
 ## Example
 

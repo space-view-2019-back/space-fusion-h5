@@ -4,12 +4,13 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**satelliteUnitTotalControllerTotalDetail**](#satelliteunittotalcontrollertotaldetail) | **POST** /satelliteUnitTotal/totalDetail | |
-|[**satelliteUnitTotalControllerTotalInfo**](#satelliteunittotalcontrollertotalinfo) | **POST** /satelliteUnitTotal/totalInfo | |
+|[**satelliteUnitTotalControllerTotalDetail**](#satelliteunittotalcontrollertotaldetail) | **POST** /satelliteUnitTotal/totalDetail | 部组统计详情|
+|[**satelliteUnitTotalControllerTotalInfo**](#satelliteunittotalcontrollertotalinfo) | **POST** /satelliteUnitTotal/totalInfo | 部组统计列表|
 
 # **satelliteUnitTotalControllerTotalDetail**
 > CommonResponseShowSatUnitTotalDetail satelliteUnitTotalControllerTotalDetail(querySatUnitTotalDetail)
 
+查询指定规则与时间范围的部组统计详情及计划数据
 
 ### Example
 
@@ -61,6 +62,7 @@ No authorization required
 # **satelliteUnitTotalControllerTotalInfo**
 > CommonResponseShowSatelliteUnitTotal satelliteUnitTotalControllerTotalInfo(querySatelliteUnitTotal)
 
+按条件统计卫星部组及关联监控规则数据
 
 ### Example
 

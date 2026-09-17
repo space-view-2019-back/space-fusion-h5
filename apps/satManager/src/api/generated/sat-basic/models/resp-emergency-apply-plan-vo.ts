@@ -17,6 +17,9 @@
 // @ts-ignore
 import type { RespEmergencyApplyDetailVO } from './resp-emergency-apply-detail-vo';
 
+/**
+ * 寰宇应急使用申请计划信息
+ */
 export interface RespEmergencyApplyPlanVO {
     'ttc'?: RespEmergencyApplyDetailVO;
     'hdt'?: RespEmergencyApplyDetailVO;

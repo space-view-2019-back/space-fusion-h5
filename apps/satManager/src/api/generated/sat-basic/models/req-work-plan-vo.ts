@@ -14,9 +14,21 @@
 
 
 
+/**
+ * 寰宇工作计划请求参数
+ */
 export interface ReqWorkPlanVO {
+    /**
+     * 卫星两行根数代号
+     */
     'satelliteCatlogNum'?: string;
+    /**
+     * 计划开始时间
+     */
     'startTime'?: string;
+    /**
+     * 计划结束时间
+     */
     'endTime'?: string;
 }
 

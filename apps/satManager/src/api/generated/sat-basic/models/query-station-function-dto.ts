@@ -14,8 +14,17 @@
 
 
 
+/**
+ * 地面站功能查询请求参数
+ */
 export interface QueryStationFunctionDTO {
+    /**
+     * 卫星ID集合
+     */
     'satelliteIds'?: Array<string>;
+    /**
+     * 功能名称
+     */
     'functions'?: string;
 }
 

@@ -116,6 +116,7 @@ const exportUrl = [
   'alnesOrbitCalc/downloadOrbitListenExcel',
   'alnesOrbitCalc/downloadOrbitTxt',
   'alnesOrbitCalc/downloadCtlFile',
+  'taskData/fileDownload',
 ]
 
 axiosInstance.interceptors.response.use(

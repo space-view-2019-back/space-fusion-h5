@@ -4,13 +4,14 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**targetRegionControllerList**](#targetregioncontrollerlist) | **GET** /targetRegion/list | |
-|[**targetRegionControllerRemove**](#targetregioncontrollerremove) | **POST** /targetRegion/remove | |
-|[**targetRegionControllerSave**](#targetregioncontrollersave) | **POST** /targetRegion/save | |
+|[**targetRegionControllerList**](#targetregioncontrollerlist) | **GET** /targetRegion/list | 目标区域列表查询|
+|[**targetRegionControllerRemove**](#targetregioncontrollerremove) | **POST** /targetRegion/remove | 删除目标区域|
+|[**targetRegionControllerSave**](#targetregioncontrollersave) | **POST** /targetRegion/save | 保存或修改目标区域|
 
 # **targetRegionControllerList**
 > CommonResponseObject targetRegionControllerList()
 
+查询当前用户创建的目标区域列表
 
 ### Example
 
@@ -54,6 +55,7 @@ No authorization required
 # **targetRegionControllerRemove**
 > CommonResponseObject targetRegionControllerRemove()
 
+根据ID删除目标区域
 
 ### Example
 
@@ -104,6 +106,7 @@ No authorization required
 # **targetRegionControllerSave**
 > CommonResponseObject targetRegionControllerSave(saveTargetRegionDTO)
 
+新增或更新目标区域规划信息
 
 ### Example
 

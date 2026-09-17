@@ -4,14 +4,15 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**taskPlanControllerCheckConflict**](#taskplancontrollercheckconflict) | **POST** /taskPlan/checkConflict | |
-|[**taskPlanControllerCheckConflictBatch**](#taskplancontrollercheckconflictbatch) | **POST** /taskPlan/checkConflictBatch | |
+|[**taskPlanControllerCheckConflict**](#taskplancontrollercheckconflict) | **POST** /taskPlan/checkConflict | 任务冲突检测|
+|[**taskPlanControllerCheckConflictBatch**](#taskplancontrollercheckconflictbatch) | **POST** /taskPlan/checkConflictBatch | 批量任务冲突检测|
 |[**taskPlanControllerList**](#taskplancontrollerlist) | **POST** /taskPlan/list | 查询任务列表|
-|[**taskPlanControllerListPage**](#taskplancontrollerlistpage) | **POST** /taskPlan/listPage | |
+|[**taskPlanControllerListPage**](#taskplancontrollerlistpage) | **POST** /taskPlan/listPage | 任务列表（分页）|
 
 # **taskPlanControllerCheckConflict**
 > CommonResponseObject taskPlanControllerCheckConflict(checkConflictPlanBO)
 
+对单个任务进行站点与时间冲突检测
 
 ### Example
 
@@ -63,6 +64,7 @@ No authorization required
 # **taskPlanControllerCheckConflictBatch**
 > CommonResponseObject taskPlanControllerCheckConflictBatch(batchCheckConflictPlanBO)
 
+对多个任务进行冲突检测
 
 ### Example
 
@@ -166,6 +168,7 @@ No authorization required
 # **taskPlanControllerListPage**
 > CommonResponseObject taskPlanControllerListPage(queryTelemetryPlanVO)
 
+分页查询数传、测控、成像等任务列表
 
 ### Example
 

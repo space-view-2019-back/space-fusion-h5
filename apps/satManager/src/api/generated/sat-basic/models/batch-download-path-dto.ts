@@ -14,8 +14,17 @@
 
 
 
+/**
+ * 批量下载路径配置项
+ */
 export interface BatchDownloadPathDTO {
+    /**
+     * 下载路径名称
+     */
     'name'?: string;
+    /**
+     * 下载路径地址
+     */
     'path'?: string;
 }
 

@@ -14,8 +14,14 @@
 
 
 
+/**
+ * 删除用户遥测序列请求参数
+ */
 export interface RemoveUserSeqDTO {
     'satelliteId': string;
+    /**
+     * 序列ID
+     */
     'id'?: string;
 }
 

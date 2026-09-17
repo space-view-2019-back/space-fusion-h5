@@ -22,7 +22,7 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import type { BTelemetryPlan } from '../models';
+import type { AlnesImageGenerateDTO } from '../models';
 // @ts-ignore
 import type { CommonResponseListAnomalyAnalyzeParamVo } from '../models';
 // @ts-ignore
@@ -173,13 +173,13 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
         /**
          * 根据遥测计划生成图像
          * @summary 图像生成
-         * @param {BTelemetryPlan} bTelemetryPlan 
+         * @param {AlnesImageGenerateDTO} alnesImageGenerateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        paramDataControllerImageGenerate: async (bTelemetryPlan: BTelemetryPlan, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'bTelemetryPlan' is not null or undefined
-            assertParamExists('paramDataControllerImageGenerate', 'bTelemetryPlan', bTelemetryPlan)
+        paramDataControllerImageGenerate: async (alnesImageGenerateDTO: AlnesImageGenerateDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'alnesImageGenerateDTO' is not null or undefined
+            assertParamExists('paramDataControllerImageGenerate', 'alnesImageGenerateDTO', alnesImageGenerateDTO)
             const localVarPath = `/paramData/imageGenerate`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -199,7 +199,7 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(bTelemetryPlan, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(alnesImageGenerateDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -652,12 +652,12 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
         /**
          * 根据遥测计划生成图像
          * @summary 图像生成
-         * @param {BTelemetryPlan} bTelemetryPlan 
+         * @param {AlnesImageGenerateDTO} alnesImageGenerateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async paramDataControllerImageGenerate(bTelemetryPlan: BTelemetryPlan, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerImageGenerate(bTelemetryPlan, options);
+        async paramDataControllerImageGenerate(alnesImageGenerateDTO: AlnesImageGenerateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerImageGenerate(alnesImageGenerateDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerImageGenerate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -846,12 +846,12 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
         /**
          * 根据遥测计划生成图像
          * @summary 图像生成
-         * @param {BTelemetryPlan} bTelemetryPlan 
+         * @param {AlnesImageGenerateDTO} alnesImageGenerateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        paramDataControllerImageGenerate(bTelemetryPlan: BTelemetryPlan, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.paramDataControllerImageGenerate(bTelemetryPlan, options).then((request) => request(axios, basePath));
+        paramDataControllerImageGenerate(alnesImageGenerateDTO: AlnesImageGenerateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.paramDataControllerImageGenerate(alnesImageGenerateDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 参数关联参数查询
@@ -999,11 +999,11 @@ export interface ParamDataControllerApiInterface {
     /**
      * 根据遥测计划生成图像
      * @summary 图像生成
-     * @param {BTelemetryPlan} bTelemetryPlan 
+     * @param {AlnesImageGenerateDTO} alnesImageGenerateDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    paramDataControllerImageGenerate(bTelemetryPlan: BTelemetryPlan, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    paramDataControllerImageGenerate(alnesImageGenerateDTO: AlnesImageGenerateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
      * 参数关联参数查询
@@ -1145,12 +1145,12 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     /**
      * 根据遥测计划生成图像
      * @summary 图像生成
-     * @param {BTelemetryPlan} bTelemetryPlan 
+     * @param {AlnesImageGenerateDTO} alnesImageGenerateDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public paramDataControllerImageGenerate(bTelemetryPlan: BTelemetryPlan, options?: RawAxiosRequestConfig) {
-        return ParamDataControllerApiFp(this.configuration).paramDataControllerImageGenerate(bTelemetryPlan, options).then((request) => request(this.axios, this.basePath));
+    public paramDataControllerImageGenerate(alnesImageGenerateDTO: AlnesImageGenerateDTO, options?: RawAxiosRequestConfig) {
+        return ParamDataControllerApiFp(this.configuration).paramDataControllerImageGenerate(alnesImageGenerateDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

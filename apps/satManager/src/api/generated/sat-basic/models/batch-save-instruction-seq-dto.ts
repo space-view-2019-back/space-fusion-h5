@@ -17,9 +17,18 @@
 // @ts-ignore
 import type { InstructionSeqGroupDTO } from './instruction-seq-group-dto';
 
+/**
+ * 批量保存指令序列请求参数
+ */
 export interface BatchSaveInstructionSeqDTO {
     'satelliteId': string;
+    /**
+     * 指令序列分组列表
+     */
     'dataList': Array<InstructionSeqGroupDTO>;
+    /**
+     * 签名密钥
+     */
     'signKey': string;
 }
 

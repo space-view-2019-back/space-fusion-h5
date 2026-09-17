@@ -5,7 +5,7 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**stationControllerChange**](#stationcontrollerchange) | **POST** /station/change | 接收站点切换|
-|[**stationControllerChangeDetailStatus**](#stationcontrollerchangedetailstatus) | **POST** /station/changeDetailStatus | |
+|[**stationControllerChangeDetailStatus**](#stationcontrollerchangedetailstatus) | **POST** /station/changeDetailStatus | 地面站功能状态切换|
 |[**stationControllerChangeStatus**](#stationcontrollerchangestatus) | **POST** /station/changeStatus | 状态切换|
 |[**stationControllerList**](#stationcontrollerlist) | **POST** /station/list | 地面站列表|
 |[**stationControllerReceiveInfo**](#stationcontrollerreceiveinfo) | **POST** /station/receiveInfo | 站点接收详情|
@@ -68,6 +68,7 @@ No authorization required
 # **stationControllerChangeDetailStatus**
 > CommonResponseObject stationControllerChangeDetailStatus(stationChangeStatus)
 
+切换地面站功能详情（频段/功能）状态
 
 ### Example
 

@@ -23,14 +23,6 @@
             <span class="satellite-cell__name">
               {{ row.tcpConfigs[0]?.satelliteName || '暂无卫星' }}
             </span>
-            <!-- <el-icon
-              class="satellite-cell__icon"
-              :size="13"
-              :color="row.tcpConfigs[0]?.receive ? '#60f1ec' : '#ff6868'"
-            >
-              <CircleCheck v-if="row.tcpConfigs[0]?.receive" />
-              <CircleClose v-else />
-            </el-icon> -->
           </div>
         </template>
         <template #isConnect="{ row }">
@@ -41,7 +33,9 @@
         </template>
       </vxe-grid>
       <!-- 值班人员 -->
-      <DutyStaffInTransit :caretakerUser="currentPlan?.caretakerUser" />
+      <DutyStaffInTransit
+        :caretakerUser="currentPlan ? currentPlan.caretakerUser : null"
+      />
     </div>
     <!-- 当前圈次过境进度 -->
     <transit-information
@@ -63,7 +57,7 @@
             id="alarm-scroll-content"
             @mouseover="isAutoFocus = false"
             @mouseout="isAutoFocus = true"
-            v-if="keyInformations.length > 0"
+            v-if="currentPlan && keyInformations.length > 0"
           >
             <message-box
               v-for="(item, index) in keyInformations"
@@ -211,6 +205,12 @@ const typeOptions: TypeOption[] = [
 const getListTcpServer = async () => {
   while (!isExit.value) {
     const satelliteId = currentPlan.value?.satelliteId || ''
+    if (!satelliteId) {
+      gridOptions.value.data = []
+      gridOptions.value.loading = false
+      await sleep(1000 * 1)
+      continue
+    }
     // TODO: 需要查找 TcpServerModel.listTcpServer 的替代方案
     const promise = await tcpServiceApi.tcpServiceControllerList({
       satelliteId,
@@ -280,6 +280,11 @@ onMounted(() => {
     }
     currentPlan.value = plan // 注意可能为null
     instructionSendStore.setCurrentPlan(plan)
+    if (!plan) {
+      gridOptions.value.data = []
+      gridOptions.value.loading = false
+      keyInformations.value = []
+    }
     startAutoGetUserMessage()
   })
   startAutoFocusOnBottom()

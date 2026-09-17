@@ -36,7 +36,7 @@ const props = withDefaults(
     caretakerUser: any
   }>(),
   {
-    caretakerUser: () => ({}),
+    caretakerUser: null,
   }
 )
 </script>

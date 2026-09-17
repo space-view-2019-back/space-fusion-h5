@@ -1,5 +1,6 @@
 # BWatchRule
 
+判读规则信息
 
 ## Properties
 

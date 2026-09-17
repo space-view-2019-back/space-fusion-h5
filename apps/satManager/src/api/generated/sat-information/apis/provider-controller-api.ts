@@ -113,71 +113,6 @@ export const ProviderControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 供应商调用此接口通知文件推送到达，触发FTP文件扫描
-         * @summary 文件推送到达通知
-         * @param {string} satelliteCatlogNum 
-         * @param {string} fileName 
-         * @param {string} fileSize 
-         * @param {string} filePath 
-         * @param {string} md5 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        providerControllerFilePushNotify: async (satelliteCatlogNum: string, fileName: string, fileSize: string, filePath: string, md5: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'satelliteCatlogNum' is not null or undefined
-            assertParamExists('providerControllerFilePushNotify', 'satelliteCatlogNum', satelliteCatlogNum)
-            // verify required parameter 'fileName' is not null or undefined
-            assertParamExists('providerControllerFilePushNotify', 'fileName', fileName)
-            // verify required parameter 'fileSize' is not null or undefined
-            assertParamExists('providerControllerFilePushNotify', 'fileSize', fileSize)
-            // verify required parameter 'filePath' is not null or undefined
-            assertParamExists('providerControllerFilePushNotify', 'filePath', filePath)
-            // verify required parameter 'md5' is not null or undefined
-            assertParamExists('providerControllerFilePushNotify', 'md5', md5)
-            const localVarPath = `/provider/filePush/notify`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            if (satelliteCatlogNum !== undefined) {
-                localVarQueryParameter['satelliteCatlogNum'] = satelliteCatlogNum;
-            }
-
-            if (fileName !== undefined) {
-                localVarQueryParameter['fileName'] = fileName;
-            }
-
-            if (fileSize !== undefined) {
-                localVarQueryParameter['fileSize'] = fileSize;
-            }
-
-            if (filePath !== undefined) {
-                localVarQueryParameter['filePath'] = filePath;
-            }
-
-            if (md5 !== undefined) {
-                localVarQueryParameter['md5'] = md5;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
          * 向供应商推送文件到达通知
          * @summary 文件推送通知（推送至供应商）
          * @param {Array<ReqFilePush>} reqFilePush 
@@ -395,23 +330,6 @@ export const ProviderControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 供应商调用此接口通知文件推送到达，触发FTP文件扫描
-         * @summary 文件推送到达通知
-         * @param {string} satelliteCatlogNum 
-         * @param {string} fileName 
-         * @param {string} fileSize 
-         * @param {string} filePath 
-         * @param {string} md5 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async providerControllerFilePushNotify(satelliteCatlogNum: string, fileName: string, fileSize: string, filePath: string, md5: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseBoolean>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.providerControllerFilePushNotify(satelliteCatlogNum, fileName, fileSize, filePath, md5, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ProviderControllerApi.providerControllerFilePushNotify']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
          * 向供应商推送文件到达通知
          * @summary 文件推送通知（推送至供应商）
          * @param {Array<ReqFilePush>} reqFilePush 
@@ -506,20 +424,6 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
             return localVarFp.providerControllerConfirmApplication(hyPlanAppNotifyDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 供应商调用此接口通知文件推送到达，触发FTP文件扫描
-         * @summary 文件推送到达通知
-         * @param {string} satelliteCatlogNum 
-         * @param {string} fileName 
-         * @param {string} fileSize 
-         * @param {string} filePath 
-         * @param {string} md5 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        providerControllerFilePushNotify(satelliteCatlogNum: string, fileName: string, fileSize: string, filePath: string, md5: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean> {
-            return localVarFp.providerControllerFilePushNotify(satelliteCatlogNum, fileName, fileSize, filePath, md5, options).then((request) => request(axios, basePath));
-        },
-        /**
          * 向供应商推送文件到达通知
          * @summary 文件推送通知（推送至供应商）
          * @param {Array<ReqFilePush>} reqFilePush 
@@ -595,19 +499,6 @@ export interface ProviderControllerApiInterface {
     providerControllerConfirmApplication(hyPlanAppNotifyDTO: HyPlanAppNotifyDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 供应商调用此接口通知文件推送到达，触发FTP文件扫描
-     * @summary 文件推送到达通知
-     * @param {string} satelliteCatlogNum 
-     * @param {string} fileName 
-     * @param {string} fileSize 
-     * @param {string} filePath 
-     * @param {string} md5 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    providerControllerFilePushNotify(satelliteCatlogNum: string, fileName: string, fileSize: string, filePath: string, md5: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
-
-    /**
      * 向供应商推送文件到达通知
      * @summary 文件推送通知（推送至供应商）
      * @param {Array<ReqFilePush>} reqFilePush 
@@ -678,21 +569,6 @@ export class ProviderControllerApi extends BaseAPI implements ProviderController
      */
     public providerControllerConfirmApplication(hyPlanAppNotifyDTO: HyPlanAppNotifyDTO, options?: RawAxiosRequestConfig) {
         return ProviderControllerApiFp(this.configuration).providerControllerConfirmApplication(hyPlanAppNotifyDTO, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 供应商调用此接口通知文件推送到达，触发FTP文件扫描
-     * @summary 文件推送到达通知
-     * @param {string} satelliteCatlogNum 
-     * @param {string} fileName 
-     * @param {string} fileSize 
-     * @param {string} filePath 
-     * @param {string} md5 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public providerControllerFilePushNotify(satelliteCatlogNum: string, fileName: string, fileSize: string, filePath: string, md5: string, options?: RawAxiosRequestConfig) {
-        return ProviderControllerApiFp(this.configuration).providerControllerFilePushNotify(satelliteCatlogNum, fileName, fileSize, filePath, md5, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -14,9 +14,21 @@
 
 
 
+/**
+ * 复制授权信息请求参数
+ */
 export interface AuthRangeCopyDto {
+    /**
+     * 待复制的授权范围ID
+     */
     'id': string;
+    /**
+     * 复制后的授权名称
+     */
     'authName': string;
+    /**
+     * 目标卫星ID集合
+     */
     'tarSatelliteIds': Array<string>;
 }
 

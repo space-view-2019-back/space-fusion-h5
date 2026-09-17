@@ -40,6 +40,7 @@ export interface BStation {
     'description'?: string;
     'bitMark'?: string;
     'isPassing'?: boolean;
+    'aos'?: boolean;
     'currentElevation'?: number;
     'needStationDetails'?: boolean;
     'stationDetails'?: Array<RStationDetail>;

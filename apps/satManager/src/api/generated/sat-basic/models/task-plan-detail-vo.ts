@@ -17,11 +17,26 @@
 // @ts-ignore
 import type { TaskPlanCustomBlockVO } from './task-plan-custom-block-vo';
 
+/**
+ * 任务计划明细请求参数
+ */
 export interface TaskPlanDetailVO {
+    /**
+     * 指令类型
+     */
     'insType': TaskPlanDetailVOInsTypeEnum;
+    /**
+     * 指令发送类型
+     */
     'instructionSendType': TaskPlanDetailVOInstructionSendTypeEnum;
     'dataBlock'?: TaskPlanCustomBlockVO;
+    /**
+     * 需要添加的指令ID
+     */
     'insId'?: string;
+    /**
+     * 圈次指令ID
+     */
     'telemetryPlanInsId'?: string;
 }
 

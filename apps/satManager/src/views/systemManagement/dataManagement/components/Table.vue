@@ -102,7 +102,7 @@
       <vxe-column title="入库时间" field="insertTime" min-width="120" />
       <vxe-column title="更新时间" field="updateTime" min-width="120" />
 
-      <vxe-column title="操作" width="140" fixed="right" align="center">
+      <vxe-column title="操作" width="160" fixed="right" align="center">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <!-- <Button link type="primary" @click="emit('handle', row)">
@@ -111,6 +111,15 @@
             <!-- <el-divider direction="vertical" /> -->
             <Button link type="primary" @click="emit('detail', row)">
               详情
+            </Button>
+            <Button
+              v-if="Number(row.pathType) === FilePathEnum.OBS.value"
+              link
+              type="primary"
+              :loading="downloadingId === row.id"
+              @click.stop="onDownload(row)"
+            >
+              下载
             </Button>
           </div>
         </template>
@@ -124,26 +133,112 @@ import { Document, Folder } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import type { VxeTablePropTypes } from 'vxe-table'
 
-import { computed, onMounted, ref } from 'vue'
+import { ref } from 'vue'
 
-import { ElButton, ElDivider, ElIcon, ElTag } from 'element-plus'
+import { ElIcon, ElMessage, ElTag } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
 
+import { taskDataApi } from '@/utils/generatedRequest'
+
 import {
+  FilePathEnum,
   getHandleStatusColor,
   getHandleStatusLabel,
   getTaskTypeLabel,
   TaskTypeEnum,
 } from '../constants'
 
-const props = defineProps<{
+defineProps<{
   tableData: any[]
   loading: boolean
   dataTypeMap: Map<number, string>
 }>()
 
 const emit = defineEmits(['handle', 'detail'])
+
+const downloadingId = ref<string>()
+
+const getDownloadFileName = (res: any, fallback: string) => {
+  const headerName = res.headers?.['file-name']
+  if (headerName) return decodeURIComponent(headerName)
+
+  const contentDisposition = res.headers?.['content-disposition']
+  if (contentDisposition) {
+    const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i)
+    if (utf8Match?.[1]) return decodeURIComponent(utf8Match[1])
+
+    const match = contentDisposition.match(
+      /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/
+    )
+    if (match?.[1]) {
+      return decodeURIComponent(match[1].replace(/['"]/g, ''))
+    }
+  }
+
+  return fallback || 'download'
+}
+
+const onDownload = async (row: any) => {
+  if (!row?.id || !row?.satelliteId) {
+    ElMessage.warning('缺少下载参数')
+    return
+  }
+  if (downloadingId.value) return
+
+  downloadingId.value = row.id
+  try {
+    const res = await taskDataApi.taskDataControllerFileDownload(
+      {
+        satelliteId: String(row.satelliteId),
+        dataId: String(row.id),
+      },
+      { responseType: 'blob' }
+    )
+
+    const blobData = res.data as unknown as Blob
+    if (!blobData || res.status !== 200) {
+      ElMessage.error('下载失败')
+      return
+    }
+
+    // 接口异常时可能仍以 blob 返回 JSON，需兼容解析
+    if (
+      blobData.type?.includes('application/json') ||
+      blobData.type?.includes('text/json')
+    ) {
+      const text = await blobData.text()
+      try {
+        const json = JSON.parse(text)
+        ElMessage.error(json.msg || '下载失败')
+      } catch {
+        ElMessage.error('下载失败')
+      }
+      return
+    }
+
+    const fileName = getDownloadFileName(res, row.name || 'download')
+    const blob = new Blob([blobData], {
+      type: blobData.type || 'application/octet-stream',
+    })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    link.style.display = 'none'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+
+    ElMessage.success('下载成功')
+  } catch (error) {
+    console.error('下载失败:', error)
+    ElMessage.error('下载失败')
+  } finally {
+    downloadingId.value = undefined
+  }
+}
 
 const convertFileSize = (size: number) => {
   if (!size) return '0 B'

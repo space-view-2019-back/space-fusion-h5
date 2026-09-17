@@ -66,6 +66,7 @@ docs/OrderItem.md
 docs/PageBInstructionApplication.md
 docs/QueryEfTemplateDetailDto.md
 docs/QueryInsAppDto.md
+docs/QueryInstructionQueueDto.md
 docs/QuerySatelliteDTO.md
 docs/QueryTemplateDetailDTO.md
 docs/RDataBlockInstructionCategoryType.md
@@ -141,6 +142,7 @@ models/order-item.ts
 models/page-binstruction-application.ts
 models/query-ef-template-detail-dto.ts
 models/query-ins-app-dto.ts
+models/query-instruction-queue-dto.ts
 models/query-satellite-dto.ts
 models/query-template-detail-dto.ts
 models/rdata-block-instruction-category-type.ts

@@ -4,18 +4,19 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**paramReportControllerAddReportQueue**](#paramreportcontrolleraddreportqueue) | **POST** /paramReport/addReportQueue | |
-|[**paramReportControllerConditionPreview**](#paramreportcontrollerconditionpreview) | **POST** /paramReport/conditionPreview | |
-|[**paramReportControllerDeleteReport**](#paramreportcontrollerdeletereport) | **POST** /paramReport/deleteReport | |
-|[**paramReportControllerExtParam**](#paramreportcontrollerextparam) | **POST** /paramReport/extParam | |
-|[**paramReportControllerReportListPage**](#paramreportcontrollerreportlistpage) | **POST** /paramReport/reportListPage | |
-|[**paramReportControllerReportPreview**](#paramreportcontrollerreportpreview) | **POST** /paramReport/reportPreview | |
-|[**paramReportControllerSaveReport**](#paramreportcontrollersavereport) | **POST** /paramReport/saveReport | |
-|[**paramReportControllerShareReport**](#paramreportcontrollersharereport) | **POST** /paramReport/shareReport | |
+|[**paramReportControllerAddReportQueue**](#paramreportcontrolleraddreportqueue) | **POST** /paramReport/addReportQueue | 添加参数报表队列|
+|[**paramReportControllerConditionPreview**](#paramreportcontrollerconditionpreview) | **POST** /paramReport/conditionPreview | 报表条件预览|
+|[**paramReportControllerDeleteReport**](#paramreportcontrollerdeletereport) | **POST** /paramReport/deleteReport | 删除报表|
+|[**paramReportControllerExtParam**](#paramreportcontrollerextparam) | **POST** /paramReport/extParam | 参数规则提取|
+|[**paramReportControllerReportListPage**](#paramreportcontrollerreportlistpage) | **POST** /paramReport/reportListPage | 查询参数报表列表|
+|[**paramReportControllerReportPreview**](#paramreportcontrollerreportpreview) | **POST** /paramReport/reportPreview | 报表数据预览|
+|[**paramReportControllerSaveReport**](#paramreportcontrollersavereport) | **POST** /paramReport/saveReport | 报表数据保存|
+|[**paramReportControllerShareReport**](#paramreportcontrollersharereport) | **POST** /paramReport/shareReport | 报表分享|
 
 # **paramReportControllerAddReportQueue**
 > CommonResponseString paramReportControllerAddReportQueue(paramReportQueueDTO)
 
+新增参数报表生成队列任务
 
 ### Example
 
@@ -67,6 +68,7 @@ No authorization required
 # **paramReportControllerConditionPreview**
 > CommonResponseParamReportQueueDTO paramReportControllerConditionPreview(reportPreviewDTO)
 
+预览参数报表生成条件
 
 ### Example
 
@@ -118,6 +120,7 @@ No authorization required
 # **paramReportControllerDeleteReport**
 > CommonResponseString paramReportControllerDeleteReport(deleteReportDTO)
 
+根据报表ID删除参数报表
 
 ### Example
 
@@ -169,6 +172,7 @@ No authorization required
 # **paramReportControllerExtParam**
 > CommonResponseReportExtParamVO paramReportControllerExtParam(aiReportParamExtDTO)
 
+根据报告样例AI提取参数规则
 
 ### Example
 
@@ -220,6 +224,7 @@ No authorization required
 # **paramReportControllerReportListPage**
 > CommonResponsePageParamReportDetailVO paramReportControllerReportListPage(queryParamReportDTO)
 
+分页查询参数报表列表
 
 ### Example
 
@@ -271,6 +276,7 @@ No authorization required
 # **paramReportControllerReportPreview**
 > CommonResponseParamReportDataVO paramReportControllerReportPreview(reportPreviewDTO)
 
+预览参数报表数据内容
 
 ### Example
 
@@ -322,6 +328,7 @@ No authorization required
 # **paramReportControllerSaveReport**
 > CommonResponseString paramReportControllerSaveReport(saveParamReportDTO)
 
+保存参数报表数据内容
 
 ### Example
 
@@ -373,6 +380,7 @@ No authorization required
 # **paramReportControllerShareReport**
 > CommonResponseString paramReportControllerShareReport(shareReportDTO)
 
+分享参数报表给指定用户
 
 ### Example
 

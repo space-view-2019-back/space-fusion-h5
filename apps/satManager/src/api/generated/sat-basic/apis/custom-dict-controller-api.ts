@@ -29,7 +29,8 @@ import type { CommonResponseString } from '../models';
 export const CustomDictControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 根据字典标识获取自定义字典值
+         * @summary 字典值获取
          * @param {string} label 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -74,7 +75,8 @@ export const CustomDictControllerApiFp = function(configuration?: Configuration)
     const localVarAxiosParamCreator = CustomDictControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 根据字典标识获取自定义字典值
+         * @summary 字典值获取
          * @param {string} label 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -95,7 +97,8 @@ export const CustomDictControllerApiFactory = function (configuration?: Configur
     const localVarFp = CustomDictControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 根据字典标识获取自定义字典值
+         * @summary 字典值获取
          * @param {string} label 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -111,7 +114,8 @@ export const CustomDictControllerApiFactory = function (configuration?: Configur
  */
 export interface CustomDictControllerApiInterface {
     /**
-     * 
+     * 根据字典标识获取自定义字典值
+     * @summary 字典值获取
      * @param {string} label 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -125,7 +129,8 @@ export interface CustomDictControllerApiInterface {
  */
 export class CustomDictControllerApi extends BaseAPI implements CustomDictControllerApiInterface {
     /**
-     * 
+     * 根据字典标识获取自定义字典值
+     * @summary 字典值获取
      * @param {string} label 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

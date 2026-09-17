@@ -4,12 +4,12 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**paramImageControllerList**](#paramimagecontrollerlist) | **POST** /paramImage/list | |
-|[**paramImageControllerSatelliteList**](#paramimagecontrollersatellitelist) | **GET** /paramImage/satelliteList | |
+|[**paramImageControllerList**](#paramimagecontrollerlist) | **POST** /paramImage/list | 获取图片列表数据|
 
 # **paramImageControllerList**
-> CommonResponseObject paramImageControllerList(queryParamImageDto)
+> CommonResponsePageBParamImage paramImageControllerList(queryParamImageDto)
 
+根据卫星及时间范围分页查询参数成像图片列表
 
 ### Example
 
@@ -39,7 +39,7 @@ const { status, data } = await apiInstance.paramImageControllerList(
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponsePageBParamImage**
 
 ### Authorization
 
@@ -48,49 +48,6 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: */*
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **paramImageControllerSatelliteList**
-> CommonResponseObject paramImageControllerSatelliteList()
-
-
-### Example
-
-```typescript
-import {
-    ParamImageControllerApi,
-    Configuration
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new ParamImageControllerApi(configuration);
-
-const { status, data } = await apiInstance.paramImageControllerSatelliteList();
-```
-
-### Parameters
-This endpoint does not have any parameters.
-
-
-### Return type
-
-**CommonResponseObject**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
  - **Accept**: */*
 
 

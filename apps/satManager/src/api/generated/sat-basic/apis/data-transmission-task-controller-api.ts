@@ -43,7 +43,8 @@ import type { UpdateTelemetryDutyLogDto } from '../models';
 export const DataTransmissionTaskControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 删除数传任务及其关联指令
+         * @summary 删除数传任务
          * @param {string} taskId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -79,7 +80,8 @@ export const DataTransmissionTaskControllerApiAxiosParamCreator = function (conf
             };
         },
         /**
-         * 
+         * 获取数传任务虚拟信道帧连续性质量图表数据
+         * @summary 获取虚拟信道连续性质量
          * @param {string} taskId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -115,7 +117,8 @@ export const DataTransmissionTaskControllerApiAxiosParamCreator = function (conf
             };
         },
         /**
-         * 
+         * 按条件分页查询数传任务列表
+         * @summary 数传任务列表（分页）
          * @param {QueryDataTransDto} queryDataTransDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -150,7 +153,8 @@ export const DataTransmissionTaskControllerApiAxiosParamCreator = function (conf
             };
         },
         /**
-         * 
+         * 分页展示数传任务圈次并补充地面站、指令等信息
+         * @summary 展示数传任务圈次（分页）
          * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -302,7 +306,8 @@ export const DataTransmissionTaskControllerApiFp = function(configuration?: Conf
     const localVarAxiosParamCreator = DataTransmissionTaskControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 删除数传任务及其关联指令
+         * @summary 删除数传任务
          * @param {string} taskId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -314,7 +319,8 @@ export const DataTransmissionTaskControllerApiFp = function(configuration?: Conf
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取数传任务虚拟信道帧连续性质量图表数据
+         * @summary 获取虚拟信道连续性质量
          * @param {string} taskId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -326,7 +332,8 @@ export const DataTransmissionTaskControllerApiFp = function(configuration?: Conf
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 按条件分页查询数传任务列表
+         * @summary 数传任务列表（分页）
          * @param {QueryDataTransDto} queryDataTransDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -338,7 +345,8 @@ export const DataTransmissionTaskControllerApiFp = function(configuration?: Conf
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分页展示数传任务圈次并补充地面站、指令等信息
+         * @summary 展示数传任务圈次（分页）
          * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -398,7 +406,8 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
     const localVarFp = DataTransmissionTaskControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 删除数传任务及其关联指令
+         * @summary 删除数传任务
          * @param {string} taskId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -407,7 +416,8 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
             return localVarFp.dataTransmissionTaskControllerDelete(taskId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取数传任务虚拟信道帧连续性质量图表数据
+         * @summary 获取虚拟信道连续性质量
          * @param {string} taskId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -416,7 +426,8 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
             return localVarFp.dataTransmissionTaskControllerGetVirtualChannelQuality(taskId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 按条件分页查询数传任务列表
+         * @summary 数传任务列表（分页）
          * @param {QueryDataTransDto} queryDataTransDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -425,7 +436,8 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
             return localVarFp.dataTransmissionTaskControllerListPageByYjz(queryDataTransDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分页展示数传任务圈次并补充地面站、指令等信息
+         * @summary 展示数传任务圈次（分页）
          * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -471,7 +483,8 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
  */
 export interface DataTransmissionTaskControllerApiInterface {
     /**
-     * 
+     * 删除数传任务及其关联指令
+     * @summary 删除数传任务
      * @param {string} taskId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -479,7 +492,8 @@ export interface DataTransmissionTaskControllerApiInterface {
     dataTransmissionTaskControllerDelete(taskId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 获取数传任务虚拟信道帧连续性质量图表数据
+     * @summary 获取虚拟信道连续性质量
      * @param {string} taskId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -487,7 +501,8 @@ export interface DataTransmissionTaskControllerApiInterface {
     dataTransmissionTaskControllerGetVirtualChannelQuality(taskId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 按条件分页查询数传任务列表
+     * @summary 数传任务列表（分页）
      * @param {QueryDataTransDto} queryDataTransDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -495,7 +510,8 @@ export interface DataTransmissionTaskControllerApiInterface {
     dataTransmissionTaskControllerListPageByYjz(queryDataTransDto: QueryDataTransDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBDataTransmissionTask>;
 
     /**
-     * 
+     * 分页展示数传任务圈次并补充地面站、指令等信息
+     * @summary 展示数传任务圈次（分页）
      * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -536,7 +552,8 @@ export interface DataTransmissionTaskControllerApiInterface {
  */
 export class DataTransmissionTaskControllerApi extends BaseAPI implements DataTransmissionTaskControllerApiInterface {
     /**
-     * 
+     * 删除数传任务及其关联指令
+     * @summary 删除数传任务
      * @param {string} taskId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -546,7 +563,8 @@ export class DataTransmissionTaskControllerApi extends BaseAPI implements DataTr
     }
 
     /**
-     * 
+     * 获取数传任务虚拟信道帧连续性质量图表数据
+     * @summary 获取虚拟信道连续性质量
      * @param {string} taskId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -556,7 +574,8 @@ export class DataTransmissionTaskControllerApi extends BaseAPI implements DataTr
     }
 
     /**
-     * 
+     * 按条件分页查询数传任务列表
+     * @summary 数传任务列表（分页）
      * @param {QueryDataTransDto} queryDataTransDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -566,7 +585,8 @@ export class DataTransmissionTaskControllerApi extends BaseAPI implements DataTr
     }
 
     /**
-     * 
+     * 分页展示数传任务圈次并补充地面站、指令等信息
+     * @summary 展示数传任务圈次（分页）
      * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

@@ -65,7 +65,8 @@ export const ProviderTcpDTOTypeEnum = {
     RECEIVE_DATA_TRANS: '3',
     WEBSOCKET: '4',
     TEST_DATA: '9',
-    VEHICLE_SENSOR: '10'
+    VEHICLE_SENSOR: '10',
+    VEHICLE_GPS: '11'
 } as const;
 
 export type ProviderTcpDTOTypeEnum = typeof ProviderTcpDTOTypeEnum[keyof typeof ProviderTcpDTOTypeEnum];

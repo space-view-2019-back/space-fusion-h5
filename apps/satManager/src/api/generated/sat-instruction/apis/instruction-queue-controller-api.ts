@@ -34,6 +34,8 @@ import type { InsertQueueInstructionDTO } from '../models';
 // @ts-ignore
 import type { OperationQueueDTO } from '../models';
 // @ts-ignore
+import type { QueryInstructionQueueDto } from '../models';
+// @ts-ignore
 import type { RemoveQueueInstructionDTO } from '../models';
 /**
  * InstructionQueueControllerApi - axios parameter creator
@@ -43,13 +45,13 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
         /**
          * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
          * @summary 获取指令发送队列
-         * @param {OperationQueueDTO} operationQueueDTO 
+         * @param {QueryInstructionQueueDto} queryInstructionQueueDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionQueueControllerGetInsList: async (operationQueueDTO: OperationQueueDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'operationQueueDTO' is not null or undefined
-            assertParamExists('instructionQueueControllerGetInsList', 'operationQueueDTO', operationQueueDTO)
+        instructionQueueControllerGetInsList: async (queryInstructionQueueDto: QueryInstructionQueueDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'queryInstructionQueueDto' is not null or undefined
+            assertParamExists('instructionQueueControllerGetInsList', 'queryInstructionQueueDto', queryInstructionQueueDto)
             const localVarPath = `/instructionQueue/getSendList`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -69,7 +71,7 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(operationQueueDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(queryInstructionQueueDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -328,6 +330,42 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @param {string} telemetryPlanId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionQueueControllerTest: async (telemetryPlanId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'telemetryPlanId' is not null or undefined
+            assertParamExists('instructionQueueControllerTest', 'telemetryPlanId', telemetryPlanId)
+            const localVarPath = `/instructionQueue/test`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (telemetryPlanId !== undefined) {
+                localVarQueryParameter['telemetryPlanId'] = telemetryPlanId;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -340,12 +378,12 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
         /**
          * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
          * @summary 获取指令发送队列
-         * @param {OperationQueueDTO} operationQueueDTO 
+         * @param {QueryInstructionQueueDto} queryInstructionQueueDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionQueueControllerGetInsList(operationQueueDTO, options);
+        async instructionQueueControllerGetInsList(queryInstructionQueueDto: QueryInstructionQueueDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionQueueControllerGetInsList(queryInstructionQueueDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionQueueControllerApi.instructionQueueControllerGetInsList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -441,6 +479,18 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
             const localVarOperationServerBasePath = operationServerMap['InstructionQueueControllerApi.instructionQueueControllerSuspendInsSending']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @param {string} telemetryPlanId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async instructionQueueControllerTest(telemetryPlanId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionQueueControllerTest(telemetryPlanId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['InstructionQueueControllerApi.instructionQueueControllerTest']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -453,12 +503,12 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
         /**
          * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
          * @summary 获取指令发送队列
-         * @param {OperationQueueDTO} operationQueueDTO 
+         * @param {QueryInstructionQueueDto} queryInstructionQueueDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
-            return localVarFp.instructionQueueControllerGetInsList(operationQueueDTO, options).then((request) => request(axios, basePath));
+        instructionQueueControllerGetInsList(queryInstructionQueueDto: QueryInstructionQueueDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.instructionQueueControllerGetInsList(queryInstructionQueueDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的
@@ -530,6 +580,15 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
         instructionQueueControllerSuspendInsSending(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
             return localVarFp.instructionQueueControllerSuspendInsSending(operationQueueDTO, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @param {string} telemetryPlanId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionQueueControllerTest(telemetryPlanId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.instructionQueueControllerTest(telemetryPlanId, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -540,11 +599,11 @@ export interface InstructionQueueControllerApiInterface {
     /**
      * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
      * @summary 获取指令发送队列
-     * @param {OperationQueueDTO} operationQueueDTO 
+     * @param {QueryInstructionQueueDto} queryInstructionQueueDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
+    instructionQueueControllerGetInsList(queryInstructionQueueDto: QueryInstructionQueueDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
      * 插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的
@@ -609,6 +668,14 @@ export interface InstructionQueueControllerApiInterface {
      */
     instructionQueueControllerSuspendInsSending(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
+    /**
+     * 
+     * @param {string} telemetryPlanId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    instructionQueueControllerTest(telemetryPlanId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
 }
 
 /**
@@ -618,12 +685,12 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
     /**
      * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
      * @summary 获取指令发送队列
-     * @param {OperationQueueDTO} operationQueueDTO 
+     * @param {QueryInstructionQueueDto} queryInstructionQueueDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig) {
-        return InstructionQueueControllerApiFp(this.configuration).instructionQueueControllerGetInsList(operationQueueDTO, options).then((request) => request(this.axios, this.basePath));
+    public instructionQueueControllerGetInsList(queryInstructionQueueDto: QueryInstructionQueueDto, options?: RawAxiosRequestConfig) {
+        return InstructionQueueControllerApiFp(this.configuration).instructionQueueControllerGetInsList(queryInstructionQueueDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -701,6 +768,16 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
      */
     public instructionQueueControllerSuspendInsSending(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig) {
         return InstructionQueueControllerApiFp(this.configuration).instructionQueueControllerSuspendInsSending(operationQueueDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string} telemetryPlanId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public instructionQueueControllerTest(telemetryPlanId: string, options?: RawAxiosRequestConfig) {
+        return InstructionQueueControllerApiFp(this.configuration).instructionQueueControllerTest(telemetryPlanId, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

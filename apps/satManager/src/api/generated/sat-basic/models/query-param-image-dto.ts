@@ -13,11 +13,47 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { BParamImage } from './bparam-image';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { OrderItem } from './order-item';
+// May contain unused imports in some cases
+// @ts-ignore
+import type { PageBParamImage } from './page-bparam-image';
 
+/**
+ * 参数成像图片查询请求参数
+ */
 export interface QueryParamImageDto {
-    'satelliteId': string;
+    'records'?: Array<BParamImage>;
+    'total'?: string;
+    'size'?: string;
+    'current'?: string;
+    'orders'?: Array<OrderItem>;
+    'optimizeCountSql'?: PageBParamImage;
+    'searchCount'?: PageBParamImage;
+    'optimizeJoinOfCountSql'?: boolean;
+    'maxLimit'?: string;
+    'countId'?: string;
+    /**
+     * 卫星ID列表
+     */
+    'satelliteIds': Array<string>;
+    'imageId'?: number;
+    /**
+     * 查询开始时间
+     */
     'startTime': string;
+    /**
+     * 查询结束时间
+     */
     'endTime': string;
-    'unique'?: boolean;
+    /**
+     * 是否完整 true:完整
+     */
+    'complete'?: boolean;
+    'pages'?: string;
 }
 

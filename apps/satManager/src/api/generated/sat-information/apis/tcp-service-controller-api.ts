@@ -32,6 +32,8 @@ import type { InstructionQueueMessage } from '../models';
 // @ts-ignore
 import type { InstructionTcpSendMessage } from '../models';
 // @ts-ignore
+import type { ManualReceiveEndSatelliteDTO } from '../models';
+// @ts-ignore
 import type { OperateTcpStatusDTO } from '../models';
 // @ts-ignore
 import type { ProviderTcpDTO } from '../models';
@@ -76,6 +78,42 @@ export const TcpServiceControllerApiAxiosParamCreator = function (configuration?
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(queryTcpListDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 根据卫星ID匹配接收中的遥测线程，手动触发接收结束（圈次出境）
+         * @summary 手动触发圈次出境
+         * @param {ManualReceiveEndSatelliteDTO} manualReceiveEndSatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        tcpServiceControllerManualReceiveEndPlan: async (manualReceiveEndSatelliteDTO: ManualReceiveEndSatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'manualReceiveEndSatelliteDTO' is not null or undefined
+            assertParamExists('tcpServiceControllerManualReceiveEndPlan', 'manualReceiveEndSatelliteDTO', manualReceiveEndSatelliteDTO)
+            const localVarPath = `/tcpService/manualReceiveEndPlan`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(manualReceiveEndSatelliteDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -394,6 +432,19 @@ export const TcpServiceControllerApiFp = function(configuration?: Configuration)
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 根据卫星ID匹配接收中的遥测线程，手动触发接收结束（圈次出境）
+         * @summary 手动触发圈次出境
+         * @param {ManualReceiveEndSatelliteDTO} manualReceiveEndSatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async tcpServiceControllerManualReceiveEndPlan(manualReceiveEndSatelliteDTO: ManualReceiveEndSatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.tcpServiceControllerManualReceiveEndPlan(manualReceiveEndSatelliteDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TcpServiceControllerApi.tcpServiceControllerManualReceiveEndPlan']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 启用或禁用指定的TCP服务，会启动或停止对应的Netty服务
          * @summary TCP状态变更
          * @param {OperateTcpStatusDTO} operateTcpStatusDTO 
@@ -516,6 +567,16 @@ export const TcpServiceControllerApiFactory = function (configuration?: Configur
             return localVarFp.tcpServiceControllerList(queryTcpListDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 根据卫星ID匹配接收中的遥测线程，手动触发接收结束（圈次出境）
+         * @summary 手动触发圈次出境
+         * @param {ManualReceiveEndSatelliteDTO} manualReceiveEndSatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        tcpServiceControllerManualReceiveEndPlan(manualReceiveEndSatelliteDTO: ManualReceiveEndSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.tcpServiceControllerManualReceiveEndPlan(manualReceiveEndSatelliteDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 启用或禁用指定的TCP服务，会启动或停止对应的Netty服务
          * @summary TCP状态变更
          * @param {OperateTcpStatusDTO} operateTcpStatusDTO 
@@ -611,6 +672,15 @@ export interface TcpServiceControllerApiInterface {
     tcpServiceControllerList(queryTcpListDTO: QueryTcpListDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListProviderTcpVo>;
 
     /**
+     * 根据卫星ID匹配接收中的遥测线程，手动触发接收结束（圈次出境）
+     * @summary 手动触发圈次出境
+     * @param {ManualReceiveEndSatelliteDTO} manualReceiveEndSatelliteDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    tcpServiceControllerManualReceiveEndPlan(manualReceiveEndSatelliteDTO: ManualReceiveEndSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
      * 启用或禁用指定的TCP服务，会启动或停止对应的Netty服务
      * @summary TCP状态变更
      * @param {OperateTcpStatusDTO} operateTcpStatusDTO 
@@ -696,6 +766,17 @@ export class TcpServiceControllerApi extends BaseAPI implements TcpServiceContro
      */
     public tcpServiceControllerList(queryTcpListDTO: QueryTcpListDTO, options?: RawAxiosRequestConfig) {
         return TcpServiceControllerApiFp(this.configuration).tcpServiceControllerList(queryTcpListDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 根据卫星ID匹配接收中的遥测线程，手动触发接收结束（圈次出境）
+     * @summary 手动触发圈次出境
+     * @param {ManualReceiveEndSatelliteDTO} manualReceiveEndSatelliteDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public tcpServiceControllerManualReceiveEndPlan(manualReceiveEndSatelliteDTO: ManualReceiveEndSatelliteDTO, options?: RawAxiosRequestConfig) {
+        return TcpServiceControllerApiFp(this.configuration).tcpServiceControllerManualReceiveEndPlan(manualReceiveEndSatelliteDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

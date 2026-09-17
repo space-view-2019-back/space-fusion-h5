@@ -77,6 +77,7 @@ export interface BSatellite {
     'pushChannel'?: string;
     'manage'?: boolean;
     'lastMeanOrbitId'?: string;
+    'imageConfig'?: string;
     'constellation'?: string;
     'paramList'?: Array<BParam>;
     'paramName'?: string;

@@ -130,6 +130,12 @@
           class="custom-button p-button-rounded p-button-text"
           v-tooltip.top="'重置'"
         />
+        <Button
+          icon="pi pi-download"
+          @click="downloadImage"
+          class="custom-button p-button-rounded p-button-text"
+          v-tooltip.top="'下载'"
+        />
       </div>
     </div>
   </Dialog>
@@ -274,6 +280,34 @@ const rotateImage = () => {
 const resetImage = () => {
   scale.value = 1
   rotation.value = 0
+}
+
+const downloadImage = async () => {
+  const url = imageUrls.value[displayIndex.value]
+  if (!url) return
+
+  const fileName =
+    decodeURIComponent(url.split('/').pop()?.split('?')[0] || '') ||
+    `image-${Date.now()}.png`
+
+  try {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error('download failed')
+    const blob = await res.blob()
+    const objectUrl = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = objectUrl
+    a.download = fileName
+    a.click()
+    URL.revokeObjectURL(objectUrl)
+  } catch {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fileName
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.click()
+  }
 }
 
 // 全屏控制

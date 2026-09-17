@@ -18,8 +18,7 @@
  * TCP服务列表查询DTO
  */
 export interface QueryTcpListDTO {
-    'satelliteId': string;
-    'menuId'?: string;
+    'satelliteId'?: string;
     /**
      * 是否启用
      */

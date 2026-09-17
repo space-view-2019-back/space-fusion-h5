@@ -17,11 +17,29 @@
 // @ts-ignore
 import type { QueryWatchV2Vo } from './query-watch-v2-vo';
 
+/**
+ * 判读规则分组视图对象
+ */
 export interface QueryWatchGroupVo {
+    /**
+     * 参数类型
+     */
     'paramType'?: QueryWatchGroupVoParamTypeEnum;
+    /**
+     * 参数信息
+     */
     'paramInfo'?: string;
+    /**
+     * 参数ID
+     */
     'paramId'?: string;
+    /**
+     * 常规规则列表
+     */
     'watchRules'?: Array<QueryWatchV2Vo>;
+    /**
+     * AI推荐规则列表
+     */
     'aiWatchRules'?: Array<QueryWatchV2Vo>;
 }
 

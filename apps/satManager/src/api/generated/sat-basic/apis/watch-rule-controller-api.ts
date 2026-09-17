@@ -177,7 +177,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据参数代号文件批量生成判读规则
+         * @summary 判读规则生成
          * @param {WatchRuleAutoAddDTO} watchRuleAutoAddDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -869,7 +870,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据参数代号文件批量生成判读规则
+         * @summary 判读规则生成
          * @param {WatchRuleAutoAddDTO} watchRuleAutoAddDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1140,7 +1142,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerApplyTransfer(ruleApplyTransmitDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据参数代号文件批量生成判读规则
+         * @summary 判读规则生成
          * @param {WatchRuleAutoAddDTO} watchRuleAutoAddDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1352,7 +1355,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerApplyTransfer(ruleApplyTransmitDTO: RuleApplyTransmitDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据参数代号文件批量生成判读规则
+     * @summary 判读规则生成
      * @param {WatchRuleAutoAddDTO} watchRuleAutoAddDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1551,7 +1555,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 根据参数代号文件批量生成判读规则
+     * @summary 判读规则生成
      * @param {WatchRuleAutoAddDTO} watchRuleAutoAddDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

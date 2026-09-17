@@ -16,7 +16,7 @@
           style="overflow: visible"
           v-if="commentList.includes('1')"
         >
-          <div class="mb-[10px] flex items-center justify-between">
+          <div class="mb-[10px] flex items-center justify-between px-[12px]">
             <FormLabel label="任务时间">
               <DatePicker
                 v-model="searchQuery.timeRange"
@@ -33,13 +33,18 @@
               />
             </FormLabel>
 
-            <Button
-              size="small"
-              @click="handleAdd(1)"
-              v-auth="['新建测控任务', route, app.satellite?.id]"
-            >
-              新建测控任务
-            </Button>
+            <div class="flex items-center gap-[8px]">
+              <Button size="small" @click="openDataTransVerify">
+                数传圈次核对
+              </Button>
+              <Button
+                size="small"
+                @click="handleAdd(1)"
+                v-auth="['新建测控任务', route, app.satellite?.id]"
+              >
+                新建测控任务
+              </Button>
+            </div>
           </div>
           <div class="flex-1 overflow-hidden" v-if="activeTab === '1'">
             <TelemetryPlanTable
@@ -74,7 +79,7 @@
           class="flex h-full flex-col"
           v-if="commentList.includes('2')"
         >
-          <div class="mb-[10px] flex justify-between">
+          <div class="mb-[10px] flex justify-between px-[12px]">
             <FormLabel label="任务时间">
               <DatePicker
                 v-model="searchQuery.timeRange"
@@ -91,13 +96,18 @@
               />
             </FormLabel>
 
-            <Button
-              size="small"
-              @click="handleAdd(2)"
-              v-auth="['新建编辑数传任务', route, app.satellite?.id]"
-            >
-              新建数传任务
-            </Button>
+            <div class="flex items-center gap-[8px]">
+              <Button size="small" @click="openDataAnalysis">
+                数据分析
+              </Button>
+              <Button
+                size="small"
+                @click="handleAdd(2)"
+                v-auth="['新建编辑数传任务', route, app.satellite?.id]"
+              >
+                新建数传任务
+              </Button>
+            </div>
           </div>
           <div class="flex-1 overflow-hidden" v-if="activeTab === '2'">
             <DataTransmissionTaskTable
@@ -133,7 +143,7 @@
           class="flex h-full flex-col overflow-hidden"
           v-if="commentList.includes('3')"
         >
-          <div class="mb-[10px] flex justify-between">
+          <div class="mb-[10px] flex justify-between px-[12px]">
             <FormLabel label="任务时间">
               <DatePicker
                 v-model="searchQuery.timeRange"
@@ -194,6 +204,8 @@
       :show-type="showType"
       @success="handleSuccess"
     />
+    <DataTransVerifyDialog ref="dataTransVerifyDialogRef" />
+    <DataAnalysisDialog ref="dataAnalysisDialogRef" />
   </div>
 </template>
 
@@ -224,7 +236,9 @@ import {
   useTaskManage,
 } from '@/views/satelliteTask/taskManagement/hooks/useTaskManage'
 
+import DataAnalysisDialog from './components/DataAnalysisDialog.vue'
 import DataTransmissionTaskTable from './components/DataTransmissionTaskTable.vue'
+import DataTransVerifyDialog from './components/DataTransVerifyDialog.vue'
 import ImagingTaskTable from './components/ImagingTaskTable.vue'
 import Modal from './components/Modal.vue'
 import TelemetryPlanTable from './components/TelemetryPlanTable.vue'
@@ -251,6 +265,20 @@ const dialogVisible = ref(false)
 const dialogType = ref(1)
 const currentData = ref<any>(null)
 const currentTaskType = ref<string | number | undefined>()
+const dataTransVerifyDialogRef = ref<InstanceType<
+  typeof DataTransVerifyDialog
+> | null>(null)
+const dataAnalysisDialogRef = ref<InstanceType<
+  typeof DataAnalysisDialog
+> | null>(null)
+
+const openDataTransVerify = () => {
+  dataTransVerifyDialogRef.value?.open()
+}
+
+const openDataAnalysis = () => {
+  dataAnalysisDialogRef.value?.open()
+}
 
 const commentList = ref<string[]>(['1', '2', '3'])
 

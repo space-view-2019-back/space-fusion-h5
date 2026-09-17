@@ -17,10 +17,25 @@
 // @ts-ignore
 import type { RespEmergencyApplyPlanVO } from './resp-emergency-apply-plan-vo';
 
+/**
+ * 寰宇应急使用申请响应
+ */
 export interface RespEmergencyApplyVO {
+    /**
+     * 申请token
+     */
     'token'?: string;
+    /**
+     * 卫星两行根数代号
+     */
     'satelliteCatlogNum'?: string;
+    /**
+     * 处理状态
+     */
     'status'?: boolean;
+    /**
+     * 申请描述
+     */
     'description'?: string;
     'plans'?: RespEmergencyApplyPlanVO;
 }

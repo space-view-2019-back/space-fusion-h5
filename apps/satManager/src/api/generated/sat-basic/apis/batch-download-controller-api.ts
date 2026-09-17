@@ -29,7 +29,8 @@ import type { CommonResponseListBatchDownloadPathDTO } from '../models';
 export const BatchDownloadControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 获取批量下载路径配置列表
+         * @summary 获取下载路径列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -67,7 +68,8 @@ export const BatchDownloadControllerApiFp = function(configuration?: Configurati
     const localVarAxiosParamCreator = BatchDownloadControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 获取批量下载路径配置列表
+         * @summary 获取下载路径列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -87,7 +89,8 @@ export const BatchDownloadControllerApiFactory = function (configuration?: Confi
     const localVarFp = BatchDownloadControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 获取批量下载路径配置列表
+         * @summary 获取下载路径列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -102,7 +105,8 @@ export const BatchDownloadControllerApiFactory = function (configuration?: Confi
  */
 export interface BatchDownloadControllerApiInterface {
     /**
-     * 
+     * 获取批量下载路径配置列表
+     * @summary 获取下载路径列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -115,7 +119,8 @@ export interface BatchDownloadControllerApiInterface {
  */
 export class BatchDownloadControllerApi extends BaseAPI implements BatchDownloadControllerApiInterface {
     /**
-     * 
+     * 获取批量下载路径配置列表
+     * @summary 获取下载路径列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */

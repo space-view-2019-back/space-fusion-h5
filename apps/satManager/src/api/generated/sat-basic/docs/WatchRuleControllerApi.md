@@ -7,7 +7,7 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 |[**watchRuleControllerAnalysisExp**](#watchrulecontrolleranalysisexp) | **POST** /watchRule/analysisExp | 解析表达式|
 |[**watchRuleControllerApplyCenter**](#watchrulecontrollerapplycenter) | **POST** /watchRule/applyCenter | 查询申请中心|
 |[**watchRuleControllerApplyTransfer**](#watchrulecontrollerapplytransfer) | **POST** /watchRule/applyTransfer | 转交规则申请|
-|[**watchRuleControllerAutoAffWatchRule**](#watchrulecontrollerautoaffwatchrule) | **POST** /watchRule/autoAffWatchRule | |
+|[**watchRuleControllerAutoAffWatchRule**](#watchrulecontrollerautoaffwatchrule) | **POST** /watchRule/autoAffWatchRule | 判读规则生成|
 |[**watchRuleControllerCancelApply**](#watchrulecontrollercancelapply) | **POST** /watchRule/cancelApply | 撤销规则申请|
 |[**watchRuleControllerChangeStatus**](#watchrulecontrollerchangestatus) | **POST** /watchRule/changeStatus | 变更规则状态|
 |[**watchRuleControllerGenerateAnomalyResult**](#watchrulecontrollergenerateanomalyresult) | **POST** /watchRule/generateAnomalyResult | 异常结果规则生成|
@@ -185,6 +185,7 @@ No authorization required
 # **watchRuleControllerAutoAffWatchRule**
 > CommonResponseString watchRuleControllerAutoAffWatchRule(watchRuleAutoAddDTO)
 
+根据参数代号文件批量生成判读规则
 
 ### Example
 

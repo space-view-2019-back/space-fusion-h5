@@ -1,6 +1,6 @@
 # InstructionControllerApi
 
-All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
+All URIs are relative to *http://10.67.206.11:32101/sat-instruction*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|

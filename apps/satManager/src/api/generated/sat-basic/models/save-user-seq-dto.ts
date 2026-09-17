@@ -17,12 +17,30 @@
 // @ts-ignore
 import type { UserInsSeqDTO } from './user-ins-seq-dto';
 
+/**
+ * 保存用户遥测序列请求参数
+ */
 export interface SaveUserSeqDTO {
     'satelliteId': string;
+    /**
+     * 序列ID，新增时为空，更新时必填
+     */
     'id'?: string;
+    /**
+     * 序列名称
+     */
     'name': string;
+    /**
+     * 序列描述
+     */
     'description'?: string;
+    /**
+     * 序列关联指令列表
+     */
     'insSeqDTOList': Array<UserInsSeqDTO>;
+    /**
+     * 是否新增标记
+     */
     'add'?: boolean;
 }
 

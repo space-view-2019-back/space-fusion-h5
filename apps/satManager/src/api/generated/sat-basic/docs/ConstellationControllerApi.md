@@ -4,11 +4,12 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**constellationControllerQueryAllConstellation**](#constellationcontrollerqueryallconstellation) | **POST** /constellation/list | |
+|[**constellationControllerQueryAllConstellation**](#constellationcontrollerqueryallconstellation) | **POST** /constellation/list | 获取星座列表|
 
 # **constellationControllerQueryAllConstellation**
 > CommonResponseListBConstellation constellationControllerQueryAllConstellation()
 
+获取全部星座信息列表
 
 ### Example
 

@@ -4,10 +4,10 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**dataTransmissionTaskControllerDelete**](#datatransmissiontaskcontrollerdelete) | **POST** /dataTransmissionTask/delete | |
-|[**dataTransmissionTaskControllerGetVirtualChannelQuality**](#datatransmissiontaskcontrollergetvirtualchannelquality) | **POST** /dataTransmissionTask/getVirtualChannelQuality | |
-|[**dataTransmissionTaskControllerListPageByYjz**](#datatransmissiontaskcontrollerlistpagebyyjz) | **POST** /dataTransmissionTask/listPageByYjz | |
-|[**dataTransmissionTaskControllerListPaging**](#datatransmissiontaskcontrollerlistpaging) | **POST** /dataTransmissionTask/listPaging | |
+|[**dataTransmissionTaskControllerDelete**](#datatransmissiontaskcontrollerdelete) | **POST** /dataTransmissionTask/delete | 删除数传任务|
+|[**dataTransmissionTaskControllerGetVirtualChannelQuality**](#datatransmissiontaskcontrollergetvirtualchannelquality) | **POST** /dataTransmissionTask/getVirtualChannelQuality | 获取虚拟信道连续性质量|
+|[**dataTransmissionTaskControllerListPageByYjz**](#datatransmissiontaskcontrollerlistpagebyyjz) | **POST** /dataTransmissionTask/listPageByYjz | 数传任务列表（分页）|
+|[**dataTransmissionTaskControllerListPaging**](#datatransmissiontaskcontrollerlistpaging) | **POST** /dataTransmissionTask/listPaging | 展示数传任务圈次（分页）|
 |[**dataTransmissionTaskControllerSaveBatch**](#datatransmissiontaskcontrollersavebatch) | **POST** /dataTransmissionTask/saveBatch | 批量保存数传任务|
 |[**dataTransmissionTaskControllerUpdate**](#datatransmissiontaskcontrollerupdate) | **POST** /dataTransmissionTask/update | 更新数传任务|
 |[**dataTransmissionTaskControllerUpdateDutyLog**](#datatransmissiontaskcontrollerupdatedutylog) | **POST** /dataTransmissionTask/updateDutyLog | 更新数传值班日志|
@@ -15,6 +15,7 @@ All URIs are relative to *http://10.67.206.11:32101/sat-basic*
 # **dataTransmissionTaskControllerDelete**
 > CommonResponseObject dataTransmissionTaskControllerDelete()
 
+删除数传任务及其关联指令
 
 ### Example
 
@@ -65,6 +66,7 @@ No authorization required
 # **dataTransmissionTaskControllerGetVirtualChannelQuality**
 > CommonResponseObject dataTransmissionTaskControllerGetVirtualChannelQuality()
 
+获取数传任务虚拟信道帧连续性质量图表数据
 
 ### Example
 
@@ -115,6 +117,7 @@ No authorization required
 # **dataTransmissionTaskControllerListPageByYjz**
 > CommonResponsePageBDataTransmissionTask dataTransmissionTaskControllerListPageByYjz(queryDataTransDto)
 
+按条件分页查询数传任务列表
 
 ### Example
 
@@ -166,6 +169,7 @@ No authorization required
 # **dataTransmissionTaskControllerListPaging**
 > CommonResponseObject dataTransmissionTaskControllerListPaging(dataTransmissionTaskEditVO)
 
+分页展示数传任务圈次并补充地面站、指令等信息
 
 ### Example
 

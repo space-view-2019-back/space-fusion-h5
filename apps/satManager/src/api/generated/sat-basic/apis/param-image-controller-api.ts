@@ -22,7 +22,7 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import type { CommonResponseObject } from '../models';
+import type { CommonResponsePageBParamImage } from '../models';
 // @ts-ignore
 import type { QueryParamImageDto } from '../models';
 /**
@@ -31,7 +31,8 @@ import type { QueryParamImageDto } from '../models';
 export const ParamImageControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 根据卫星及时间范围分页查询参数成像图片列表
+         * @summary 获取图片列表数据
          * @param {QueryParamImageDto} queryParamImageDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -65,35 +66,6 @@ export const ParamImageControllerApiAxiosParamCreator = function (configuration?
                 options: localVarRequestOptions,
             };
         },
-        /**
-         * 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        paramImageControllerSatelliteList: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/paramImage/satelliteList`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
     }
 };
 
@@ -104,26 +76,16 @@ export const ParamImageControllerApiFp = function(configuration?: Configuration)
     const localVarAxiosParamCreator = ParamImageControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 根据卫星及时间范围分页查询参数成像图片列表
+         * @summary 获取图片列表数据
          * @param {QueryParamImageDto} queryParamImageDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async paramImageControllerList(queryParamImageDto: QueryParamImageDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async paramImageControllerList(queryParamImageDto: QueryParamImageDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponsePageBParamImage>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.paramImageControllerList(queryParamImageDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ParamImageControllerApi.paramImageControllerList']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async paramImageControllerSatelliteList(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.paramImageControllerSatelliteList(options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ParamImageControllerApi.paramImageControllerSatelliteList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -136,21 +98,14 @@ export const ParamImageControllerApiFactory = function (configuration?: Configur
     const localVarFp = ParamImageControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 根据卫星及时间范围分页查询参数成像图片列表
+         * @summary 获取图片列表数据
          * @param {QueryParamImageDto} queryParamImageDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        paramImageControllerList(queryParamImageDto: QueryParamImageDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        paramImageControllerList(queryParamImageDto: QueryParamImageDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBParamImage> {
             return localVarFp.paramImageControllerList(queryParamImageDto, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        paramImageControllerSatelliteList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.paramImageControllerSatelliteList(options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -160,19 +115,13 @@ export const ParamImageControllerApiFactory = function (configuration?: Configur
  */
 export interface ParamImageControllerApiInterface {
     /**
-     * 
+     * 根据卫星及时间范围分页查询参数成像图片列表
+     * @summary 获取图片列表数据
      * @param {QueryParamImageDto} queryParamImageDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    paramImageControllerList(queryParamImageDto: QueryParamImageDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
-
-    /**
-     * 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    paramImageControllerSatelliteList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    paramImageControllerList(queryParamImageDto: QueryParamImageDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBParamImage>;
 
 }
 
@@ -181,22 +130,14 @@ export interface ParamImageControllerApiInterface {
  */
 export class ParamImageControllerApi extends BaseAPI implements ParamImageControllerApiInterface {
     /**
-     * 
+     * 根据卫星及时间范围分页查询参数成像图片列表
+     * @summary 获取图片列表数据
      * @param {QueryParamImageDto} queryParamImageDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public paramImageControllerList(queryParamImageDto: QueryParamImageDto, options?: RawAxiosRequestConfig) {
         return ParamImageControllerApiFp(this.configuration).paramImageControllerList(queryParamImageDto, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public paramImageControllerSatelliteList(options?: RawAxiosRequestConfig) {
-        return ParamImageControllerApiFp(this.configuration).paramImageControllerSatelliteList(options).then((request) => request(this.axios, this.basePath));
     }
 }
 

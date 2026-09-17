@@ -131,9 +131,6 @@ const onSaveConfirmed = async () => {
       })
     if (data.status) {
       ElMessage.success('圈次指令添加成功！！')
-      // 更新状态
-      state.isCheck = false
-      state.isReject = false
     }
 
     closeDialog()

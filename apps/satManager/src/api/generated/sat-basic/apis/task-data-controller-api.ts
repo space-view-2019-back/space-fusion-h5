@@ -26,6 +26,8 @@ import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { QuerySatelliteDTO } from '../models';
 // @ts-ignore
+import type { TaskDataDownloadDTO } from '../models';
+// @ts-ignore
 import type { TaskDataHandleTypeDTO } from '../models';
 // @ts-ignore
 import type { TaskDataQueryDTO } from '../models';
@@ -35,7 +37,44 @@ import type { TaskDataQueryDTO } from '../models';
 export const TaskDataControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 根据任务数据ID从OBS下载对应的数据文件到前端
+         * @summary 下载任务数据文件
+         * @param {TaskDataDownloadDTO} taskDataDownloadDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        taskDataControllerFileDownload: async (taskDataDownloadDTO: TaskDataDownloadDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'taskDataDownloadDTO' is not null or undefined
+            assertParamExists('taskDataControllerFileDownload', 'taskDataDownloadDTO', taskDataDownloadDTO)
+            const localVarPath = `/taskData/fileDownload`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(taskDataDownloadDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 获取指定卫星的文件处理类型配置
+         * @summary 获取卫星文件处理类型
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -70,7 +109,8 @@ export const TaskDataControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 获取任务文件类型下拉选项列表
+         * @summary 获取任务文件类型接口
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -99,7 +139,8 @@ export const TaskDataControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 校验并处理任务数据，支持不同类型与虚拟通道配置
+         * @summary 处理任务数据
          * @param {TaskDataHandleTypeDTO} taskDataHandleTypeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -134,7 +175,8 @@ export const TaskDataControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 分页查询任务数据列表，支持遥测帧与数传任务数据关联展示
+         * @summary 查询任务数据列表（分页）
          * @param {TaskDataQueryDTO} taskDataQueryDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -178,7 +220,21 @@ export const TaskDataControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = TaskDataControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 根据任务数据ID从OBS下载对应的数据文件到前端
+         * @summary 下载任务数据文件
+         * @param {TaskDataDownloadDTO} taskDataDownloadDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async taskDataControllerFileDownload(taskDataDownloadDTO: TaskDataDownloadDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.taskDataControllerFileDownload(taskDataDownloadDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TaskDataControllerApi.taskDataControllerFileDownload']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 获取指定卫星的文件处理类型配置
+         * @summary 获取卫星文件处理类型
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -190,7 +246,8 @@ export const TaskDataControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取任务文件类型下拉选项列表
+         * @summary 获取任务文件类型接口
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -201,7 +258,8 @@ export const TaskDataControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 校验并处理任务数据，支持不同类型与虚拟通道配置
+         * @summary 处理任务数据
          * @param {TaskDataHandleTypeDTO} taskDataHandleTypeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -213,7 +271,8 @@ export const TaskDataControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分页查询任务数据列表，支持遥测帧与数传任务数据关联展示
+         * @summary 查询任务数据列表（分页）
          * @param {TaskDataQueryDTO} taskDataQueryDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -234,7 +293,18 @@ export const TaskDataControllerApiFactory = function (configuration?: Configurat
     const localVarFp = TaskDataControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 根据任务数据ID从OBS下载对应的数据文件到前端
+         * @summary 下载任务数据文件
+         * @param {TaskDataDownloadDTO} taskDataDownloadDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        taskDataControllerFileDownload(taskDataDownloadDTO: TaskDataDownloadDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.taskDataControllerFileDownload(taskDataDownloadDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 获取指定卫星的文件处理类型配置
+         * @summary 获取卫星文件处理类型
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -243,7 +313,8 @@ export const TaskDataControllerApiFactory = function (configuration?: Configurat
             return localVarFp.taskDataControllerGetHandleConfig(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取任务文件类型下拉选项列表
+         * @summary 获取任务文件类型接口
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -251,7 +322,8 @@ export const TaskDataControllerApiFactory = function (configuration?: Configurat
             return localVarFp.taskDataControllerGetTaskDataType(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 校验并处理任务数据，支持不同类型与虚拟通道配置
+         * @summary 处理任务数据
          * @param {TaskDataHandleTypeDTO} taskDataHandleTypeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -260,7 +332,8 @@ export const TaskDataControllerApiFactory = function (configuration?: Configurat
             return localVarFp.taskDataControllerHandleTaskData(taskDataHandleTypeDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分页查询任务数据列表，支持遥测帧与数传任务数据关联展示
+         * @summary 查询任务数据列表（分页）
          * @param {TaskDataQueryDTO} taskDataQueryDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -276,7 +349,17 @@ export const TaskDataControllerApiFactory = function (configuration?: Configurat
  */
 export interface TaskDataControllerApiInterface {
     /**
-     * 
+     * 根据任务数据ID从OBS下载对应的数据文件到前端
+     * @summary 下载任务数据文件
+     * @param {TaskDataDownloadDTO} taskDataDownloadDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    taskDataControllerFileDownload(taskDataDownloadDTO: TaskDataDownloadDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 获取指定卫星的文件处理类型配置
+     * @summary 获取卫星文件处理类型
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -284,14 +367,16 @@ export interface TaskDataControllerApiInterface {
     taskDataControllerGetHandleConfig(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 获取任务文件类型下拉选项列表
+     * @summary 获取任务文件类型接口
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     taskDataControllerGetTaskDataType(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 校验并处理任务数据，支持不同类型与虚拟通道配置
+     * @summary 处理任务数据
      * @param {TaskDataHandleTypeDTO} taskDataHandleTypeDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -299,7 +384,8 @@ export interface TaskDataControllerApiInterface {
     taskDataControllerHandleTaskData(taskDataHandleTypeDTO: TaskDataHandleTypeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 分页查询任务数据列表，支持遥测帧与数传任务数据关联展示
+     * @summary 查询任务数据列表（分页）
      * @param {TaskDataQueryDTO} taskDataQueryDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -313,7 +399,19 @@ export interface TaskDataControllerApiInterface {
  */
 export class TaskDataControllerApi extends BaseAPI implements TaskDataControllerApiInterface {
     /**
-     * 
+     * 根据任务数据ID从OBS下载对应的数据文件到前端
+     * @summary 下载任务数据文件
+     * @param {TaskDataDownloadDTO} taskDataDownloadDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public taskDataControllerFileDownload(taskDataDownloadDTO: TaskDataDownloadDTO, options?: RawAxiosRequestConfig) {
+        return TaskDataControllerApiFp(this.configuration).taskDataControllerFileDownload(taskDataDownloadDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 获取指定卫星的文件处理类型配置
+     * @summary 获取卫星文件处理类型
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -323,7 +421,8 @@ export class TaskDataControllerApi extends BaseAPI implements TaskDataController
     }
 
     /**
-     * 
+     * 获取任务文件类型下拉选项列表
+     * @summary 获取任务文件类型接口
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -332,7 +431,8 @@ export class TaskDataControllerApi extends BaseAPI implements TaskDataController
     }
 
     /**
-     * 
+     * 校验并处理任务数据，支持不同类型与虚拟通道配置
+     * @summary 处理任务数据
      * @param {TaskDataHandleTypeDTO} taskDataHandleTypeDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -342,7 +442,8 @@ export class TaskDataControllerApi extends BaseAPI implements TaskDataController
     }
 
     /**
-     * 
+     * 分页查询任务数据列表，支持遥测帧与数传任务数据关联展示
+     * @summary 查询任务数据列表（分页）
      * @param {TaskDataQueryDTO} taskDataQueryDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

@@ -176,7 +176,13 @@ const getTelemetryPlanTotal = async () => {
   const _id = getRandomId()
   id.value = _id
   while (!isExit.value && id.value === _id) {
-    // TODO: 需要重新实现接口请求
+    if (!satelliteIds.value?.length) {
+      gridOptions.value.data = []
+      selectedRow.value = null
+      eventbus.$emit('setSelectedSatellite', null)
+      await sleep(1000 * 3)
+      continue
+    }
 
     const promise =
       await telemetryPlanApi.telemetryPlanControllerGetTelemetryPlanTotal({
@@ -186,6 +192,13 @@ const getTelemetryPlanTotal = async () => {
     if (promise?.data?.status) {
       // @ts-ignore
       const planList = promise.data.info.planList || []
+      if (planList.length === 0) {
+        selectedRow.value = null
+        gridOptions.value.data = []
+        eventbus.$emit('setSelectedSatellite', null)
+        await sleep(1000 * 3)
+        continue
+      }
       let alternativeRow: any | null = null
       planList.forEach((e) => {
         // @ts-ignore

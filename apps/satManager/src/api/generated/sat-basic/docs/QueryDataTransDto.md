@@ -1,5 +1,6 @@
 # QueryDataTransDto
 
+数传任务查询请求参数
 
 ## Properties
 
@@ -15,9 +16,9 @@ Name | Type | Description | Notes
 **optimizeJoinOfCountSql** | **boolean** |  | [optional] [default to undefined]
 **maxLimit** | **string** |  | [optional] [default to undefined]
 **countId** | **string** |  | [optional] [default to undefined]
-**satelliteIdList** | **Array&lt;string&gt;** |  | [default to undefined]
-**startTime** | **string** |  | [default to undefined]
-**endTime** | **string** |  | [default to undefined]
+**satelliteIdList** | **Array&lt;string&gt;** | 卫星ID集合 | [default to undefined]
+**startTime** | **string** | 查询开始时间 | [default to undefined]
+**endTime** | **string** | 查询结束时间 | [default to undefined]
 **pages** | **string** |  | [optional] [default to undefined]
 
 ## Example

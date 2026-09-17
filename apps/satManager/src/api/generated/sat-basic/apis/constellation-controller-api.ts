@@ -29,7 +29,8 @@ import type { CommonResponseListBConstellation } from '../models';
 export const ConstellationControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 获取全部星座信息列表
+         * @summary 获取星座列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -67,7 +68,8 @@ export const ConstellationControllerApiFp = function(configuration?: Configurati
     const localVarAxiosParamCreator = ConstellationControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 获取全部星座信息列表
+         * @summary 获取星座列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -87,7 +89,8 @@ export const ConstellationControllerApiFactory = function (configuration?: Confi
     const localVarFp = ConstellationControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 获取全部星座信息列表
+         * @summary 获取星座列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -102,7 +105,8 @@ export const ConstellationControllerApiFactory = function (configuration?: Confi
  */
 export interface ConstellationControllerApiInterface {
     /**
-     * 
+     * 获取全部星座信息列表
+     * @summary 获取星座列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -115,7 +119,8 @@ export interface ConstellationControllerApiInterface {
  */
 export class ConstellationControllerApi extends BaseAPI implements ConstellationControllerApiInterface {
     /**
-     * 
+     * 获取全部星座信息列表
+     * @summary 获取星座列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */

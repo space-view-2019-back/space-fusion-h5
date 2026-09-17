@@ -137,7 +137,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="操作" width="280" fixed="right" align="center">
+      <vxe-column title="操作" width="320" fixed="right" align="center">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button
@@ -148,6 +148,16 @@
               :loading="manualEndPlanLoadingIds.has(row.id)"
             >
               圈次出境
+            </Button>
+            <Button
+              v-if="row.actualStartTime && !row.actualEndTime"
+              type="danger"
+              link
+              @click="handleStop(row)"
+              :loading="stopLoadingIds.has(row.id)"
+              v-auth="['手动出境', route]"
+            >
+              停止
             </Button>
             <Button type="primary" link @click="showDetailDialog(row)">
               查看详情
@@ -210,6 +220,7 @@ import {
   AlnesOrbitCalcApi,
   alnesOrbitCtlApi,
   orbitApi,
+  tcpServiceApi,
 } from '@/utils/generatedRequest'
 import { useProgressPercentage } from '@/utils/globalFunction'
 
@@ -399,6 +410,30 @@ const handleManualEndPlan = async (row: any) => {
     }
   } finally {
     manualEndPlanLoadingIds.value.delete(row.id)
+  }
+}
+
+// 停止接收 loading 状态管理
+const stopLoadingIds = ref(new Set<string>())
+
+// 手动停止接收（圈次出境）
+const handleStop = async (row: any) => {
+  try {
+    await ElMessageBox.confirm('确定要停止当前接收吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+    stopLoadingIds.value.add(row.id)
+    const res = await tcpServiceApi.tcpServiceControllerManualReceiveEndPlan({
+      satelliteId: row.satelliteId || app.satellite?.id || '',
+    })
+    if (res.data?.status) {
+      ElMessage.success('停止操作成功')
+      emit('success')
+    }
+  } finally {
+    stopLoadingIds.value.delete(row.id)
   }
 }
 

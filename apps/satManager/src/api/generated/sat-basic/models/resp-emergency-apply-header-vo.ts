@@ -17,7 +17,13 @@
 // @ts-ignore
 import type { RespEmergencyApplyVO } from './resp-emergency-apply-vo';
 
+/**
+ * 寰宇应急使用申请响应集合
+ */
 export interface RespEmergencyApplyHeaderVO {
+    /**
+     * 应急使用申请列表
+     */
     'responses'?: Array<RespEmergencyApplyVO>;
 }
 

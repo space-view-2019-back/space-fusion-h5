@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **description** | **string** |  | [optional] [default to undefined]
 **type** | **string** |  | [default to undefined]
 **blockCategoryList** | [**Array&lt;SaveTemplateBlockCategoryDTO&gt;**](SaveTemplateBlockCategoryDTO.md) |  | [default to undefined]
+**openApi** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -24,6 +25,7 @@ const instance: SaveInstructionTemplateDTO = {
     description,
     type,
     blockCategoryList,
+    openApi,
 };
 ```
 

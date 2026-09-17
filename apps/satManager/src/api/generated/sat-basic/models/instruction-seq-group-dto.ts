@@ -17,8 +17,17 @@
 // @ts-ignore
 import type { InstructionSeqDTO } from './instruction-seq-dto';
 
+/**
+ * 指令序列分组请求参数
+ */
 export interface InstructionSeqGroupDTO {
+    /**
+     * 指令序号名
+     */
     'groupName': string;
+    /**
+     * 指令序列列表
+     */
     'seqList'?: Array<InstructionSeqDTO>;
 }
 

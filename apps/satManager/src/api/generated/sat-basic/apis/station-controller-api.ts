@@ -83,7 +83,8 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 
+         * 切换地面站功能详情（频段/功能）状态
+         * @summary 地面站功能状态切换
          * @param {StationChangeStatus} stationChangeStatus 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -357,7 +358,8 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 切换地面站功能详情（频段/功能）状态
+         * @summary 地面站功能状态切换
          * @param {StationChangeStatus} stationChangeStatus 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -466,7 +468,8 @@ export const StationControllerApiFactory = function (configuration?: Configurati
             return localVarFp.stationControllerChange(receiveStationChangeDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 切换地面站功能详情（频段/功能）状态
+         * @summary 地面站功能状态切换
          * @param {StationChangeStatus} stationChangeStatus 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -551,7 +554,8 @@ export interface StationControllerApiInterface {
     stationControllerChange(receiveStationChangeDTO: ReceiveStationChangeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 切换地面站功能详情（频段/功能）状态
+     * @summary 地面站功能状态切换
      * @param {StationChangeStatus} stationChangeStatus 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -630,7 +634,8 @@ export class StationControllerApi extends BaseAPI implements StationControllerAp
     }
 
     /**
-     * 
+     * 切换地面站功能详情（频段/功能）状态
+     * @summary 地面站功能状态切换
      * @param {StationChangeStatus} stationChangeStatus 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

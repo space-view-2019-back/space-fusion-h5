@@ -1,12 +1,13 @@
 # MoveAuthRangeDto
 
+移除授权请求参数
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteId** | **string** |  | [default to undefined]
-**id** | **string** |  | [default to undefined]
+**id** | **string** | 授权范围ID | [default to undefined]
 
 ## Example
 

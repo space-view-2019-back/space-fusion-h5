@@ -17,9 +17,21 @@
 // @ts-ignore
 import type { BStation } from './bstation';
 
+/**
+ * 大屏供应商信息
+ */
 export interface ScreenProviderVo {
+    /**
+     * 供应商ID
+     */
     'id'?: string;
+    /**
+     * 供应商中文名称
+     */
     'name'?: string;
+    /**
+     * 关联地面站列表
+     */
     'stationList'?: Array<BStation>;
 }
 

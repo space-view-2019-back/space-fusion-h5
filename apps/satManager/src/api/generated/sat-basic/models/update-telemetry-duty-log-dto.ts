@@ -14,10 +14,22 @@
 
 
 
+/**
+ * 更新遥测值班日志请求参数
+ */
 export interface UpdateTelemetryDutyLogDto {
     'satelliteId': string;
+    /**
+     * 值班日志ID
+     */
     'id': string;
+    /**
+     * 值班日志内容
+     */
     'dutyLog'?: string;
+    /**
+     * 异常日志内容
+     */
     'errorLog'?: string;
 }
 

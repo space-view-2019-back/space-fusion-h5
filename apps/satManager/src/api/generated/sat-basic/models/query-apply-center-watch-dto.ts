@@ -23,6 +23,9 @@ import type { OrderItem } from './order-item';
 // @ts-ignore
 import type { PageBWatchRule } from './page-bwatch-rule';
 
+/**
+ * 申请中心判读规则查询参数
+ */
 export interface QueryApplyCenterWatchDTO {
     'records'?: Array<BWatchRule>;
     'total'?: string;
@@ -34,8 +37,10 @@ export interface QueryApplyCenterWatchDTO {
     'optimizeJoinOfCountSql'?: boolean;
     'maxLimit'?: string;
     'countId'?: string;
+    /**
+     * 查询类型（1-待处理 2-已处理 3-已发起）
+     */
     'queryType'?: number;
-    'loginIdStr'?: string;
     'pages'?: string;
 }
 

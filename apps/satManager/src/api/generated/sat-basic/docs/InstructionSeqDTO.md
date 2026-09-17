@@ -1,5 +1,6 @@
 # InstructionSeqDTO
 
+指令序列列表
 
 ## Properties
 

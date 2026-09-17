@@ -14,8 +14,17 @@
 
 
 
+/**
+ * 数传虚拟信道数据通知请求参数
+ */
 export interface ChannelDataNotifyDto {
+    /**
+     * 卫星代号
+     */
     'satelliteIdentify': string;
+    /**
+     * 数传文件ZIP包路径
+     */
     'filePath': string;
 }
 

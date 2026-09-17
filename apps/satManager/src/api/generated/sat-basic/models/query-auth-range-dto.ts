@@ -14,8 +14,14 @@
 
 
 
+/**
+ * 授权范围查询请求参数
+ */
 export interface QueryAuthRangeDto {
     'satelliteId': string;
+    /**
+     * 授权类型
+     */
     'authType': QueryAuthRangeDtoAuthTypeEnum;
 }
 

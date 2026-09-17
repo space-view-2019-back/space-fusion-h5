@@ -17,7 +17,5 @@
 export interface ALNESFrameParseConfig {
     'satelliteInfoBinRegex'?: string;
     'satelliteTimeBaseTime'?: string;
-    'imageParam'?: string;
-    'imagePackageFlag'?: string;
 }
 

@@ -31,7 +31,8 @@ import type { CommonResponseObject } from '../models';
 export const ChannelDataControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 接收数传虚拟信道数据通知并下载解压处理
+         * @summary 数传虚拟信道数据通知
          * @param {ChannelDataNotifyDto} channelDataNotifyDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -75,7 +76,8 @@ export const ChannelDataControllerApiFp = function(configuration?: Configuration
     const localVarAxiosParamCreator = ChannelDataControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 接收数传虚拟信道数据通知并下载解压处理
+         * @summary 数传虚拟信道数据通知
          * @param {ChannelDataNotifyDto} channelDataNotifyDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -96,7 +98,8 @@ export const ChannelDataControllerApiFactory = function (configuration?: Configu
     const localVarFp = ChannelDataControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 接收数传虚拟信道数据通知并下载解压处理
+         * @summary 数传虚拟信道数据通知
          * @param {ChannelDataNotifyDto} channelDataNotifyDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -112,7 +115,8 @@ export const ChannelDataControllerApiFactory = function (configuration?: Configu
  */
 export interface ChannelDataControllerApiInterface {
     /**
-     * 
+     * 接收数传虚拟信道数据通知并下载解压处理
+     * @summary 数传虚拟信道数据通知
      * @param {ChannelDataNotifyDto} channelDataNotifyDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -126,7 +130,8 @@ export interface ChannelDataControllerApiInterface {
  */
 export class ChannelDataControllerApi extends BaseAPI implements ChannelDataControllerApiInterface {
     /**
-     * 
+     * 接收数传虚拟信道数据通知并下载解压处理
+     * @summary 数传虚拟信道数据通知
      * @param {ChannelDataNotifyDto} channelDataNotifyDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

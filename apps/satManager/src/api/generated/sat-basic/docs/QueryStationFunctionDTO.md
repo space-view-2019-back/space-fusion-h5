@@ -1,12 +1,13 @@
 # QueryStationFunctionDTO
 
+地面站功能查询请求参数
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**satelliteIds** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
-**functions** | **string** |  | [optional] [default to undefined]
+**satelliteIds** | **Array&lt;string&gt;** | 卫星ID集合 | [optional] [default to undefined]
+**functions** | **string** | 功能名称 | [optional] [default to undefined]
 
 ## Example
 

@@ -1,5 +1,6 @@
 # QueryHtqgkclParamDto
 
+天气参数查询请求参数
 
 ## Properties
 
@@ -15,10 +16,10 @@ Name | Type | Description | Notes
 **optimizeJoinOfCountSql** | **boolean** |  | [optional] [default to undefined]
 **maxLimit** | **string** |  | [optional] [default to undefined]
 **countId** | **string** |  | [optional] [default to undefined]
-**satelliteId** | **string** |  | [optional] [default to undefined]
-**fileName** | **string** |  | [optional] [default to undefined]
-**startTime** | **string** |  | [optional] [default to undefined]
-**endTime** | **string** |  | [optional] [default to undefined]
+**satelliteId** | **string** | 卫星ID | [optional] [default to undefined]
+**fileName** | **string** | 文件名 | [optional] [default to undefined]
+**startTime** | **string** | 查询时间段-开始 | [optional] [default to undefined]
+**endTime** | **string** | 查询时间段-结束 | [optional] [default to undefined]
 **pages** | **string** |  | [optional] [default to undefined]
 
 ## Example

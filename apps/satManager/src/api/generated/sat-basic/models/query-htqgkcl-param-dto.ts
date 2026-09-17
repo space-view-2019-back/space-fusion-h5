@@ -23,6 +23,9 @@ import type { OrderItem } from './order-item';
 // @ts-ignore
 import type { PageBHtqgkclParam } from './page-bhtqgkcl-param';
 
+/**
+ * 天气参数查询请求参数
+ */
 export interface QueryHtqgkclParamDto {
     'records'?: Array<BHtqgkclParam>;
     'total'?: string;
@@ -34,9 +37,21 @@ export interface QueryHtqgkclParamDto {
     'optimizeJoinOfCountSql'?: boolean;
     'maxLimit'?: string;
     'countId'?: string;
+    /**
+     * 卫星ID
+     */
     'satelliteId'?: string;
+    /**
+     * 文件名
+     */
     'fileName'?: string;
+    /**
+     * 查询时间段-开始
+     */
     'startTime'?: string;
+    /**
+     * 查询时间段-结束
+     */
     'endTime'?: string;
     'pages'?: string;
 }

@@ -14,9 +14,18 @@
 
 
 
+/**
+ * 移除授权中某个参数请求参数
+ */
 export interface CancelAuthRangeDto {
     'satelliteId': string;
+    /**
+     * 授权范围ID
+     */
     'id': string;
+    /**
+     * 待移除的关联参数ID
+     */
     'refId': string;
 }
 

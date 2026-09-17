@@ -14,18 +14,57 @@
 
 
 
+/**
+ * 授权范围信息返回对象
+ */
 export interface AuthRangeVo {
+    /**
+     * 授权范围ID
+     */
     'id'?: string;
+    /**
+     * 授权名称
+     */
     'authName'?: string;
+    /**
+     * 分组名称
+     */
     'groupName'?: string;
+    /**
+     * 关联卫星ID
+     */
     'satelliteId'?: string;
+    /**
+     * 授权类型
+     */
     'authType'?: AuthRangeVoAuthTypeEnum;
+    /**
+     * 授权范围（PUBLIC/PRIVATE）
+     */
     'authRange'?: AuthRangeVoAuthRangeEnum;
+    /**
+     * 关联参数ID集合（JSON字符串）
+     */
     'refIds'?: string;
+    /**
+     * 授权详情
+     */
     'authDetail'?: string;
+    /**
+     * 授权ID集合
+     */
     'authIds'?: string;
+    /**
+     * 是否可编辑（F:否|T:是）
+     */
     'edit'?: boolean;
+    /**
+     * 创建人ID
+     */
     'createAt'?: string;
+    /**
+     * 创建人名称
+     */
     'createUser'?: string;
 }
 

@@ -1,5 +1,6 @@
 # QueryApplyCenterWatchDTO
 
+申请中心判读规则查询参数
 
 ## Properties
 
@@ -15,8 +16,7 @@ Name | Type | Description | Notes
 **optimizeJoinOfCountSql** | **boolean** |  | [optional] [default to undefined]
 **maxLimit** | **string** |  | [optional] [default to undefined]
 **countId** | **string** |  | [optional] [default to undefined]
-**queryType** | **number** |  | [optional] [default to undefined]
-**loginIdStr** | **string** |  | [optional] [default to undefined]
+**queryType** | **number** | 查询类型（1-待处理 2-已处理 3-已发起） | [optional] [default to undefined]
 **pages** | **string** |  | [optional] [default to undefined]
 
 ## Example
@@ -36,7 +36,6 @@ const instance: QueryApplyCenterWatchDTO = {
     maxLimit,
     countId,
     queryType,
-    loginIdStr,
     pages,
 };
 ```
