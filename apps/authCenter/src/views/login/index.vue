@@ -276,7 +276,7 @@ onMounted(async () => {
     if (sdkReady) {
       await sdkReady
     }
-    initAliyunCaptcha()
+    aliyunCaptchaReady.value = initAliyunCaptcha()
   }
 
   // 组件卸载时清理资源
@@ -335,6 +335,8 @@ const sendLoading = ref(false)
 
 // 阿里云验证码实例
 const aliyunCaptchaInstance = ref<any>(null)
+// 阿里云验证码是否初始化成功
+const aliyunCaptchaReady = ref(false)
 
 /**
  * 初始化阿里云验证码
@@ -413,6 +415,12 @@ const getVerificationCode = async () => {
     await getVerificationByIpAddress(phone)
   } else {
     // 非商密网环境：通过阿里云验证码验证
+    // SDK 未就绪时提示并复位，避免一直 loading 且不发请求
+    if (!aliyunCaptchaReady.value || !window.initAliyunCaptcha) {
+      sendLoading.value = false
+      ElMessage.error('人机验证加载失败，请刷新页面重试')
+      return
+    }
     // 点击按钮会自动触发阿里云验证码（因为 button 参数绑定了 #get-code-button）
     sendLoading.value = true
   }
