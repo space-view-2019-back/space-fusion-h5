@@ -75,6 +75,7 @@ export * from './order-item';
 export * from './page-balnes-orbit-ctl';
 export * from './period-number-dto';
 export * from './query-eclipse-data-dto';
+export * from './query-formation-param-list-dto';
 export * from './query-mean-orbit-dto';
 export * from './query-mean-orbit-element-dto';
 export * from './query-orbital-ctl-dto';

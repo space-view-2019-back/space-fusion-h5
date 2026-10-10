@@ -14,7 +14,7 @@
       </Button>
 
       <Button
-        class="ml-auto"
+        class="ml-2"
         type="primary"
         size="small"
         plain
@@ -23,6 +23,21 @@
       >
         导出
       </Button>
+
+      <div class="ml-auto flex items-center">
+        <DatePicker
+          v-model="timeRange"
+          size="small"
+          type="datetimerange"
+          range-separator="至"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD HH:mm:ss"
+          class="time-range-picker"
+          @change="handleTimeRangeChange"
+        />
+      </div>
     </div>
 
     <!-- 基准卫星信息 -->
@@ -511,7 +526,7 @@ import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Tag } from '@monorepo/ui'
+import { Button, DatePicker, Tag } from '@monorepo/ui'
 
 import {
   BasicSatelliteDetail,
@@ -602,12 +617,26 @@ const getDeployStageTagType = (
 const REFRESH_INTERVAL_MS = 10 * 1000
 
 // 获取数据（silent：定时静默刷新，不显示表格 loading，避免每分钟闪烁）
+const timeRange = ref<[string, string] | null>(null)
+
+const handleTimeRangeChange = async (
+  val: [string, string] | null
+) => {
+  await fetchData()
+}
+
 const fetchData = async (options?: { silent?: boolean }) => {
   const silent = options?.silent === true
   if (!silent) loading.value = true
   try {
+    const [startTime, endTime] = timeRange.value ?? []
+    const params: { startTime?: string; endTime?: string } = {}
+    if (startTime) params.startTime = startTime
+    if (endTime) params.endTime = endTime
     const res =
-      await satelliteFormationParamApi.satelliteFormationParamControllerFormationParamList()
+      await satelliteFormationParamApi.satelliteFormationParamControllerFormationParamList(
+        params
+      )
     if (res.data?.status && res.data.info) {
       const info = res.data.info as SatelliteFormationParamViewVO
       basicSatellite.value = info.basicSatellite as BasicSatelliteVO
@@ -729,6 +758,10 @@ defineExpose({
     .update-time {
       color: var(--text-placeholder);
       font-size: 13px;
+    }
+
+    .time-range-picker {
+      width: 460px;
     }
   }
 

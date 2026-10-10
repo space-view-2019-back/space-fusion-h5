@@ -119,24 +119,32 @@ No authorization required
 # **satelliteFormationParamControllerFormationParamList**
 > CommonResponseSatelliteFormationParamViewVO satelliteFormationParamControllerFormationParamList()
 
-查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
+查询构型基础参数列表，不分页；Body 可选 startTime/endTime 按数据更新时间(updateTime)筛选卫星列表，不传则不过滤
 
 ### Example
 
 ```typescript
 import {
     SatelliteFormationParamControllerApi,
-    Configuration
+    Configuration,
+    QueryFormationParamListDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new SatelliteFormationParamControllerApi(configuration);
 
-const { status, data } = await apiInstance.satelliteFormationParamControllerFormationParamList();
+let queryFormationParamListDTO: QueryFormationParamListDTO; // (optional)
+
+const { status, data } = await apiInstance.satelliteFormationParamControllerFormationParamList(
+    queryFormationParamListDTO
+);
 ```
 
 ### Parameters
-This endpoint does not have any parameters.
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **queryFormationParamListDTO** | **QueryFormationParamListDTO**|  | |
 
 
 ### Return type
@@ -149,7 +157,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: */*
 
 

@@ -36,6 +36,8 @@ import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponseSatelliteFormationParamViewVO } from '../models';
 // @ts-ignore
+import type { QueryFormationParamListDTO } from '../models';
+// @ts-ignore
 import type { QuerySatelliteDTO } from '../models';
 // @ts-ignore
 import type { QuerySatelliteFormationParamDTO } from '../models';
@@ -119,12 +121,13 @@ export const SatelliteFormationParamControllerApiAxiosParamCreator = function (c
             };
         },
         /**
-         * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
+         * 查询构型基础参数列表，不分页；Body 可选 startTime/endTime 按数据更新时间(updateTime)筛选卫星列表，不传则不过滤
          * @summary 构型基础参数
+         * @param {QueryFormationParamListDTO} [queryFormationParamListDTO] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        satelliteFormationParamControllerFormationParamList: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        satelliteFormationParamControllerFormationParamList: async (queryFormationParamListDTO?: QueryFormationParamListDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/satelliteFormationParam/formationParamList`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -139,9 +142,12 @@ export const SatelliteFormationParamControllerApiAxiosParamCreator = function (c
 
 
     
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(queryFormationParamListDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -394,13 +400,14 @@ export const SatelliteFormationParamControllerApiFp = function(configuration?: C
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
+         * 查询构型基础参数列表，不分页；Body 可选 startTime/endTime 按数据更新时间(updateTime)筛选卫星列表，不传则不过滤
          * @summary 构型基础参数
+         * @param {QueryFormationParamListDTO} [queryFormationParamListDTO] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async satelliteFormationParamControllerFormationParamList(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseSatelliteFormationParamViewVO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteFormationParamControllerFormationParamList(options);
+        async satelliteFormationParamControllerFormationParamList(queryFormationParamListDTO?: QueryFormationParamListDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseSatelliteFormationParamViewVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteFormationParamControllerFormationParamList(queryFormationParamListDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SatelliteFormationParamControllerApi.satelliteFormationParamControllerFormationParamList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -512,13 +519,14 @@ export const SatelliteFormationParamControllerApiFactory = function (configurati
             return localVarFp.satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
+         * 查询构型基础参数列表，不分页；Body 可选 startTime/endTime 按数据更新时间(updateTime)筛选卫星列表，不传则不过滤
          * @summary 构型基础参数
+         * @param {QueryFormationParamListDTO} [queryFormationParamListDTO] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        satelliteFormationParamControllerFormationParamList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseSatelliteFormationParamViewVO> {
-            return localVarFp.satelliteFormationParamControllerFormationParamList(options).then((request) => request(axios, basePath));
+        satelliteFormationParamControllerFormationParamList(queryFormationParamListDTO?: QueryFormationParamListDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseSatelliteFormationParamViewVO> {
+            return localVarFp.satelliteFormationParamControllerFormationParamList(queryFormationParamListDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 根据 id 查询卫星相对参数详情
@@ -605,12 +613,13 @@ export interface SatelliteFormationParamControllerApiInterface {
     satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
+     * 查询构型基础参数列表，不分页；Body 可选 startTime/endTime 按数据更新时间(updateTime)筛选卫星列表，不传则不过滤
      * @summary 构型基础参数
+     * @param {QueryFormationParamListDTO} [queryFormationParamListDTO] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    satelliteFormationParamControllerFormationParamList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseSatelliteFormationParamViewVO>;
+    satelliteFormationParamControllerFormationParamList(queryFormationParamListDTO?: QueryFormationParamListDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseSatelliteFormationParamViewVO>;
 
     /**
      * 根据 id 查询卫星相对参数详情
@@ -694,13 +703,14 @@ export class SatelliteFormationParamControllerApi extends BaseAPI implements Sat
     }
 
     /**
-     * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
+     * 查询构型基础参数列表，不分页；Body 可选 startTime/endTime 按数据更新时间(updateTime)筛选卫星列表，不传则不过滤
      * @summary 构型基础参数
+     * @param {QueryFormationParamListDTO} [queryFormationParamListDTO] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public satelliteFormationParamControllerFormationParamList(options?: RawAxiosRequestConfig) {
-        return SatelliteFormationParamControllerApiFp(this.configuration).satelliteFormationParamControllerFormationParamList(options).then((request) => request(this.axios, this.basePath));
+    public satelliteFormationParamControllerFormationParamList(queryFormationParamListDTO?: QueryFormationParamListDTO, options?: RawAxiosRequestConfig) {
+        return SatelliteFormationParamControllerApiFp(this.configuration).satelliteFormationParamControllerFormationParamList(queryFormationParamListDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

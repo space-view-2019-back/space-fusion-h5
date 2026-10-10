@@ -1,5 +1,6 @@
 # Logs
 logs
+nul
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -17,6 +18,8 @@ tasks
 
 # Editor directories and files
 .vscode/*
+.pi-studio/
+.cursor/
 !.vscode/extensions.json
 .idea
 # Serena 代码智能工具本地配置/缓存（各层级）

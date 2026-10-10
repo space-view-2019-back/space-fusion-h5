@@ -97,6 +97,7 @@ docs/PageBAlnesOrbitCtl.md
 docs/PeriodNumberDTO.md
 docs/PropagateControllerApi.md
 docs/QueryEclipseDataDTO.md
+docs/QueryFormationParamListDTO.md
 docs/QueryMeanOrbitDTO.md
 docs/QueryMeanOrbitElementDTO.md
 docs/QueryOrbitalCtlDTO.md
@@ -212,6 +213,7 @@ models/order-item.ts
 models/page-balnes-orbit-ctl.ts
 models/period-number-dto.ts
 models/query-eclipse-data-dto.ts
+models/query-formation-param-list-dto.ts
 models/query-mean-orbit-dto.ts
 models/query-mean-orbit-element-dto.ts
 models/query-orbital-ctl-dto.ts
