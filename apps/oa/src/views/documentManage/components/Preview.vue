@@ -6,8 +6,9 @@
         :class="{ 'preview-protect': showWatermark }"
         :content="watermarkContent"
         :font="watermarkFont"
-        :gap="[160, 120]"
-        :z-index="10"
+        :gap="[100, 80]"
+        :rotate="-12"
+        :z-index="11"
         @copy.capture="forbidClipboard"
         @cut.capture="forbidClipboard"
         @paste.capture="forbidClipboard"
@@ -34,7 +35,12 @@
         </div>
         <div class="h-full w-full" v-else>
           <div class="h-full" v-if="showType === 'pdf'">
-            <PDFPreview :src="previewData" width="100%" height="100%" />
+            <PDFPreview
+              :src="previewData"
+              width="100%"
+              height="100%"
+              @loaded="onLoaded"
+            />
           </div>
           <div class="h-full" v-if="showType === 'docx'">
             <DocxPreviewPhone :src="previewData" width="100%" height="100%" />
@@ -89,17 +95,23 @@ const props = defineProps({
 
 const userStore = useUserStore()
 
+/** 三行合并：公司 / 版权声明 / 部门+姓名，水平无倾斜 */
 const watermarkContent = computed(() => {
   if (!props.showWatermark) return ''
   const department = userStore.userInfo?.department || ''
   const userName =
     userStore.userInfo?.nickname || userStore.userInfo?.username || ''
-  return [department, userName].filter(Boolean).join(' ')
+  const userLine = [department, userName].filter(Boolean).join(' ')
+  return [
+    '© 深圳航天东方红卫星有限公司 版权所有',
+    '未经许可不得翻印盗图',
+    userLine,
+  ].filter(Boolean)
 })
 
 const watermarkFont = {
   color: 'rgba(0, 0, 0, 0.18)',
-  fontSize: 21,
+  fontSize: 13,
 }
 
 const forbidClipboard = (e: Event) => {
