@@ -126,6 +126,7 @@
         :previewData="previewUrl"
         :defaultType="previewType"
         :title="previewTitle"
+        show-watermark
       />
     </BaseDialog>
   </div>

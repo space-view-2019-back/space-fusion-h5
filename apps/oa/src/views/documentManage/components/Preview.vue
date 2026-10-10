@@ -1,44 +1,58 @@
 <template>
   <div class="preview-container">
     <Drawer :title="_title" v-model="_visible" class="preview-file !w-[100%]">
-      <div class="h-full w-full" v-if="!isMobileDevice()">
-        <div class="h-full" v-if="showType === 'pdf'">
-          <PDFPreview
-            page-scale="page-fit"
-            width="100%"
-            height="100%"
-            theme="light"
-            :src="previewData"
-            @loaded="onLoaded"
-          />
-        </div>
-        <div class="h-full" v-if="showType === 'docx'">
-          <DocxPreview :src="previewData" width="100%" height="100%" />
-        </div>
+      <el-watermark
+        class="h-full w-full"
+        :class="{ 'preview-protect': showWatermark }"
+        :content="watermarkContent"
+        :font="watermarkFont"
+        :gap="[160, 120]"
+        :z-index="10"
+        @copy.capture="forbidClipboard"
+        @cut.capture="forbidClipboard"
+        @paste.capture="forbidClipboard"
+        @contextmenu.capture="forbidClipboard"
+      >
+        <div class="h-full w-full" v-if="!isMobileDevice()">
+          <div class="h-full" v-if="showType === 'pdf'">
+            <PDFPreview
+              page-scale="page-fit"
+              width="100%"
+              height="100%"
+              theme="light"
+              :src="previewData"
+              @loaded="onLoaded"
+            />
+          </div>
+          <div class="h-full" v-if="showType === 'docx'">
+            <DocxPreview :src="previewData" width="100%" height="100%" />
+          </div>
 
-        <div class="h-full" v-if="showType === 'excel'">
-          <ExcelPreview :src="previewData" width="100%" height="100%" />
+          <div class="h-full" v-if="showType === 'excel'">
+            <ExcelPreview :src="previewData" width="100%" height="100%" />
+          </div>
         </div>
-      </div>
-      <div class="h-full w-full" v-else>
-        <div class="h-full" v-if="showType === 'pdf'">
-          <PDFPreview :src="previewData" width="100%" height="100%" />
+        <div class="h-full w-full" v-else>
+          <div class="h-full" v-if="showType === 'pdf'">
+            <PDFPreview :src="previewData" width="100%" height="100%" />
+          </div>
+          <div class="h-full" v-if="showType === 'docx'">
+            <DocxPreviewPhone :src="previewData" width="100%" height="100%" />
+          </div>
+          <div class="h-full" v-if="showType === 'excel'">
+            <ExcelPreview :src="previewData" width="100%" height="100%" />
+          </div>
         </div>
-        <div class="h-full" v-if="showType === 'docx'">
-          <DocxPreviewPhone :src="previewData" width="100%" height="100%" />
-        </div>
-        <div class="h-full" v-if="showType === 'excel'">
-          <ExcelPreview :src="previewData" width="100%" height="100%" />
-        </div>
-      </div>
+      </el-watermark>
     </Drawer>
   </div>
 </template>
 
 <script lang="ts" setup>
 import * as DD from 'dingtalk-jsapi'
+import { useUserStore } from '@oa/store'
 
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import {
   DocxPreview,
@@ -66,7 +80,42 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  /** 是否显示用户水印（知识库预览开启） */
+  showWatermark: {
+    type: Boolean,
+    default: false,
+  },
 })
+
+const userStore = useUserStore()
+
+const watermarkContent = computed(() => {
+  if (!props.showWatermark) return ''
+  const department = userStore.userInfo?.department || ''
+  const userName =
+    userStore.userInfo?.nickname || userStore.userInfo?.username || ''
+  return [department, userName].filter(Boolean).join(' ')
+})
+
+const watermarkFont = {
+  color: 'rgba(0, 0, 0, 0.18)',
+  fontSize: 21,
+}
+
+const forbidClipboard = (e: Event) => {
+  if (!props.showWatermark) return
+  e.preventDefault()
+  e.stopPropagation()
+}
+
+const forbidHotkeys = (e: KeyboardEvent) => {
+  if (!props.showWatermark || !_visible.value) return
+  const key = e.key.toLowerCase()
+  if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'a'].includes(key)) {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+}
 
 const _visible = ref(props.visible)
 
@@ -98,8 +147,17 @@ watch(
   () => _visible.value,
   (newVal) => {
     emit('update:visible', newVal)
+    if (props.showWatermark && newVal) {
+      document.addEventListener('keydown', forbidHotkeys, true)
+    } else {
+      document.removeEventListener('keydown', forbidHotkeys, true)
+    }
   }
 )
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', forbidHotkeys, true)
+})
 
 const emit = defineEmits(['update:visible'])
 
@@ -166,6 +224,12 @@ const onLoaded = (pdfApp: any) => {
 
   .el-drawer__body {
     padding: 0;
+  }
+
+  .preview-protect,
+  .preview-protect * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
   }
 }
 

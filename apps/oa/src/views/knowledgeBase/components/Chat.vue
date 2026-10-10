@@ -141,7 +141,6 @@
           :class="{ '!pl-0': appStore.isMobile }"
         >
           <div v-if="msg.reference && msg.reference.doc_aggs">
-            <!-- 当前不支持文件预览，先注释预览入口
             <div
               class="mb-[12px] flex h-[56px] w-full items-center justify-between rounded-[8px] border border-(--border-dark) px-[16px] hover:text-(--primary-color)"
               v-for="(item, index) in msg.reference.doc_aggs"
@@ -171,7 +170,6 @@
                 </Button>
               </div>
             </div>
-            -->
           </div>
         </div>
       </div>
@@ -282,7 +280,6 @@
     >
       <div v-html="popoverHtml"></div>
       <div class="flex items-center">
-        <!-- 当前不支持文件预览，先注释预览入口
         <div
           class="mb-[12px] h-[56px] w-full rounded-[8px] border border-(--border-dark)"
         >
@@ -298,7 +295,6 @@
             {{ popoverData.document_name }}
           </div>
         </div>
-        -->
       </div>
     </div>
 
@@ -317,6 +313,7 @@
       :previewData="previewUrl"
       :defaultType="previewType"
       :title="previewTitle"
+      show-watermark
     />
   </div>
 </template>
