@@ -121,9 +121,17 @@ const forbidClipboard = (e: Event) => {
 }
 
 const forbidHotkeys = (e: KeyboardEvent) => {
-  if (!props.showWatermark || !_visible.value) return
+  if (!_visible.value) return
   const key = e.key.toLowerCase()
-  if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'a'].includes(key)) {
+  const withMod = e.ctrlKey || e.metaKey
+  // 预览时禁止浏览器保存（Ctrl/Cmd + S）
+  if (withMod && key === 's') {
+    e.preventDefault()
+    e.stopPropagation()
+    return
+  }
+  // 水印预览时额外禁止复制相关快捷键
+  if (props.showWatermark && withMod && ['c', 'x', 'v', 'a'].includes(key)) {
     e.preventDefault()
     e.stopPropagation()
   }
@@ -159,7 +167,7 @@ watch(
   () => _visible.value,
   (newVal) => {
     emit('update:visible', newVal)
-    if (props.showWatermark && newVal) {
+    if (newVal) {
       document.addEventListener('keydown', forbidHotkeys, true)
     } else {
       document.removeEventListener('keydown', forbidHotkeys, true)

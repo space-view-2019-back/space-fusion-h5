@@ -49,8 +49,8 @@ const config = ref({
   secondaryToolbar: {
     secondaryPresentationMode: true, //启用演示模式
     secondaryOpenFile: true, //启用打开文件功能
-    secondaryPrint: true, //启用打印功能
-    secondaryDownload: true, //启用下载功能
+    secondaryPrint: false, //启用打印功能
+    secondaryDownload: false, //启用下载功能
     secondaryViewBookmark: true, //启用书签视图
     firstPage: false, //启用跳转到第一页
     lastPage: false, //启用跳转到最后一页
@@ -78,8 +78,8 @@ const config = ref({
     toolbarViewerRight: {
       presentationMode: true, //启用演示模式
       openFile: false, //启用打开文件功能
-      print: true, //启用打印功能
-      download: true, // 启用下载功能
+      print: false, //启用打印功能
+      download: false, // 启用下载功能
       viewBookmark: false, // 启用书签视图
     },
     // 配置中间工具栏
