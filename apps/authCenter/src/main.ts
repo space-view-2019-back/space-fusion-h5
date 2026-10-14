@@ -5,6 +5,8 @@ import 'virtual:svg-icons-register'
 
 import { createApp } from 'vue'
 
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
+
 import { clearToken, getToken } from '@monorepo/auth'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
@@ -18,6 +20,8 @@ import router from './router'
 import { handleRedirect } from './utils/routing'
 
 // 创建应用实例
+exposeAppVersion()
+
 const app = createApp(App)
 
 /**

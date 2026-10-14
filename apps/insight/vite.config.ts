@@ -10,13 +10,10 @@ import Components from 'unplugin-vue-components/vite'
 import { ConfigEnv, defineConfig, loadEnv, UserConfig } from 'vite'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
-import { getSharedAliases } from '../common/vite-config'
+import { createAppInfo, getSharedAliases } from '../common/vite-config'
 import { dependencies, name, version } from './package.json'
 
-/** 平台的名称、版本、运行所需的`node`版本、依赖、构建时间的类型提示 */
-const __APP_INFO__ = {
-  pkg: { name, version, dependencies },
-}
+const __APP_INFO__ = createAppInfo({ name, version, dependencies })
 
 /** 自动生成环境变量映射的函数 */
 function generateEnvDefines(env: Record<string, string>) {

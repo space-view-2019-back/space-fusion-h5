@@ -1,3 +1,4 @@
+import { execSync } from 'child_process'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -33,5 +34,61 @@ export function getSharedAliases() {
     '@bizOps': resolve(monorepoRoot, 'apps/bizOps/src'),
     '@quality': resolve(monorepoRoot, 'apps/quality-confirm/src'),
     '@ait': resolve(monorepoRoot, 'apps/aitMultipleRealTimeTelemetry/src'),
+  }
+}
+
+export interface AppPkgInfo {
+  name: string
+  version: string
+  dependencies?: Record<string, string>
+}
+
+export interface AppInfo {
+  pkg: AppPkgInfo
+  /** 构建时间戳（ms） */
+  buildTimestamp: number
+  /** ISO 构建时间 */
+  buildTime: string
+  /** git short hash */
+  gitHash: string
+}
+
+function getGitHash(): string {
+  try {
+    return execSync('git rev-parse --short HEAD', {
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    return 'unknown'
+  }
+}
+
+/** 打包时自动生成版本号：YYYYMMDD.HHmmss-gitHash */
+function formatBuildVersion(timestamp: number, gitHash: string): string {
+  const d = new Date(timestamp)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const date = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
+  const time = `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+  return `${date}.${time}-${gitHash}`
+}
+
+/**
+ * 生成打包时注入的应用版本信息（供 Vite define.__APP_INFO__ 使用）
+ * version 在每次 build 时自动生成，无需手改 package.json
+ */
+export function createAppInfo(pkg: AppPkgInfo): AppInfo {
+  const buildTimestamp = Date.now()
+  const gitHash = getGitHash()
+  const version = formatBuildVersion(buildTimestamp, gitHash)
+  return {
+    pkg: {
+      name: pkg.name,
+      version,
+      dependencies: pkg.dependencies,
+    },
+    buildTimestamp,
+    buildTime: new Date(buildTimestamp).toISOString(),
+    gitHash,
   }
 }

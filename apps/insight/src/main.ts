@@ -14,6 +14,8 @@ import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
 
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
+
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
@@ -23,6 +25,8 @@ import '@/styles/primevue.scss'
 import App from './App.vue'
 
 VxeUI.component(VxeTooltip)
+
+exposeAppVersion()
 
 const app = createApp(App)
 app

@@ -17,10 +17,14 @@ import 'vxe-table/styles/cssvar.scss'
 
 import { createApp } from 'vue'
 
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
+
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import App from './App.vue'
+
+exposeAppVersion()
 
 const app = createApp(App)
 app
