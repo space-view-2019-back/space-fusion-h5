@@ -24,6 +24,8 @@ import { cloneDeep } from 'lodash-es'
 
 import { computed, onMounted, ref } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import { Cascader, CustomFormItem, Select, SelectOption } from '@monorepo/ui'
 
 import { stationApi } from '@/utils/generatedRequest'
@@ -44,10 +46,16 @@ const rawStationList = ref<any[]>([])
 const currentPlan = computed(() => instructionSendStore.currentPlan)
 
 const getPlanStationInfo = async () => {
+  if (!currentPlan.value?.id) {
+    ElMessage.warning('当前暂无圈次信息')
+    return
+  }
+
   const promise = await stationApi.stationControllerReceiveInfo({
     satelliteId: props.satelliteId,
-    telemetryPlanId: currentPlan.value.id,
+    telemetryPlanId: currentPlan.value?.id,
   })
+
   planStationInfo.value = promise.data.info
 }
 
