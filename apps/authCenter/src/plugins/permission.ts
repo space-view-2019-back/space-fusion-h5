@@ -34,9 +34,9 @@ export function setupPermission() {
 
     if (hasToken) {
       // 已登录用户访问登录页，清除旧 token 并放行（登录页会自行处理）
+      // 已登录用户访问登录页，重定向到启动器
       if (to.path === '/login') {
-        // clearToken()
-        next()
+        next({ path: '/launcher' })
         NProgress.done()
         return
       }
