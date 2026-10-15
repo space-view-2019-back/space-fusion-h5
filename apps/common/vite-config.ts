@@ -64,13 +64,46 @@ function getGitHash(): string {
   }
 }
 
-/** 打包时自动生成版本号：YYYYMMDD.HHmmss-gitHash */
+const CHINA_TZ = 'Asia/Shanghai'
+
+/** 按中国时区取年月日时分秒 */
+function getChinaDateParts(timestamp: number) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: CHINA_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(timestamp))
+
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? '00'
+
+  return {
+    year: get('year'),
+    month: get('month'),
+    day: get('day'),
+    hour: get('hour'),
+    minute: get('minute'),
+    second: get('second'),
+  }
+}
+
+/** 打包时自动生成版本号：YYYYMMDD.HHmmss-gitHash（中国时区） */
 function formatBuildVersion(timestamp: number, gitHash: string): string {
-  const d = new Date(timestamp)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const date = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
-  const time = `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
-  return `${date}.${time}-${gitHash}`
+  const { year, month, day, hour, minute, second } =
+    getChinaDateParts(timestamp)
+  return `${year}${month}${day}.${hour}${minute}${second}-${gitHash}`
+}
+
+/** 中国时区可读构建时间，如 2026-04-15 17:26:00 */
+function formatChinaBuildTime(timestamp: number): string {
+  const { year, month, day, hour, minute, second } =
+    getChinaDateParts(timestamp)
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`
 }
 
 /**
@@ -88,7 +121,7 @@ export function createAppInfo(pkg: AppPkgInfo): AppInfo {
       dependencies: pkg.dependencies,
     },
     buildTimestamp,
-    buildTime: new Date(buildTimestamp).toISOString(),
+    buildTime: formatChinaBuildTime(buildTimestamp),
     gitHash,
   }
 }
