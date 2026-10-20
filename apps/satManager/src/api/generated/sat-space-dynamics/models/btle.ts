@@ -24,7 +24,7 @@ export interface BTle {
     'satelliteId'?: string;
     'valid'?: boolean;
     'source'?: string;
-    'orbitalPeriod'?: string;
     'totalOrbitalPeriod'?: number;
+    'orbitalPeriod'?: string;
 }
 
