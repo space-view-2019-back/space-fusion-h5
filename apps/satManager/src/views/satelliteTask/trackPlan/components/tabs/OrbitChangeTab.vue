@@ -29,6 +29,16 @@
           class="w-[360px]"
         />
       </FormLabel>
+      <Button
+        class="ml-auto"
+        type="primary"
+        size="small"
+        plain
+        :icon="Download"
+        @click="exportEvent"
+      >
+        数据导出
+      </Button>
     </div>
 
     <div class="flex-1 overflow-hidden" ref="tableContainer">
@@ -132,7 +142,7 @@
         v-model:current-page="current"
         v-model:page-size="pageSize"
         :total="total"
-        :page-sizes="[10, 20, 30]"
+        :page-sizes="[10, 20, 30, 100]"
         @change="fetchTableData"
       />
     </div>
@@ -140,12 +150,20 @@
 </template>
 
 <script lang="ts" setup>
+import { Download } from '@element-plus/icons-vue'
 import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
 import { useElementSize } from '@vueuse/core'
+import type { VxeTableInstance } from 'vxe-table'
 
 import { onMounted, reactive, ref, watch } from 'vue'
 
-import { DatePicker, FormLabel, Pagination, SelectV2 } from '@monorepo/ui'
+import {
+  Button,
+  DatePicker,
+  FormLabel,
+  Pagination,
+  SelectV2,
+} from '@monorepo/ui'
 
 import type {
   BAlnesOrbitChange,
@@ -173,7 +191,7 @@ interface SatelliteOption {
 const orbitStore = orbitControlStore()
 
 const tableContainer = ref<HTMLElement>()
-const tableRef = ref()
+const tableRef = ref<VxeTableInstance<BAlnesOrbitChange>>()
 const { height } = useElementSize(tableContainer)
 
 const loading = ref(false)
@@ -232,6 +250,54 @@ const fetchSatelliteList = async () => {
   } catch (error) {
     console.error('获取卫星列表失败:', error)
   }
+}
+
+/** 导出当前表格数据（生成时间按文本写入，保留到秒） */
+const exportEvent = async () => {
+  if (!tableData.value.length) return
+
+  const XLSX = await import('xlsx')
+  const headers = [
+    '序号',
+    '卫星名称',
+    '生成时间',
+    '上一圈轨道高度(km)',
+    '当前轨道高度(km)',
+    '轨道高度变化量(km)',
+    '近地点高度(km)',
+    '远地点高度(km)',
+    '远近地点高度差(km)',
+  ]
+  const rows = tableData.value.map((row, index) => ({
+    序号: index + 1,
+    卫星名称:
+      orbitStore.satelliteIdToNameMap[row.satelliteId!] ||
+      row.satelliteName ||
+      '-',
+    生成时间: row.generateAt ?? '',
+    '上一圈轨道高度(km)': formatNum(row.lastOrbitHeight),
+    '当前轨道高度(km)': formatNum(row.currentOrbitHeight),
+    '轨道高度变化量(km)': formatNum(row.orbitHeightChange),
+    '近地点高度(km)': formatNum(row.perigeeHeight),
+    '远地点高度(km)': formatNum(row.apogeeHeight),
+    '远近地点高度差(km)': formatNum(row.apogeePerigeeDiff),
+  }))
+
+  // raw: true 避免 SheetJS 把时间字符串解析成日期丢失秒
+  const ws = XLSX.utils.json_to_sheet(rows, { header: headers, raw: true })
+  // 强制「生成时间」列为文本格式
+  const generateAtCol = headers.indexOf('生成时间')
+  for (let R = 1; R <= rows.length; R++) {
+    const cell = ws[XLSX.utils.encode_cell({ r: R, c: generateAtCol })]
+    if (cell) {
+      cell.t = 's'
+      cell.z = '@'
+    }
+  }
+
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, '轨道变化量')
+  XLSX.writeFile(wb, '轨道变化量.xlsx')
 }
 
 const fetchTableData = async () => {
