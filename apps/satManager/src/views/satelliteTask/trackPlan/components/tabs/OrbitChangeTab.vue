@@ -252,6 +252,10 @@ const fetchSatelliteList = async () => {
   }
 }
 
+/** 文件名中的时间：-、:、空格均转为 _，如 2026_10_21_17_31_21 */
+const sanitizeFileTime = (time?: string) =>
+  (time || '').replace(/[-:\s]/g, '_') || '未知'
+
 /** 导出当前表格数据（生成时间按文本写入，保留到秒） */
 const exportEvent = async () => {
   if (!tableData.value.length) return
@@ -294,10 +298,20 @@ const exportEvent = async () => {
       cell.z = '@'
     }
   }
+  // 列宽：序号 40px，其余 125px
+  ws['!cols'] = headers.map((_, index) => ({
+    wpx: index === 0 ? 40 : 125,
+  }))
+
+  const firstTime = sanitizeFileTime(tableData.value[0]?.generateAt)
+  const lastTime = sanitizeFileTime(
+    tableData.value[tableData.value.length - 1]?.generateAt
+  )
+  const filename = `轨道变化量_${firstTime}-${lastTime}.xlsx`
 
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '轨道变化量')
-  XLSX.writeFile(wb, '轨道变化量.xlsx')
+  XLSX.writeFile(wb, filename)
 }
 
 const fetchTableData = async () => {
