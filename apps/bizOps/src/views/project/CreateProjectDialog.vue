@@ -11,7 +11,7 @@
         :model="form"
         ref="ruleFormRef"
         :rules="rules"
-        :label-width="120"
+        :label-width="130"
         label-position="left"
         :disabled="mode === 'view'"
       >
@@ -22,17 +22,17 @@
                 v-model="form.projectName"
                 placeholder="项目的全称"
                 clearable
-                maxlength="100"
+                maxlength="200"
               />
             </FormItem>
           </div>
           <div class="form-col">
-            <FormItem label="项目简称" prop="projectAbbreviation">
+            <FormItem label="项目编号" prop="projectNumber">
               <Input
-                v-model="form.projectAbbreviation"
+                v-model="form.projectNumber"
+                placeholder="项目的唯一业务编号"
                 clearable
-                maxlength="50"
-                placeholder="项目的缩写或简称"
+                maxlength="100"
               />
             </FormItem>
           </div>
@@ -40,28 +40,47 @@
 
         <div class="form-row">
           <div class="form-col">
-            <FormItem label="项目编号" prop="projectNumber">
-              <Input
-                v-model="form.projectNumber"
-                placeholder="项目的唯一业务编号"
+            <FormItem label="项目类型" prop="projectType">
+              <SelectV2
+                v-model="form.projectType"
+                placeholder="请选择项目类型"
                 clearable
-                maxlength="50"
+                :options="projectTypeOptions"
               />
             </FormItem>
           </div>
           <div class="form-col">
-            <CustomFormItem
-              v-model="form.creatorUserId"
-              showType="dialog"
-              form-type="userSelectSearch"
-              label="编制人"
-              label-width="100px"
-              userDialogTitle="编制人"
-              prop="creatorUserId"
-              class="projectLeaderId-form-item"
-              :options="userStore.userList"
-              :userNicknameMap="userStore.idNicknameMap"
-            />
+            <FormItem label="业务类型" prop="businessType">
+              <SelectV2
+                v-model="form.businessType"
+                placeholder="请选择业务类型"
+                clearable
+                :options="businessTypeOptions"
+              />
+            </FormItem>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="项目类型属性" prop="projectTypeAttr">
+              <SelectV2
+                v-model="form.projectTypeAttr"
+                placeholder="请选择项目类型属性"
+                clearable
+                :options="projectTypeAttrOptions"
+              />
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <FormItem label="项目类别" prop="projectCategory">
+              <SelectV2
+                v-model="form.projectCategory"
+                placeholder="请选择项目类别"
+                clearable
+                :options="projectCategoryOptions"
+              />
+            </FormItem>
           </div>
         </div>
 
@@ -83,13 +102,12 @@
             />
           </div>
           <div class="form-col">
-            <FormItem label="项目属性" prop="projectAttributes">
-              <SelectV2
-                v-model="form.projectAttributes"
-                placeholder="请选择项目属性"
+            <FormItem label="承研单位" prop="undertakingUnit">
+              <Input
+                v-model="form.undertakingUnit"
+                placeholder="请输入承研单位"
                 clearable
-                filterable
-                :options="projectAttributesOptions"
+                maxlength="200"
               />
             </FormItem>
           </div>
@@ -97,46 +115,24 @@
 
         <div class="form-row">
           <div class="form-col">
-            <FormItem label="资金来源" prop="fundingSource">
+            <FormItem label="经费渠道" prop="fundingChannel">
               <Input
-                v-model="form.fundingSource"
-                placeholder="项目的经费来源，例如：国家拨款、自筹等"
+                v-model="form.fundingChannel"
+                placeholder="请输入经费渠道"
                 clearable
                 maxlength="100"
               />
             </FormItem>
           </div>
-          <div class="form-col">
-            <FormItem label="客户名称" prop="customerName">
-              <Input
-                v-model="form.customerName"
-                clearable
-                maxlength="100"
-                placeholder="项目的最终用户或客户名称"
-              />
-            </FormItem>
-          </div>
-        </div>
-        <div class="form-row">
           <div class="form-col">
             <FormItem label="创建日期" prop="creationDate">
               <DatePicker
                 v-model="form.creationDate"
                 type="date"
-                placeholder="记录的创建时间"
+                placeholder="不传默认当天"
                 format="YYYY-MM-DD"
                 value-format="YYYY-MM-DD"
                 style="width: 100%"
-              />
-            </FormItem>
-          </div>
-          <div class="form-col">
-            <FormItem label="预计研制周期" prop="developmentCycle">
-              <Input
-                v-model="form.developmentCycle"
-                clearable
-                maxlength="50"
-                placeholder="项目的预计研制周期"
               />
             </FormItem>
           </div>
@@ -144,11 +140,62 @@
 
         <div class="form-row">
           <div class="form-col">
-            <FormItem label="开始时间" prop="startTime">
+            <FormItem label="经费概算(万元)" prop="budgetEstimate">
+              <InputNumber
+                v-model="form.budgetEstimate"
+                :min="0"
+                :precision="2"
+                :controls="false"
+                placeholder="请输入经费概算"
+                style="width: 100%"
+                @change="handleBudgetChange"
+              />
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <FormItem label="预计总成本(万元)" prop="estimatedTotalCost">
+              <InputNumber
+                v-model="form.estimatedTotalCost"
+                :min="0"
+                :precision="2"
+                :controls="false"
+                placeholder="请输入预计总成本"
+                style="width: 100%"
+                @change="handleBudgetChange"
+              />
+            </FormItem>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="预留费用(万元)" prop="reservedCost">
+              <InputNumber
+                v-model="form.reservedCost"
+                :precision="2"
+                :controls="false"
+                placeholder="默认=概算-总成本"
+                style="width: 100%"
+                @change="onReservedCostManual"
+              />
+              <div
+                v-if="
+                  form.reservedCostCalc != null &&
+                  form.reservedCost != null &&
+                  Number(form.reservedCost) !== Number(form.reservedCostCalc)
+                "
+                class="calc-hint"
+              >
+                系统计算值：{{ form.reservedCostCalc }}（已人工修正）
+              </div>
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <FormItem label="项目启动时间" prop="startTime">
               <DatePicker
                 v-model="form.startTime"
                 type="date"
-                placeholder="项目的正式启动日期"
+                placeholder="新增默认取研制开始时间"
                 format="YYYY-MM-DD"
                 value-format="YYYY-MM-DD"
                 style="width: 100%"
@@ -156,6 +203,96 @@
             </FormItem>
           </div>
         </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="研制开始时间" prop="devStartDate">
+              <DatePicker
+                v-model="form.devStartDate"
+                type="date"
+                placeholder="请选择研制开始时间"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                style="width: 100%"
+                @change="handleDevDateChange"
+              />
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <FormItem label="研制结束时间" prop="devEndDate">
+              <DatePicker
+                v-model="form.devEndDate"
+                type="date"
+                placeholder="请选择研制结束时间"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                style="width: 100%"
+                @change="handleDevDateChange"
+              />
+            </FormItem>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="时长(天)" prop="devDurationDays">
+              <InputNumber
+                v-model="form.devDurationDays"
+                :min="0"
+                :precision="0"
+                :controls="false"
+                placeholder="默认=结束-开始+1"
+                style="width: 100%"
+                @change="onDurationManual"
+              />
+              <div
+                v-if="
+                  form.devDurationDaysCalc != null &&
+                  form.devDurationDays != null &&
+                  Number(form.devDurationDays) !==
+                    Number(form.devDurationDaysCalc)
+                "
+                class="calc-hint"
+              >
+                系统计算值：{{ form.devDurationDaysCalc }}（已人工修正）
+              </div>
+            </FormItem>
+          </div>
+        </div>
+
+        <FormItem label="任务来源" prop="taskSourceList">
+          <div class="task-source-list">
+            <div
+              v-for="(_item, index) in form.taskSourceList"
+              :key="index"
+              class="task-source-row"
+            >
+              <Input
+                v-model="form.taskSourceList[index]"
+                placeholder="请输入任务来源"
+                clearable
+                maxlength="200"
+              />
+              <Button
+                v-if="mode !== 'view'"
+                type="danger"
+                link
+                :disabled="form.taskSourceList.length <= 1"
+                @click="removeTaskSource(index)"
+              >
+                删除
+              </Button>
+            </div>
+            <Button
+              v-if="mode !== 'view'"
+              type="primary"
+              link
+              @click="addTaskSource"
+            >
+              添加任务来源
+            </Button>
+          </div>
+        </FormItem>
 
         <FormItem label="立项依据" prop="establishmentBasis">
           <Input
@@ -179,14 +316,14 @@
           />
         </FormItem>
 
-        <FormItem label="项目背景" prop="projectBackground">
+        <FormItem label="进度安排" prop="schedulePlan">
           <Input
-            v-model="form.projectBackground"
+            v-model="form.schedulePlan"
             type="textarea"
-            :rows="4"
+            :rows="3"
             maxlength="1000"
             show-word-limit
-            placeholder="目所属的类别，例如：型号、武器装备、技术服务"
+            placeholder="请输入进度安排"
           />
         </FormItem>
 
@@ -195,11 +332,60 @@
             v-model="form.otherNotes"
             type="textarea"
             :rows="3"
-            maxlength="500"
+            maxlength="1000"
             show-word-limit
             placeholder="其他需要补充说明的事项"
           />
         </FormItem>
+
+        <!-- <FormItem label="附件明细" prop="attachmentList">
+          <div class="attachment-block">
+            <input
+              v-if="mode !== 'view'"
+              ref="fileInputRef"
+              type="file"
+              multiple
+              class="hidden-file-input"
+              @change="handleFileChange"
+            />
+            <Button
+              v-if="mode !== 'view'"
+              type="primary"
+              :loading="uploading"
+              @click="triggerFileSelect"
+            >
+              上传附件
+            </Button>
+            <div
+              v-for="(file, index) in form.attachmentList"
+              :key="file.id || file.fileUrl || index"
+              class="attachment-row"
+            >
+              <a
+                :href="file.fileUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="attachment-link"
+              >
+                {{ file.fileName || file.fileUrl }}
+              </a>
+              <Button
+                v-if="mode !== 'view'"
+                type="danger"
+                link
+                @click="removeAttachment(index)"
+              >
+                删除
+              </Button>
+            </div>
+            <div
+              v-if="!form.attachmentList?.length"
+              class="text-(--text-placeholder)"
+            >
+              暂无附件
+            </div>
+          </div>
+        </FormItem> -->
       </Form>
     </div>
 
@@ -225,7 +411,6 @@
       <Button @click="dialogFormVisible = false" type="primary">关闭</Button>
     </template>
 
-    <!-- 审批信息对话框 -->
     <Dialog
       v-model:visible="approvalInfoDialogVisible"
       title="审批信息"
@@ -287,13 +472,14 @@
 
 <script lang="ts" setup>
 import {
+  addProjectRemoteFileApi,
   createProjectApi,
   getProjectDetailApi,
-  ProjectCreateRequest,
+  ProjectAttachmentItem,
   ProjectFormData,
-  ProjectUpdateRequest,
   updateProjectApi,
 } from '@bizOps/api/project'
+import { PROJECT_DICT_LABELS } from '@bizOps/constants/projectEnums'
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { useAppStore, useUserStore } from '@common/store'
 import { NodeType } from '@oa/views/H5/enum'
@@ -318,16 +504,35 @@ import {
   Form,
   FormItem,
   Input,
+  InputNumber,
   SelectV2,
   UserSelectSearch,
 } from '@monorepo/ui'
 
+import { useCustomDictStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const mode = ref<'create' | 'edit' | 'view'>('create')
 
 const appStore = useAppStore()
 const userStore = useUserStore()
+const customDictStore = useCustomDictStore()
+
+/**
+ * 字典下拉选项（字段名 -> 自定义字典标签）
+ */
+const projectTypeOptions = computed(() =>
+  customDictStore.getDictSelectOptions('projectType')
+)
+const businessTypeOptions = computed(() =>
+  customDictStore.getDictSelectOptions('businessType')
+)
+const projectTypeAttrOptions = computed(() =>
+  customDictStore.getDictSelectOptions('projectTypeAttr')
+)
+const projectCategoryOptions = computed(() =>
+  customDictStore.getDictSelectOptions('projectCategory')
+)
 
 const getTitle = computed(() => {
   switch (mode.value) {
@@ -344,27 +549,57 @@ const getTitle = computed(() => {
 
 const dialogFormVisible = ref(false)
 const ruleFormRef = ref<FormInstance>()
+const fileInputRef = ref<HTMLInputElement>()
+const uploading = ref(false)
+const reservedCostManual = ref(false)
+const durationManual = ref(false)
+
+const validateTaskSourceList = (
+  _rule: unknown,
+  value: string[],
+  callback: (error?: Error) => void
+) => {
+  const list = (value || []).map((v) => v?.trim()).filter(Boolean)
+  if (!list.length) {
+    callback(new Error('任务来源不能为空'))
+    return
+  }
+  callback()
+}
+
+const validateDecimal2 = (label: string) => {
+  return (
+    _rule: unknown,
+    value: number | null | undefined,
+    callback: (error?: Error) => void
+  ) => {
+    if (value === null || value === undefined || value === ('' as any)) {
+      callback(new Error(`${label}不能为空`))
+      return
+    }
+    if (Number(value) < 0) {
+      callback(new Error(`${label}不能小于0`))
+      return
+    }
+    const str = String(value)
+    if (/\.\d{3,}$/.test(str)) {
+      callback(new Error(`${label}最多保留2位小数`))
+      return
+    }
+    callback()
+  }
+}
+
 const rules = reactive<FormRules>({
   projectName: [
     {
       required: true,
-      message: '请输入项目名称',
+      message: '项目名称不能为空',
       trigger: ['blur', 'change'],
     },
     {
-      max: 100,
-      message: '项目名称不能超过100个字符',
-      trigger: ['blur', 'change'],
-    },
-  ],
-  projectAbbreviation: [
-    {
-      message: '请输入项目简称',
-      trigger: ['blur', 'change'],
-    },
-    {
-      max: 50,
-      message: '项目简称不能超过50个字符',
+      max: 200,
+      message: '项目名称不能超过200个字符',
       trigger: ['blur', 'change'],
     },
   ],
@@ -375,114 +610,339 @@ const rules = reactive<FormRules>({
       trigger: ['blur', 'change'],
     },
     {
-      max: 50,
-      message: '项目编号不能超过50个字符',
+      max: 100,
+      message: '项目编号不能超过100个字符',
       trigger: ['blur', 'change'],
     },
   ],
-  customerName: [
+  projectType: [
     {
-      message: '请输入客户名称',
+      required: true,
+      message: '项目类型不能为空',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  businessType: [
+    {
+      required: true,
+      message: '业务类型不能为空',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  projectTypeAttr: [
+    {
+      required: true,
+      message: '项目类型不能为空',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  projectCategory: [
+    {
+      required: true,
+      message: '项目类别不能为空',
       trigger: ['blur', 'change'],
     },
   ],
   projectLeaderId: [
     {
       required: true,
-      message: '请选择项目负责人',
+      message: '项目负责人不能为空',
       trigger: ['blur', 'change'],
     },
   ],
-  projectAttributes: [
+  undertakingUnit: [
     {
       required: true,
-      message: '请输入项目属性',
+      message: '承研单位不能为空',
+      trigger: ['blur', 'change'],
+    },
+    {
+      max: 200,
+      message: '承研单位不能超过200个字符',
       trigger: ['blur', 'change'],
     },
   ],
-  startTime: [
+  fundingChannel: [
     {
-      message: '请选择开始时间',
+      required: true,
+      message: '经费渠道不能为空',
+      trigger: ['blur', 'change'],
+    },
+    {
+      max: 100,
+      message: '经费渠道不能超过100个字符',
       trigger: ['blur', 'change'],
     },
   ],
-  creationDate: [
+  budgetEstimate: [
     {
-      message: '请选择创建日期',
+      required: true,
+      validator: validateDecimal2('经费概算'),
+      trigger: ['blur', 'change'],
+    },
+  ],
+  estimatedTotalCost: [
+    {
+      required: true,
+      validator: validateDecimal2('预计总成本'),
+      trigger: ['blur', 'change'],
+    },
+  ],
+  reservedCost: [
+    {
+      validator: (
+        _rule: unknown,
+        value: number | null | undefined,
+        callback: (error?: Error) => void
+      ) => {
+        if (value === null || value === undefined || value === ('' as any)) {
+          callback()
+          return
+        }
+        if (/\.\d{3,}$/.test(String(value))) {
+          callback(new Error('预留费用最多保留2位小数'))
+          return
+        }
+        callback()
+      },
+      trigger: ['blur', 'change'],
+    },
+  ],
+  taskSourceList: [
+    {
+      required: true,
+      validator: validateTaskSourceList,
+      trigger: ['blur', 'change'],
+    },
+  ],
+  establishmentBasis: [
+    {
+      required: true,
+      message: '立项依据不能为空',
+      trigger: ['blur', 'change'],
+    },
+    {
+      max: 500,
+      message: '立项依据不能超过500个字符',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  deliverables: [
+    {
+      required: true,
+      message: '交付物不能为空',
+      trigger: ['blur', 'change'],
+    },
+    {
+      max: 500,
+      message: '交付物不能超过500个字符',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  devStartDate: [
+    {
+      required: true,
+      message: '研制开始时间不能为空',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  devEndDate: [
+    {
+      required: true,
+      message: '研制结束时间不能为空',
+      trigger: ['blur', 'change'],
+    },
+    {
+      validator: (
+        _rule: unknown,
+        value: string,
+        callback: (error?: Error) => void
+      ) => {
+        if (
+          value &&
+          form.value.devStartDate &&
+          value < form.value.devStartDate
+        ) {
+          callback(new Error('研制结束时间不能早于研制开始时间'))
+          return
+        }
+        callback()
+      },
+      trigger: ['blur', 'change'],
+    },
+  ],
+  schedulePlan: [
+    {
+      max: 1000,
+      message: '进度安排长度不能超过1000字符',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  otherNotes: [
+    {
+      max: 1000,
+      message: '其他需要说明事项长度不能超过1000字符',
       trigger: ['blur', 'change'],
     },
   ],
 })
 
-/**
- * 表单基础数据
- */
 const baseForm: ProjectFormData = {
   projectName: '',
-  projectAbbreviation: '',
   projectNumber: '',
-  creatorUserId: '',
-  creationDate: '',
-  projectAttributes: '',
-  fundingSource: '',
-  customerName: '',
+  projectType: undefined as unknown as number,
+  businessType: undefined as unknown as number,
+  projectTypeAttr: undefined as unknown as number,
+  projectCategory: undefined as unknown as number,
   establishmentBasis: '',
+  taskSourceList: [''],
+  undertakingUnit: '',
   projectLeaderId: '',
-  developmentCycle: '',
+  fundingChannel: '',
+  budgetEstimate: undefined as unknown as number,
+  estimatedTotalCost: undefined as unknown as number,
+  reservedCost: undefined,
+  reservedCostCalc: undefined,
+  devStartDate: '',
+  devEndDate: '',
+  devDurationDays: undefined,
+  devDurationDaysCalc: undefined,
   deliverables: '',
   startTime: '',
-  projectBackground: '',
+  creationDate: '',
+  schedulePlan: '',
   otherNotes: '',
+  attachmentList: [],
 }
-
-const projectAttributesOptions = ref([
-  {
-    label: '整星',
-    value: '整星',
-  },
-  {
-    label: '平台',
-    value: '平台',
-  },
-  {
-    label: '单机与物资及数据销售',
-    value: '单机与物资及数据销售',
-  },
-  {
-    label: '检验检测',
-    value: '检验检测',
-  },
-  {
-    label: '研发',
-    value: '研发',
-  },
-  {
-    label: '协外服务',
-    value: '协外服务',
-  },
-  {
-    label: '其他',
-    value: '其他',
-  },
-])
 
 const form = ref<ProjectFormData>(cloneDeep(baseForm))
 
+const calcDurationDays = (start?: string, end?: string) => {
+  if (!start || !end) return undefined
+  const startDate = new Date(start)
+  const endDate = new Date(end)
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    return undefined
+  }
+  const diff = Math.floor(
+    (endDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)
+  )
+  return diff + 1
+}
+
+const calcReservedCost = (
+  budget?: number | null,
+  cost?: number | null
+): number | undefined => {
+  if (budget === null || budget === undefined) return undefined
+  if (cost === null || cost === undefined) return undefined
+  return Number((Number(budget) - Number(cost)).toFixed(2))
+}
+
+const handleBudgetChange = () => {
+  const calc = calcReservedCost(
+    form.value.budgetEstimate,
+    form.value.estimatedTotalCost
+  )
+  form.value.reservedCostCalc = calc
+  if (!reservedCostManual.value) {
+    form.value.reservedCost = calc
+  }
+}
+
+const handleDevDateChange = () => {
+  const calc = calcDurationDays(form.value.devStartDate, form.value.devEndDate)
+  form.value.devDurationDaysCalc = calc
+  if (!durationManual.value) {
+    form.value.devDurationDays = calc
+  }
+  if (
+    mode.value === 'create' &&
+    !form.value.startTime &&
+    form.value.devStartDate
+  ) {
+    form.value.startTime = form.value.devStartDate
+  }
+}
+
+const onReservedCostManual = () => {
+  reservedCostManual.value = true
+}
+
+const onDurationManual = () => {
+  durationManual.value = true
+}
+
+const addTaskSource = () => {
+  form.value.taskSourceList.push('')
+}
+
+const removeTaskSource = (index: number) => {
+  if (form.value.taskSourceList.length <= 1) return
+  form.value.taskSourceList.splice(index, 1)
+}
+
+const triggerFileSelect = () => {
+  fileInputRef.value?.click()
+}
+
+const normalizeUploadResult = (
+  info: string | ProjectAttachmentItem,
+  file: File
+): ProjectAttachmentItem => {
+  if (typeof info === 'string') {
+    return {
+      fileName: file.name,
+      fileUrl: info,
+      fileSize: file.size,
+    }
+  }
+  return {
+    id: info.id,
+    fileName: info.fileName || file.name,
+    fileUrl: info.fileUrl,
+    fileSize: info.fileSize ?? file.size,
+  }
+}
+
+const handleFileChange = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files || [])
+  input.value = ''
+  if (!files.length) return
+
+  uploading.value = true
+  try {
+    for (const file of files) {
+      const { status, info } = await addProjectRemoteFileApi(file)
+      if (status && info) {
+        if (!form.value.attachmentList) {
+          form.value.attachmentList = []
+        }
+        form.value.attachmentList.push(normalizeUploadResult(info, file))
+      }
+    }
+  } catch (error) {
+    console.error('上传附件失败:', error)
+  } finally {
+    uploading.value = false
+  }
+}
+
+const removeAttachment = (index: number) => {
+  form.value.attachmentList?.splice(index, 1)
+}
+
 const handleProjectLeaderIdUpdate = () => {
-  // 重新校验
   setTimeout(() => {
     ruleFormRef.value?.validateField('projectLeaderId')
   }, 100)
 }
 
-/**
- * 审批信息相关
- */
 const approvalInfoDialogVisible = ref(false)
 const approvalInfoFormRef = ref<FormInstance>()
 const configList = ref<any[]>([])
 
-// 获取审批配置
 const getTemplateConfigData = async () => {
   const { status, info } = await getTemplateConfigApi({
     templateType: 5,
@@ -513,10 +973,8 @@ const getTemplateConfigData = async () => {
   }
 }
 
-// 审批信息表单验证器
 const getValidator = (item: any) => {
   return (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
-    // @ts-ignore
     if (
       item.nodeType === NodeType.APPROVER_MULTIPLE ||
       item.nodeType === NodeType.CC_USER
@@ -536,7 +994,6 @@ const getValidator = (item: any) => {
   }
 }
 
-// 验证审批信息字段
 const validateField = (item: any, index: number) => {
   setTimeout(() => {
     approvalInfoFormRef.value?.validateField(
@@ -545,9 +1002,6 @@ const validateField = (item: any, index: number) => {
   }, 50)
 }
 
-/**
- * 创建或编辑项目
- */
 const loading = ref(false)
 let cloneForm: any = null
 const handleConfirm = async (formEl: FormInstance | undefined) => {
@@ -556,7 +1010,6 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
     if (valid) {
       loading.value = true
       try {
-        // 先打开审批信息对话框，让用户选择审批人
         approvalInfoDialogVisible.value = true
         await getTemplateConfigData()
       } catch (error) {
@@ -570,17 +1023,23 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
   })
 }
 
-/**
- * 确认审批信息并提交
- */
+const buildSubmitPayload = () => {
+  const payload = cloneDeep(form.value)
+  payload.taskSourceList = (payload.taskSourceList || [])
+    .map((item) => item?.trim())
+    .filter(Boolean)
+  payload.attachmentList = payload.attachmentList || []
+  if (!payload.startTime && payload.devStartDate) {
+    payload.startTime = payload.devStartDate
+  }
+  return payload
+}
+
 const approvalInfoLoading = ref(false)
 const handleConfirmApprovalInfo = async (formEl: FormInstance | undefined) => {
   if (!formEl) return
   formEl.validate(async (valid) => {
     if (valid) {
-      console.log(configList.value, 'configList.value')
-
-      // 处理审批信息
       configList.value.forEach((item: any) => {
         item.handleInfos = Array.isArray(item.value)
           ? item.value.map((e: string) => {
@@ -591,11 +1050,8 @@ const handleConfirmApprovalInfo = async (formEl: FormInstance | undefined) => {
           : [{ id: item.value }]
       })
 
-      // 克隆表单数据并添加审批信息
-      cloneForm = cloneDeep(form.value)
+      cloneForm = buildSubmitPayload()
       cloneForm.nodeVos = configList.value
-
-      console.log(cloneForm, 'cloneForm')
 
       approvalInfoLoading.value = true
       try {
@@ -609,7 +1065,6 @@ const handleConfirmApprovalInfo = async (formEl: FormInstance | undefined) => {
           form.value = cloneDeep(baseForm)
           dialogFormVisible.value = false
           approvalInfoDialogVisible.value = false
-          // 刷新表格
           mode.value === 'create'
             ? eventbus.$emit('searchProject')
             : eventbus.$emit('queryTable')
@@ -623,16 +1078,48 @@ const handleConfirmApprovalInfo = async (formEl: FormInstance | undefined) => {
   })
 }
 
+const fillFormFromDetail = (detail: ProjectFormData) => {
+  form.value = {
+    ...cloneDeep(baseForm),
+    ...detail,
+    taskSourceList:
+      detail.taskSourceList?.length > 0 ? [...detail.taskSourceList] : [''],
+    attachmentList: detail.attachmentList ? [...detail.attachmentList] : [],
+  }
+  reservedCostManual.value =
+    detail.reservedCost != null &&
+    detail.reservedCostCalc != null &&
+    Number(detail.reservedCost) !== Number(detail.reservedCostCalc)
+  durationManual.value =
+    detail.devDurationDays != null &&
+    detail.devDurationDaysCalc != null &&
+    Number(detail.devDurationDays) !== Number(detail.devDurationDaysCalc)
+  handleBudgetChange()
+  handleDevDateChange()
+}
+
 onMounted(() => {
+  // 确保项目相关字典已加载（已加载则复用缓存）
+  customDictStore.loadCustomDictList(PROJECT_DICT_LABELS)
+
   eventbus.$on('openCreateProjectDialog', async (data: any) => {
     mode.value = data.mode
+    reservedCostManual.value = false
+    durationManual.value = false
 
     if (data.mode === 'create') {
       form.value = cloneDeep(baseForm)
-    } else if (data.row) {
-      if (data.mode === 'edit') {
-        // 对于查看和编辑模式，加载完整的项目详情
-        form.value = data.row
+    } else if (data.row?.id) {
+      try {
+        const { status, info } = await getProjectDetailApi(data.row.id)
+        if (status && info) {
+          fillFormFromDetail(info)
+        } else {
+          fillFormFromDetail(data.row)
+        }
+      } catch (error) {
+        console.error('获取项目详情失败:', error)
+        fillFormFromDetail(data.row)
       }
     }
 
@@ -642,7 +1129,6 @@ onMounted(() => {
       })
     }, 0)
     dialogFormVisible.value = true
-    console.log('form.value', form.value)
   })
 })
 
@@ -661,6 +1147,47 @@ onBeforeUnmount(() => {
       flex: 1;
     }
   }
+}
+
+.calc-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-placeholder);
+}
+
+.task-source-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-source-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.attachment-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.attachment-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.attachment-link {
+  color: var(--el-color-primary);
+  word-break: break-all;
+}
+
+.hidden-file-input {
+  display: none;
 }
 
 :deep(.el-dialog) {

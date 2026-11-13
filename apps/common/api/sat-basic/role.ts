@@ -1,13 +1,35 @@
 import axios from '../../utils/request'
 
-export interface RoleTreeItem {
-  description: string
-  dingGroupId: string
-  groupName: boolean
+export interface RoleUser {
   id: string
+  nickname: string
+  avatar: string
+  department: string
+  dingId: string
+  dingUnionId: string
+  deptId: string
+  position: string
+  parentId?: string
+  buParentId?: string
+}
+
+export interface RoleItem {
+  id: string
+  dingRoleId: string
   roleName: string
+  roleGroupId: string
+  isNecessary: boolean
   status: number
-  children: RoleTreeItem[]
+  users?: (RoleUser | null)[]
+}
+
+export interface RoleTreeItem {
+  id: string
+  dingGroupId: string
+  groupName: string
+  description: string
+  status: number
+  roles?: RoleItem[]
 }
 
 /**

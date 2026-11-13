@@ -944,7 +944,7 @@ const gridOptions = computed<VxeGridProps>(() => ({
     },
     {
       title: '操作',
-      minWidth: 190,
+      minWidth: 150,
       slots: { default: 'action' },
     },
   ],

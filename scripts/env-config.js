@@ -71,8 +71,8 @@ const BACKEND_ENVIRONMENTS = {
   },
   AIT: {
     name: 'AIT多星实时遥测',
-    apiUrl: 'http://10.67.206.150:8124',
-    websocketUrl: 'ws://10.67.206.150:8224',
+    apiUrl: 'http://10.67.206.11:8124',
+    websocketUrl: 'ws://10.67.206.11:8224',
   },
   AITPROD: {
     name: 'AIT多星实时遥测生产环境',
@@ -94,7 +94,7 @@ const BACKEND_ENVIRONMENTS = {
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
-  environment: 'TestSatManager',
+  environment: 'PH',
   outputFile: '.env.development',
   includeComments: true,
   includeOtherEnvironments: true,

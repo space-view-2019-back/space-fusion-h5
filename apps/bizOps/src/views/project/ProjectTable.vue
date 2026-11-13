@@ -15,22 +15,49 @@
       align="center"
     >
       <vxe-column type="seq" width="70" fixed="left" title="序号" />
-      <vxe-column title="数据来源" min-width="100">
+      <vxe-column field="projectName" title="项目名称" min-width="200" />
+      <vxe-column field="projectNumber" title="项目编号" min-width="150" />
+      <vxe-column field="projectType" title="项目类型" min-width="120">
         <template #default="{ row }">
-          <Tag :type="row.fromSync ? 'success' : 'primary'" effect="plain">
-            {{ row.fromSync ? '科研生产' : '本系统' }}
-          </Tag>
+          {{ formatProjectType(row.projectType) }}
         </template>
       </vxe-column>
-      <vxe-column field="projectName" title="项目名称" min-width="200" />
+      <vxe-column field="businessType" title="业务类型" min-width="160">
+        <template #default="{ row }">
+          {{ formatBusinessType(row.businessType) }}
+        </template>
+      </vxe-column>
+      <vxe-column field="projectTypeAttr" title="类型属性" min-width="100">
+        <template #default="{ row }">
+          {{ formatProjectTypeAttr(row.projectTypeAttr) }}
+        </template>
+      </vxe-column>
+      <vxe-column field="projectCategory" title="项目类别" min-width="120">
+        <template #default="{ row }">
+          {{ formatProjectCategory(row.projectCategory) }}
+        </template>
+      </vxe-column>
+      <vxe-column field="undertakingUnit" title="承研单位" min-width="160" />
+      <vxe-column field="fundingChannel" title="经费渠道" min-width="120" />
       <vxe-column
-        field="projectAbbreviation"
-        title="项目简称"
-        min-width="150"
+        field="budgetEstimate"
+        title="经费概算(万元)"
+        min-width="130"
       />
-      <vxe-column field="projectNumber" title="项目编号" min-width="150" />
-      <vxe-column field="customerName" title="客户名称" min-width="150" />
-      <vxe-column field="fundingSource" title="资金来源" min-width="120" />
+      <vxe-column
+        field="estimatedTotalCost"
+        title="预计总成本(万元)"
+        min-width="140"
+      />
+      <vxe-column field="taskSourceList" title="任务来源" min-width="160">
+        <template #default="{ row }">
+          {{
+            Array.isArray(row.taskSourceList)
+              ? row.taskSourceList.join('、')
+              : row.taskSourceList || '--'
+          }}
+        </template>
+      </vxe-column>
       <vxe-column field="projectLeaderId" title="项目负责人" min-width="120">
         <template #default="{ row }">
           <Tag type="primary" effect="plain">
@@ -38,28 +65,14 @@
           </Tag>
         </template>
       </vxe-column>
-      <vxe-column field="processStatus" title="流程状态" min-width="100">
-        <template #default="{ row }">
-          <Tag :type="getStatusType(row.processStatus)" effect="plain">
-            {{ getStatus(row.processStatus) }}
-          </Tag>
-        </template>
-      </vxe-column>
-
-      <vxe-column
-        field="developmentCycle"
-        title="预计研制周期"
-        min-width="120"
-      />
-      <vxe-column field="startTime" title="开始时间" min-width="120" />
+      <vxe-column field="devStartDate" title="研制开始" min-width="120" />
+      <vxe-column field="devEndDate" title="研制结束" min-width="120" />
+      <vxe-column field="devDurationDays" title="时长(天)" min-width="100" />
+      <vxe-column field="startTime" title="启动时间" min-width="120" />
       <vxe-column field="creationDate" title="创建日期" min-width="120" />
       <vxe-column field="versionId" title="版本号" min-width="180" />
-      <vxe-column field="createdAt" title="创建时间" min-width="180">
-        <template #default="{ row }">
-          {{ formatDateTime(row.createdAt) }}
-        </template>
-      </vxe-column>
-      <vxe-column title="操作" min-width="220">
+      <vxe-column field="updatedAt" title="更新时间" min-width="180" />
+      <vxe-column title="操作" width="250" fixed="right">
         <template #default="{ row }">
           <Button
             type="success"
@@ -178,16 +191,14 @@ import {
 import { getProcessDetailApi } from '@bizOps/api/process'
 import {
   deleteProjectApi,
-  getProjectDetailApi,
   getProjectListApi,
   ProjectListItem,
-  ProjectListRequest,
 } from '@bizOps/api/project'
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { NodeType, ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
 import { VxeTableInstance } from 'vxe-table'
 
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -205,6 +216,12 @@ import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import ApprovalDetailDialog from './ApprovalDetailDialog.vue'
+import {
+  formatBusinessType,
+  formatProjectCategory,
+  formatProjectType,
+  formatProjectTypeAttr,
+} from './projectFieldDisplay'
 import VersionListDialog from './VersionListDialog.vue'
 
 const appStore = useAppStore()
@@ -215,14 +232,32 @@ const tableContainer = ref<HTMLElement>()
 const current = ref(1)
 const pageSize = ref(20)
 const total = ref(0)
-const projectQuery = ref<string>('')
+const searchParams = reactive({
+  projectQuery: '',
+  projectType: null as number | null,
+  businessType: null as number | null,
+  projectTypeAttr: null as number | null,
+  projectCategory: null as number | null,
+  fundingChannel: '',
+  projectLeaderId: null as string | number | null,
+})
 
 onMounted(async () => {
   eventbus.$on('queryTable', async () => {
     await updateTable()
   })
-  eventbus.$on('searchProject', async (val: string) => {
-    projectQuery.value = val
+  eventbus.$on('searchProject', async (val?: any) => {
+    if (val && typeof val === 'object') {
+      searchParams.projectQuery = val.projectQuery || ''
+      searchParams.projectType = val.projectType ?? null
+      searchParams.businessType = val.businessType ?? null
+      searchParams.projectTypeAttr = val.projectTypeAttr ?? null
+      searchParams.projectCategory = val.projectCategory ?? null
+      searchParams.fundingChannel = val.fundingChannel || ''
+      searchParams.projectLeaderId = val.projectLeaderId ?? null
+    } else if (typeof val === 'string') {
+      searchParams.projectQuery = val
+    }
     current.value = 1
     await updateTable()
   })
@@ -245,7 +280,13 @@ const updateTable = async () => {
     const { status, info } = await getProjectListApi({
       current: current.value,
       size: pageSize.value,
-      projectQuery: projectQuery.value,
+      projectQuery: searchParams.projectQuery || undefined,
+      projectType: searchParams.projectType ?? undefined,
+      businessType: searchParams.businessType ?? undefined,
+      projectTypeAttr: searchParams.projectTypeAttr ?? undefined,
+      projectCategory: searchParams.projectCategory ?? undefined,
+      fundingChannel: searchParams.fundingChannel || undefined,
+      projectLeaderId: searchParams.projectLeaderId ?? undefined,
     })
     if (status) {
       tableData.value = info.records
