@@ -3,21 +3,12 @@ import request from '@/utils/request'
 // 合同相关API接口
 
 /**
- * 创建合同
+ * 创建/更新合同（带 id 即为更新）
  */
 export function createContractApi(
   data: ContractCreateRequest
 ): Promise<ResponseData<number>> {
   return request.postJson('/space-fusion-biz-ops/contract/save', data)
-}
-
-/**
- * 更新合同
- */
-export function updateContractApi(
-  data: ContractUpdateRequest
-): Promise<ResponseData<boolean>> {
-  return request.postJson('/space-fusion-biz-ops/contract/update', data)
 }
 
 /**
@@ -258,24 +249,20 @@ export enum NodeStatusEnum {
   PENDING_RECEIPT = 'PENDING_RECEIPT', // 待收票
 }
 
-// 合同创建请求
+// 合同创建/更新请求（带 id 即为更新）
 export interface ContractCreateRequest {
+  id?: string // 合同ID（有值则为更新）
   contractName: string // 合同名称
   contractNumber: string // 合同编号
   counterpartyUnit: string // 对方单位
   totalAmountIncludingTax: number // 总含税金额
   subjectList: ContractSubject[] // 合同标的列表
-  contractNature: ContractNatureEnum // 合同性质
+  contractNature: ContractNatureEnum // 项目合同类型
   signingDate: string // 签约日期
   procurementMethod?: string // 采购方式
   projectName: string[] | string // 项目名称（自动计算，所有合同标的的项目并集）
   contractHandlerId: string // 合同经办人ID
   systemNode?: boolean
-}
-
-// 合同更新请求
-export interface ContractUpdateRequest extends ContractCreateRequest {
-  id: string // 合同ID
 }
 
 // 合同详情
@@ -357,8 +344,11 @@ export interface ContractFormData {
   [key: string]: any
 }
 
+/** 项目合同类型 */
 export enum ContractNatureEnum {
+  /** 项目收款合同 */
   RECEIVABLE = 'RECEIVABLE',
+  /** 项目付款合同 */
   EXPENDITURE = 'EXPENDITURE',
 }
 

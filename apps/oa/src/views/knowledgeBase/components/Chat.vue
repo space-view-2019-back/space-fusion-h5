@@ -475,25 +475,16 @@ const getThink = (text: string) => {
 }
 
 /**
- * 移除字符串中所有以 ## 开头、以 $$ 结尾的引用标记
- * @param text 需要处理的字符串
- * @returns 移除了引用标记的字符串
+ * 将引用标记转为可点击序号
+ * 兼容旧格式 ##数字$$ 与新模型格式 [ID:数字]
  */
 function removeReferences(text: string, index?: number): string {
-  // 正则表达式匹配 ##数字$$ 模式
-  // const referencePattern = /##\d+\$\$/g
+  const toBtn = (_: string, id: string) =>
+    `<span class="chat-popover-btn" onclick="handlePopover(${id}, ${index}, event)">${id}</span>`
 
-  // // 使用空字符串替换所有匹配项
-  // return text.replace(referencePattern, '')
-
-  // 使用正则表达式匹配 ##数字$$ 模式
-  const regex = /##(\d+)\$\$/g
-
-  // 替换为 <span>数字</span>
-  return text.replace(
-    regex,
-    `<span  class="chat-popover-btn" onclick="handlePopover($1, ${index}, event)">$1</span>`
-  )
+  return text
+    .replace(/##(\d+)\$\$/g, toBtn)
+    .replace(/\[ID:(\d+)\]/gi, toBtn)
 }
 
 const popoverHtml = ref('')
@@ -546,16 +537,17 @@ window.handlePopover = async (id, index, event, options = {}) => {
       // 3. 添加默认样式
       Object.assign(popover.style, {
         position: 'fixed',
-        backgroundColor: 'var(--fill-dark)',
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.2)',
-        borderRadius: '4px',
-        padding: '10px 15px',
+        backgroundColor: 'var(--fill-blank, var(--fill-dark))',
+        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.18)',
+        border: '1px solid var(--border-dark)',
+        borderRadius: '8px',
+        padding: '12px 16px',
         zIndex: '9999',
         maxWidth: '40%',
         maxHeight: '40%',
         whiteSpace: 'pre-wrap',
         overflowY: 'auto',
-        color: 'var(--text-regular)',
+        color: 'var(--text-primary)',
         minWidth: '100px',
         transition: 'opacity 0.2s ease-in-out',
         opacity: '0',
@@ -599,7 +591,7 @@ window.handlePopover = async (id, index, event, options = {}) => {
         height: '0',
         borderLeft: '6px solid transparent',
         borderRight: '6px solid transparent',
-        borderTop: '6px solid var(--fill-dark)',
+        borderTop: '6px solid var(--fill-blank, var(--fill-dark))',
       })
       popover.appendChild(arrow)
 
@@ -770,31 +762,52 @@ defineExpose({
 }
 
 :deep(.chat-popover-btn) {
-  display: inline-block;
-  border: 1px solid var(--text-primary);
-  border-radius: 50%;
-  font-size: 10px;
-  padding-right: 1px;
-  width: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
   height: 16px;
-  line-height: 13px;
-  text-align: center;
-  vertical-align: text-top;
+  padding: 0 5px;
+  margin: 0 1px 0 4px;
+  border: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  vertical-align: 0.12em;
+  color: var(--primary-color);
+  background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
   cursor: pointer;
-  margin-left: 5px;
+  user-select: none;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
   &:hover {
-    background-color: var(--fill-light);
+    color: var(--text-white, #fff);
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
   }
 }
 </style>
 
 <style lang="scss">
 .chat-popover {
+  color: var(--text-primary);
+
   * {
+    color: inherit;
     white-space: pre-wrap;
     word-break: break-all;
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  pre {
+    margin: 0;
+    font-family: inherit;
   }
 }
 

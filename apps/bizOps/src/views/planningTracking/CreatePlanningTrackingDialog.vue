@@ -475,27 +475,27 @@ const handleProjectNameChange = async () => {
     updateNodeId()
     return
   }
-  const { status, info } = await contractPlanListApi('CONTRACT', [
-    form.value.projectId,
-  ])
-  if (status && info) {
-    const children = info[form.value.projectId]
-    if (!children || children.length === 0) {
-      planCascader.value = []
-      updateNodeId()
-      return
-    }
-    planCascader.value = children.map((e: any) => ({
-      label: e.planContent,
-      value: e.id,
-      ...e,
-    }))
+  // const { status, info } = await contractPlanListApi('CONTRACT', [
+  //   form.value.projectId,
+  // ])
+  // if (status && info) {
+  //   const children = info[form.value.projectId]
+  //   if (!children || children.length === 0) {
+  //     planCascader.value = []
+  //     updateNodeId()
+  //     return
+  //   }
+  //   planCascader.value = children.map((e: any) => ({
+  //     label: e.planContent,
+  //     value: e.id,
+  //     ...e,
+  //   }))
 
-    updateNodeId()
-  } else {
-    planCascader.value = []
-    updateNodeId()
-  }
+  //   updateNodeId()
+  // } else {
+  //   planCascader.value = []
+  //   updateNodeId()
+  // }
 }
 
 const handlePlanChange = (event: any, row: any) => {

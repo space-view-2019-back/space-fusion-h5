@@ -1,5 +1,6 @@
 <template>
   <router-view />
+  <GlobalAiAssistant />
 </template>
 
 <script setup lang="ts">
@@ -9,6 +10,7 @@ import { onMounted } from 'vue'
 
 import { isMobileDevice } from '@monorepo/utils'
 
+import GlobalAiAssistant from '@/components/GlobalAiAssistant/index.vue'
 import { useAppStore, useThemeStore } from '@/store'
 
 const appStore = useAppStore()

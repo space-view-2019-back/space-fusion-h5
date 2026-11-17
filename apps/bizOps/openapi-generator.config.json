@@ -1,0 +1,10 @@
+{
+  "modelPropertyNaming": "camelCase",
+  "supportsES6": true,
+  "withSeparateModelsAndApi": true,
+  "apiPackage": "apis",
+  "modelPackage": "models",
+  "useSingleRequestParameter": false,
+  "withInterfaces": true,
+  "sortParamsByRequiredFlag": true
+}

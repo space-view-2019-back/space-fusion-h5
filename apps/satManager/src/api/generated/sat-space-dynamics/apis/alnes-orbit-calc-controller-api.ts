@@ -40,6 +40,8 @@ import type { CommonResponseListStationVisibilityResult } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
+import type { CommonResponsePageBAlnesOrbitChange } from '../models';
+// @ts-ignore
 import type { CommonResponsePageBAlnesOrbitCtl } from '../models';
 // @ts-ignore
 import type { CommonResponseString } from '../models';
@@ -49,6 +51,8 @@ import type { GenerateOrbitalFileDTO } from '../models';
 import type { ManualSatelliteDTO } from '../models';
 // @ts-ignore
 import type { QueryEclipseDataDTO } from '../models';
+// @ts-ignore
+import type { QueryOrbitChangeDTO } from '../models';
 // @ts-ignore
 import type { QueryOrbitalCtlDTO } from '../models';
 // @ts-ignore
@@ -450,6 +454,42 @@ export const AlnesOrbitCalcControllerApiAxiosParamCreator = function (configurat
             };
         },
         /**
+         * 支持按卫星、生成日期范围检索每日首圈轨道变化量
+         * @summary 分页查询轨道变化量（日）
+         * @param {QueryOrbitChangeDTO} queryOrbitChangeDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerOrbitChangeListPage: async (queryOrbitChangeDTO: QueryOrbitChangeDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'queryOrbitChangeDTO' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerOrbitChangeListPage', 'queryOrbitChangeDTO', queryOrbitChangeDTO)
+            const localVarPath = `/alnesOrbitCalc/orbitChangeListPage`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(queryOrbitChangeDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
          * @param {*} [options] Override http request option.
@@ -702,6 +742,19 @@ export const AlnesOrbitCalcControllerApiFp = function(configuration?: Configurat
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 支持按卫星、生成日期范围检索每日首圈轨道变化量
+         * @summary 分页查询轨道变化量（日）
+         * @param {QueryOrbitChangeDTO} queryOrbitChangeDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerOrbitChangeListPage(queryOrbitChangeDTO: QueryOrbitChangeDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponsePageBAlnesOrbitChange>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerOrbitChangeListPage(queryOrbitChangeDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerOrbitChangeListPage']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 
          * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
          * @param {*} [options] Override http request option.
@@ -851,6 +904,16 @@ export const AlnesOrbitCalcControllerApiFactory = function (configuration?: Conf
             return localVarFp.alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 支持按卫星、生成日期范围检索每日首圈轨道变化量
+         * @summary 分页查询轨道变化量（日）
+         * @param {QueryOrbitChangeDTO} queryOrbitChangeDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerOrbitChangeListPage(queryOrbitChangeDTO: QueryOrbitChangeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBAlnesOrbitChange> {
+            return localVarFp.alnesOrbitCalcControllerOrbitChangeListPage(queryOrbitChangeDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
          * @param {*} [options] Override http request option.
@@ -976,6 +1039,15 @@ export interface AlnesOrbitCalcControllerApiInterface {
      * @throws {RequiredError}
      */
     alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO: ManualSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 支持按卫星、生成日期范围检索每日首圈轨道变化量
+     * @summary 分页查询轨道变化量（日）
+     * @param {QueryOrbitChangeDTO} queryOrbitChangeDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerOrbitChangeListPage(queryOrbitChangeDTO: QueryOrbitChangeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBAlnesOrbitChange>;
 
     /**
      * 
@@ -1120,6 +1192,17 @@ export class AlnesOrbitCalcControllerApi extends BaseAPI implements AlnesOrbitCa
      */
     public alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO: ManualSatelliteDTO, options?: RawAxiosRequestConfig) {
         return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 支持按卫星、生成日期范围检索每日首圈轨道变化量
+     * @summary 分页查询轨道变化量（日）
+     * @param {QueryOrbitChangeDTO} queryOrbitChangeDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerOrbitChangeListPage(queryOrbitChangeDTO: QueryOrbitChangeDTO, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerOrbitChangeListPage(queryOrbitChangeDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

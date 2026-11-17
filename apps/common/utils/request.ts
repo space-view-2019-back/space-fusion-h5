@@ -285,7 +285,10 @@ export default {
       signal: controller.signal,
 
       onDownloadProgress: (progressEvent: any) => {
-        const responseText = progressEvent.event.currentTarget.response || ''
+        // 请求结束时 currentTarget 可能为 null，优先用 target
+        const xhr =
+          progressEvent?.event?.target ?? progressEvent?.event?.currentTarget
+        const responseText = xhr?.response || ''
         if (!responseText || responseText === buffer) return
 
         const newText = responseText.substring(buffer.length)

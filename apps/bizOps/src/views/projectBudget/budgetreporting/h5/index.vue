@@ -83,30 +83,28 @@
         </div>
       </div>
 
-      <!-- 预算类型 -->
+      <!-- 预算模板 -->
       <div class="form-item flex h-[36px] justify-between">
         <div class="form-label flex w-[30%] items-center justify-center">
-          预算类型
+          预算模板
         </div>
         <div
           class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
         >
-          <div>{{ getBudgetTypeText(processInfo.obj.budgetType) }}</div>
+          <div>{{ processInfo.obj.templateName || '--' }}</div>
           <div
             class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'budgetType')"
+            v-if="getDiffValue(processInfo.obj.id, 'templateName')"
           >
-            {{
-              getBudgetTypeText(getDiffValue(processInfo.obj.id, 'budgetType'))
-            }}
+            {{ getDiffValue(processInfo.obj.id, 'templateName') }}
           </div>
         </div>
       </div>
 
-      <!-- 所属项目（仅项目预算显示） -->
+      <!-- 所属项目 -->
       <div
         class="form-item flex h-[36px] justify-between"
-        v-if="processInfo.obj.budgetType === BudgetTypeEnum.PROJECT"
+        v-if="processInfo.obj.projectId"
       >
         <div class="form-label flex w-[30%] items-center justify-center">
           所属项目
@@ -467,7 +465,7 @@
 </template>
 
 <script setup lang="ts">
-import { BudgetTypeEnum, OperationTypeEnum } from '@bizOps/api/budgetConfig'
+import { OperationTypeEnum } from '@bizOps/api/budgetConfig'
 import { VueSelectVO } from '@bizOps/api/model'
 import { ProcessInfoData } from '@bizOps/api/process'
 import { getPlanSelectApi } from '@bizOps/api/project'
@@ -495,7 +493,8 @@ type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
 // 扩展 ProcessInfoData 类型以支持预算相关字段
 interface BudgetProcessInfoData extends ProcessInfoData {
   obj: ProcessInfoData['obj'] & {
-    budgetType: number
+    budgetTemplateId?: number | string
+    templateName?: string
     projectId?: string
     schemeJson?: string
   }
@@ -579,22 +578,6 @@ const getColor = (nodeStatus: ProcessStatus): string => {
 }
 
 /**
- * 获取预算类型文本
- */
-const getBudgetTypeText = (budgetType: number | string | undefined): string => {
-  if (budgetType === undefined || budgetType === null || budgetType === '') {
-    return '--'
-  }
-  const type =
-    typeof budgetType === 'string' ? parseInt(budgetType) : budgetType
-  const budgetTypeMap: Record<number, string> = {
-    [BudgetTypeEnum.PROJECT]: '项目',
-    [BudgetTypeEnum.DEPARTMENT]: '部门',
-  }
-  return budgetTypeMap[type] || '--'
-}
-
-/**
  * 获取项目名称
  */
 const getProjectName = (projectId: string | undefined): string => {
@@ -621,7 +604,8 @@ const props = withDefaults(
           schemeName: '',
           schemeStartDate: '',
           schemeEndDate: '',
-          budgetType: 0,
+          budgetTemplateId: undefined,
+          templateName: '',
           projectId: '',
           schemeJson: '',
           createdAt: '',

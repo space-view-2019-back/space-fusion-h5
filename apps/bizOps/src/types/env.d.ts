@@ -17,6 +17,8 @@ interface ImportMetaEnv {
   VITE_APP_API_URL: string
   /** 认证中心地址 */
   VITE_AUTH_CENTER_URL: string
+  /** 经营管理系统 AI 助手地址 */
+  VITE_AI_ASSISTANT_BIZ_OPS_URL: string
 }
 
 interface ImportMeta {
@@ -24,17 +26,27 @@ interface ImportMeta {
 }
 
 /**
- * 平台的名称、版本、运行所需的`node`版本、依赖、构建时间的类型提示
+ * 平台的名称、版本、依赖、构建时间的类型提示
  */
 declare const __APP_INFO__: {
   pkg: {
     name: string
     version: string
-    engines: {
-      node: string
-    }
-    dependencies: Record<string, string>
-    devDependencies: Record<string, string>
+    dependencies?: Record<string, string>
   }
   buildTimestamp: number
+  buildTime: string
+  gitHash: string
+}
+
+declare global {
+  interface Window {
+    APP_V?: {
+      name: string
+      version: string
+      buildTime: string
+      buildTimestamp: number
+      gitHash: string
+    }
+  }
 }

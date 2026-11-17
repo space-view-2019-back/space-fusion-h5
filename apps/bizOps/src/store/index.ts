@@ -11,5 +11,6 @@ export function setupStore(app: App<Element>) {
 
 export * from '@common/store'
 
+export * from './modules/customDict'
 export * from './modules/permission'
 export { store }

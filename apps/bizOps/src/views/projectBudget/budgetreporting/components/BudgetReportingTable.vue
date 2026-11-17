@@ -48,18 +48,12 @@
         </span>
       </template>
 
-      <!-- 编辑插槽，第四列及其之后（部门是第三列及其之后） -->
+      <!-- 编辑插槽：金额列（按 titleList 动态列号） -->
       <template #editSlot="{ row, column, columnIndex }">
         <!-- 添加所在的行什么也不显示 -->
-        <span v-if="row[`col_4_configType`] === ConfigTypeEnum.ADD" />
+        <span v-if="isAddSubjectRow(row)" />
         <!-- 小计、合计使用span -->
-        <span
-          v-else-if="
-            row[`col_2_configType`] === ConfigTypeEnum.TOTAL ||
-            row[`col_3_configType`] === ConfigTypeEnum.SUBTOTAL ||
-            row[`col_4_configType`] === ConfigTypeEnum.SUBTOTAL
-          "
-        >
+        <span v-else-if="isSummarySubjectRow(row)">
           {{
             titleList[columnIndex].dataType === DataTypeEnum.BIG_DECIMAL
               ? Number(row[column.field]).toFixed(6)
@@ -110,8 +104,8 @@
 
 <script setup lang="ts">
 import {
+  BUDGET_AMOUNT_COLUMN_COUNT,
   BudgetConfigPreviewDetailVO,
-  BudgetTypeEnum,
   ConfigTypeEnum,
   DataTypeEnum,
   previewBudgetConfigApi,
@@ -131,13 +125,13 @@ import { Button, Input, InputNumber, Popconfirm } from '@monorepo/ui'
 import { getRandomId } from '@monorepo/utils'
 
 const props = defineProps({
-  budgetType: {
-    type: Number as PropType<BudgetTypeEnum>,
-    required: true,
+  budgetTemplateId: {
+    type: [Number, String] as PropType<number | string | null | undefined>,
+    default: undefined,
   },
   schemeJson: {
     type: String,
-    required: true,
+    default: '',
   },
   mode: {
     type: String as PropType<'create' | 'edit' | 'view'>,
@@ -274,20 +268,24 @@ const flattenTreeData = (
 }
 
 // 更精确的合并单元格计算
-// 前4列：基于树形结构的连续相同值的行进行合并
-// 第5列及之后：不合并（每行独立）
+// 科目列：基于树形结构的连续相同值的行进行合并
+// 金额列（末尾固定 4 列）：不合并（每行独立）
 const calculateMergeCellsV2 = (tableData: any[], titleList: any[]): any[] => {
   const merges: any[] = []
   if (!tableData || tableData.length === 0) return merges
 
-  // 只对前4列（树形结构列）进行合并
-  titleList.forEach((title) => {
-    const columnId = title.columnId
-    const colIndex = titleList.findIndex((t) => t.columnId === columnId)
-    const columnLevel = parseInt(columnId)
+  const subjectColumnCount = Math.max(
+    titleList.length - BUDGET_AMOUNT_COLUMN_COUNT,
+    0
+  )
 
-    // 第5列及之后不合并
-    if (columnLevel > 4) {
+  // 只对科目列（树形结构列）进行合并
+  titleList.forEach((title, colIndex) => {
+    const columnId = title.columnId
+    const columnLevel = parseInt(String(columnId))
+
+    // 金额列不合并
+    if (colIndex >= subjectColumnCount) {
       return
     }
 
@@ -354,14 +352,42 @@ const calculateMergeCellsV2 = (tableData: any[], titleList: any[]): any[] => {
   return merges
 }
 
-// 前4列需要特殊渲染（支持按钮）
-const specialColumnsCount = computed(() =>
-  props.budgetType === BudgetTypeEnum.PROJECT ? 4 : 3
-)
+// 科目列需要特殊渲染（支持按钮）；金额列固定末尾 4 列
+const getSubjectColumnCount = (list: any[]) =>
+  Math.max((list?.length || 0) - BUDGET_AMOUNT_COLUMN_COUNT, 0)
 
-// 生成列配置
-const generateColumns = (titleList: any[]) => {
-  return titleList.map((title, index) => {
+/** 科目列上存在「可新增」配置的行 */
+const isAddSubjectRow = (row: any) => {
+  const count = getSubjectColumnCount(titleList.value)
+  for (let i = 0; i < count; i++) {
+    const columnId = titleList.value[i]?.columnId
+    if (row[`col_${columnId}_configType`] === ConfigTypeEnum.ADD) {
+      return true
+    }
+  }
+  return false
+}
+
+/** 科目列上存在合计/小计配置的行 */
+const isSummarySubjectRow = (row: any) => {
+  const count = getSubjectColumnCount(titleList.value)
+  for (let i = 0; i < count; i++) {
+    const columnId = titleList.value[i]?.columnId
+    const configType = row[`col_${columnId}_configType`]
+    if (
+      configType === ConfigTypeEnum.TOTAL ||
+      configType === ConfigTypeEnum.SUBTOTAL
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+// 生成列配置（按 titleList[].columnId 动态渲染，不硬编码列号）
+const generateColumns = (list: any[]) => {
+  const subjectColumnCount = getSubjectColumnCount(list)
+  return list.map((title, index) => {
     const column: any = {
       field: `col_${title.columnId}`,
       title: title.name,
@@ -371,8 +397,8 @@ const generateColumns = (titleList: any[]) => {
       align: 'center' as const,
     }
 
-    // 前4列使用统一的插槽
-    if (index < specialColumnsCount.value) {
+    // 科目列使用统一的插槽，金额列走编辑插槽
+    if (index < subjectColumnCount) {
       column.slots = { default: 'cellSlot' }
     } else {
       column.slots = { default: 'editSlot' }
@@ -630,13 +656,27 @@ const cellStyle: VxeTablePropTypes.CellStyle<any> = ({ row, column }) => {
 const previewBudgetConfig = async () => {
   if (props.mode === 'view' || props.mode === 'edit') {
     // 预览和编辑模式下，从schemeJson中获取数据
+    if (!props.schemeJson) {
+      titleList.value = []
+      tableData.value = []
+      return
+    }
     const info = JSON.parse(props.schemeJson)
     titleList.value = info.titleList || []
     tableData.value = info.tableData || []
   } else {
     titleList.value = []
     tableData.value = []
-    const { status, info } = await previewBudgetConfigApi(props.budgetType)
+    if (
+      props.budgetTemplateId === undefined ||
+      props.budgetTemplateId === null ||
+      props.budgetTemplateId === ''
+    ) {
+      return
+    }
+    const { status, info } = await previewBudgetConfigApi(
+      props.budgetTemplateId
+    )
     if (status) {
       await nextTick()
       titleList.value = info.titleList || []
@@ -646,7 +686,7 @@ const previewBudgetConfig = async () => {
 }
 
 watch(
-  () => props.budgetType,
+  () => props.budgetTemplateId,
   () => {
     previewBudgetConfig()
   },
@@ -903,12 +943,9 @@ const calculateSubtotal = (row: any, column: any, rowIdKey: string) => {
 }
 
 const handleInputChange = (row: any, column: any) => {
-  if (props.budgetType === BudgetTypeEnum.PROJECT) {
-    // 项目多了一列
-    calculateSubtotal(row, column, 'col_3_rowId')
-  }
+  // 按科目列层级汇总：最深父级 → 二级 → 一级合计
+  calculateSubtotal(row, column, 'col_3_rowId')
   calculateSubtotal(row, column, 'col_2_rowId')
-  // 传入col_1_rowId代表计算合计的
   calculateSubtotal(row, column, 'col_1_rowId')
 }
 

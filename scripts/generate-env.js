@@ -6,6 +6,7 @@ const path = require('path')
 const {
   PLATFORM_CONFIG,
   BACKEND_ENVIRONMENTS,
+  AI_ASSISTANT_CONFIG,
   DEFAULT_CONFIG,
 } = require('./env-config')
 
@@ -152,6 +153,36 @@ function generateEnvContent() {
     }
   })
 
+  content += generateAiAssistantEnvContent()
+
+  return content
+}
+
+/**
+ * 生成 AI 助手环境变量
+ * 按 DEFAULT_CONFIG.aiAssistantMode 写入当前地址，另一套以注释保留
+ */
+function generateAiAssistantEnvContent() {
+  const mode = DEFAULT_CONFIG.aiAssistantMode || 'offline'
+  const activeKey = mode === 'online' ? 'online' : 'offline'
+  const inactiveKey = activeKey === 'offline' ? 'online' : 'offline'
+  const modeLabel = activeKey === 'offline' ? '线下' : '线上'
+  const inactiveLabel = inactiveKey === 'offline' ? '线下' : '线上'
+
+  let content = `\n## AI助手地址 (${modeLabel})\n`
+
+  Object.entries(AI_ASSISTANT_CONFIG).forEach(([key, config]) => {
+    const envKey = `AI_ASSISTANT_${camelToUpperSnakeCase(key)}_URL`
+    const activeUrl = config[activeKey] || ''
+    const inactiveUrl = config[inactiveKey] || ''
+
+    content += `# ${config.name}\n`
+    content += `VITE_${envKey} = ${activeUrl}\n`
+    if (inactiveUrl) {
+      content += `# ${inactiveLabel}: VITE_${envKey} = ${inactiveUrl}\n`
+    }
+  })
+
   return content
 }
 
@@ -182,5 +213,6 @@ if (require.main === module) {
 
 module.exports = {
   generateEnvContent,
+  generateAiAssistantEnvContent,
   getLocalIP,
 }

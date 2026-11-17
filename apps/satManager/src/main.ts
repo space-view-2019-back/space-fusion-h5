@@ -17,6 +17,8 @@ import 'vxe-table/lib/style.css'
 
 import { createApp } from 'vue'
 
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
+
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
@@ -30,6 +32,8 @@ import App from './App.vue'
 // 导入vue-cesium
 
 VxeUI.component(VxeTooltip)
+
+exposeAppVersion()
 
 const app = createApp(App)
 

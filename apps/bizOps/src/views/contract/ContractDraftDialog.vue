@@ -70,10 +70,10 @@
 
 <script setup lang="ts">
 import {
-  batchDeleteContractDraftApi,
-  ContractDraftItem,
-  getContractDraftPageApi,
-} from '@bizOps/api/contract'
+  batchDeleteLocalContractDraft,
+  getLocalContractDraftPage,
+  LocalContractDraft,
+} from './utils/contractDraftStorage'
 
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
@@ -89,8 +89,8 @@ const deleteLoading = ref(false)
 const current = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
-const tableData = ref<ContractDraftItem[]>([])
-const selectedRows = ref<ContractDraftItem[]>([])
+const tableData = ref<LocalContractDraft[]>([])
+const selectedRows = ref<LocalContractDraft[]>([])
 
 const searchForm = reactive({
   contractName: '',
@@ -105,21 +105,14 @@ const getDraftList = async (
   if (loading.value && !force) return
   loading.value = true
   try {
-    const params = {
+    const info = getLocalContractDraftPage({
       current: current.value || undefined,
       size: pageSize.value || undefined,
       contractName: searchForm.contractName || undefined,
-    }
-    const { status, info } = await getContractDraftPageApi(params)
-    if (status) {
-      tableData.value = (info.records || []).map((item) => ({
-        ...item,
-        createdAt: item.createdAt || item.createTime || '',
-        updatedAt: item.updatedAt || item.updateTime || '',
-      }))
-      total.value = info.total || 0
-      selectedRows.value = []
-    }
+    })
+    tableData.value = info.records || []
+    total.value = info.total || 0
+    selectedRows.value = []
   } finally {
     loading.value = false
   }
@@ -131,14 +124,7 @@ const handleSearch = async () => {
   await getDraftList()
 }
 
-const handleReset = async () => {
-  if (loading.value) return
-  searchForm.contractName = ''
-  current.value = 1
-  await getDraftList()
-}
-
-const handleEdit = (row: ContractDraftItem) => {
+const handleEdit = (row: LocalContractDraft) => {
   if (!row.contractData) {
     ElMessage.warning('该草稿缺少合同数据，无法编辑')
     return
@@ -159,12 +145,12 @@ const handleEdit = (row: ContractDraftItem) => {
 const handleCheckboxChange = ({
   records,
 }: {
-  records: ContractDraftItem[]
+  records: LocalContractDraft[]
 }) => {
   selectedRows.value = records || []
 }
 
-const executeBatchDelete = async (rows: ContractDraftItem[]) => {
+const executeBatchDelete = async (rows: LocalContractDraft[]) => {
   const ids = rows.map((item) => item.id)
 
   if (!ids.length) {
@@ -174,22 +160,20 @@ const executeBatchDelete = async (rows: ContractDraftItem[]) => {
 
   deleteLoading.value = true
   try {
-    const { status } = await batchDeleteContractDraftApi({ ids })
-    if (status) {
-      ElMessage.success('删除成功')
-      // 当前页被删空时，自动回到上一页，避免看起来“没刷新”
-      if (tableData.value.length && ids.length >= tableData.value.length) {
-        current.value = Math.max(1, current.value - 1)
-      }
-      selectedRows.value = []
-      await getDraftList(true)
+    batchDeleteLocalContractDraft(ids)
+    ElMessage.success('删除成功')
+    // 当前页被删空时，自动回到上一页，避免看起来“没刷新”
+    if (tableData.value.length && ids.length >= tableData.value.length) {
+      current.value = Math.max(1, current.value - 1)
     }
+    selectedRows.value = []
+    await getDraftList(true)
   } finally {
     deleteLoading.value = false
   }
 }
 
-const handleDelete = async (row: ContractDraftItem) => {
+const handleDelete = async (row: LocalContractDraft) => {
   try {
     await ElMessageBox.confirm(
       `确定删除草稿【${row.contractName || row.id}】吗？`,

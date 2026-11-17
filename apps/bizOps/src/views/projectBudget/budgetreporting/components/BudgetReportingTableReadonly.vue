@@ -34,20 +34,16 @@
 
 <script setup lang="ts">
 import {
-  BudgetTypeEnum,
+  BUDGET_AMOUNT_COLUMN_COUNT,
   ConfigTypeEnum,
   DataTypeEnum,
 } from '@bizOps/api/budgetConfig'
 import { useElementSize } from '@vueuse/core'
 import type { VxeGridInstance, VxeTablePropTypes } from 'vxe-table'
 
-import { computed, onMounted, PropType, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 const props = defineProps({
-  budgetType: {
-    type: Number as PropType<BudgetTypeEnum>,
-    required: true,
-  },
   schemeJson: {
     type: String,
     required: true,
@@ -62,14 +58,13 @@ const { height } = useElementSize(containerRef)
 const titleList = ref<any[]>([])
 const tableData = ref<any[]>([])
 
-// 前4列需要特殊渲染
-const specialColumnsCount = computed(() =>
-  props.budgetType === BudgetTypeEnum.PROJECT ? 4 : 3
-)
+const getSubjectColumnCount = (list: any[]) =>
+  Math.max((list?.length || 0) - BUDGET_AMOUNT_COLUMN_COUNT, 0)
 
-// 生成列配置
-const generateColumns = (titleList: any[]) => {
-  return titleList.map((title, index) => {
+// 生成列配置（按 titleList[].columnId 动态渲染）
+const generateColumns = (list: any[]) => {
+  const subjectColumnCount = getSubjectColumnCount(list)
+  return list.map((title, index) => {
     const column: any = {
       field: `col_${title.columnId}`,
       title: title.name,
@@ -78,8 +73,7 @@ const generateColumns = (titleList: any[]) => {
       align: 'center' as const,
     }
 
-    // 前4列使用统一的插槽
-    if (index < specialColumnsCount.value) {
+    if (index < subjectColumnCount) {
       column.slots = { default: 'cellSlot' }
     } else {
       column.slots = { default: 'editSlot' }
@@ -96,29 +90,25 @@ const generateColumns = (titleList: any[]) => {
   })
 }
 
-// 计算合并单元格
-const calculateMergeCellsV2 = (tableData: any[], titleList: any[]): any[] => {
+const calculateMergeCellsV2 = (data: any[], list: any[]): any[] => {
   const merges: any[] = []
-  if (!tableData || tableData.length === 0) return merges
+  if (!data || data.length === 0) return merges
 
-  // 只对前4列（树形结构列）进行合并
-  titleList.forEach((title) => {
+  const subjectColumnCount = getSubjectColumnCount(list)
+
+  list.forEach((title, colIndex) => {
     const columnId = title.columnId
-    const colIndex = titleList.findIndex((t) => t.columnId === columnId)
-    const columnLevel = parseInt(columnId)
+    const columnLevel = parseInt(String(columnId))
 
-    // 第5列及之后不合并
-    if (columnLevel > 4) {
+    if (colIndex >= subjectColumnCount) {
       return
     }
 
-    // 按行遍历，查找连续相同值的行进行合并
     let i = 0
-    while (i < tableData.length) {
-      const row = tableData[i]
+    while (i < data.length) {
+      const row = data[i]
       const cellValue = row[`col_${columnId}`]
 
-      // 如果值为空，跳过
       if (!cellValue) {
         i++
         continue
@@ -127,17 +117,14 @@ const calculateMergeCellsV2 = (tableData: any[], titleList: any[]): any[] => {
       let rowspan = 1
       let j = i + 1
 
-      // 向下查找连续相同值的行
-      while (j < tableData.length) {
-        const nextRow = tableData[j]
+      while (j < data.length) {
+        const nextRow = data[j]
         const nextCellValue = nextRow[`col_${columnId}`]
 
-        // 如果值不同，停止合并
         if (nextCellValue !== cellValue) {
           break
         }
 
-        // 检查前面所有列的值是否也相同（保证在同一个父节点下）
         let sameParent = true
         for (let prevColLevel = 1; prevColLevel < columnLevel; prevColLevel++) {
           const prevColId = prevColLevel.toString()
@@ -147,17 +134,14 @@ const calculateMergeCellsV2 = (tableData: any[], titleList: any[]): any[] => {
           }
         }
 
-        // 如果不在同一个父节点下，停止合并
         if (!sameParent) {
           break
         }
 
-        // 继续合并
         rowspan++
         j++
       }
 
-      // 如果合并的行数大于1，添加合并配置
       if (rowspan > 1) {
         merges.push({
           row: i,
@@ -167,7 +151,6 @@ const calculateMergeCellsV2 = (tableData: any[], titleList: any[]): any[] => {
         })
       }
 
-      // 跳到下一个不同值的位置
       i = j
     }
   })
@@ -175,7 +158,6 @@ const calculateMergeCellsV2 = (tableData: any[], titleList: any[]): any[] => {
   return merges
 }
 
-// 合并单元格配置
 const mergeCells = computed(() => {
   if (!titleList.value || tableData.value.length === 0) {
     return []
@@ -183,7 +165,6 @@ const mergeCells = computed(() => {
   return calculateMergeCellsV2(tableData.value, titleList.value)
 })
 
-// Grid 配置
 const gridOptions = computed(() => {
   if (!titleList.value) {
     return {
@@ -239,7 +220,6 @@ const loadTableData = () => {
 
 onMounted(loadTableData)
 
-// 根据列的 field 获取对应的 dataType
 const getColumnDataType = (field: string): DataTypeEnum | undefined => {
   const columnConfig = gridOptions.value.columns.find(
     (col: any) => col.field === field

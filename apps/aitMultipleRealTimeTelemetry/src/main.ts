@@ -10,6 +10,8 @@ import 'vxe-table/lib/style.css'
 
 import { createApp } from 'vue'
 
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
+
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
@@ -19,6 +21,8 @@ import App from './App.vue'
 import './style/index.scss'
 
 VxeUI.component(VxeTooltip)
+
+exposeAppVersion()
 
 const app = createApp(App)
 app.use(setupPlugins).use(VxeTable).use(autoAnimatePlugin).use(IconsPlugin)

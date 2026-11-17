@@ -33,7 +33,6 @@
             </template>
           </vxe-column>
 
-          <!-- 项目信息字段 -->
           <vxe-column title="项目名称" min-width="200">
             <template #default="{ row }">
               <div class="flex h-full flex-col">
@@ -43,19 +42,6 @@
                   v-if="getDiffValue(row, 'projectName')"
                 >
                   {{ getDiffValue(row, 'projectName') }}
-                </div>
-              </div>
-            </template>
-          </vxe-column>
-          <vxe-column title="项目简称" min-width="150">
-            <template #default="{ row }">
-              <div class="flex h-full flex-col">
-                <div>{{ row.versionData.projectAbbreviation }}</div>
-                <div
-                  class="!text-(--text-placeholder)"
-                  v-if="getDiffValue(row, 'projectAbbreviation')"
-                >
-                  {{ getDiffValue(row, 'projectAbbreviation') }}
                 </div>
               </div>
             </template>
@@ -73,15 +59,64 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="客户名称" min-width="150">
+          <vxe-column title="项目类型" min-width="120">
             <template #default="{ row }">
               <div class="flex h-full flex-col">
-                <div>{{ row.versionData.customerName }}</div>
+                <div>{{ formatProjectType(row.versionData.projectType) }}</div>
                 <div
                   class="!text-(--text-placeholder)"
-                  v-if="getDiffValue(row, 'customerName')"
+                  v-if="getDiffValue(row, 'projectType')"
                 >
-                  {{ getDiffValue(row, 'customerName') }}
+                  {{ formatProjectType(getDiffValue(row, 'projectType')) }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="业务类型" min-width="160">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>
+                  {{ formatBusinessType(row.versionData.businessType) }}
+                </div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'businessType')"
+                >
+                  {{ formatBusinessType(getDiffValue(row, 'businessType')) }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="类型属性" min-width="100">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>
+                  {{ formatProjectTypeAttr(row.versionData.projectTypeAttr) }}
+                </div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'projectTypeAttr')"
+                >
+                  {{
+                    formatProjectTypeAttr(getDiffValue(row, 'projectTypeAttr'))
+                  }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="项目类别" min-width="120">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>
+                  {{ formatProjectCategory(row.versionData.projectCategory) }}
+                </div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'projectCategory')"
+                >
+                  {{
+                    formatProjectCategory(getDiffValue(row, 'projectCategory'))
+                  }}
                 </div>
               </div>
             </template>
@@ -105,26 +140,128 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="编制人" min-width="120">
+          <vxe-column title="承研单位" min-width="150">
             <template #default="{ row }">
               <div class="flex h-full flex-col">
-                <div>
-                  <Tag type="primary" effect="plain" size="small">
-                    {{ getLeaderName(row.versionData.creatorUserId) }}
-                  </Tag>
-                </div>
+                <div>{{ row.versionData.undertakingUnit }}</div>
                 <div
                   class="!text-(--text-placeholder)"
-                  v-if="getDiffValue(row, 'creatorUserId')"
+                  v-if="getDiffValue(row, 'undertakingUnit')"
                 >
-                  <Tag type="info" effect="plain" size="small">
-                    {{ getLeaderName(getDiffValue(row, 'creatorUserId')) }}
-                  </Tag>
+                  {{ getDiffValue(row, 'undertakingUnit') }}
                 </div>
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="开始时间" min-width="150">
+          <vxe-column title="经费渠道" min-width="120">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>{{ row.versionData.fundingChannel }}</div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'fundingChannel')"
+                >
+                  {{ getDiffValue(row, 'fundingChannel') }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="任务来源" min-width="160">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>
+                  {{ formatTaskSourceList(row.versionData.taskSourceList) }}
+                </div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'taskSourceList')"
+                >
+                  {{
+                    formatTaskSourceList(getDiffValue(row, 'taskSourceList'))
+                  }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="经费概算" min-width="120">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>{{ row.versionData.budgetEstimate }}</div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'budgetEstimate')"
+                >
+                  {{ getDiffValue(row, 'budgetEstimate') }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="预计总成本" min-width="120">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>{{ row.versionData.estimatedTotalCost }}</div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'estimatedTotalCost')"
+                >
+                  {{ getDiffValue(row, 'estimatedTotalCost') }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="预留费用" min-width="120">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>{{ row.versionData.reservedCost }}</div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'reservedCost')"
+                >
+                  {{ getDiffValue(row, 'reservedCost') }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="研制开始" min-width="120">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>{{ row.versionData.devStartDate }}</div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'devStartDate')"
+                >
+                  {{ getDiffValue(row, 'devStartDate') }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="研制结束" min-width="120">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>{{ row.versionData.devEndDate }}</div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'devEndDate')"
+                >
+                  {{ getDiffValue(row, 'devEndDate') }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="时长(天)" min-width="100">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>{{ row.versionData.devDurationDays }}</div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'devDurationDays')"
+                >
+                  {{ getDiffValue(row, 'devDurationDays') }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="启动时间" min-width="120">
             <template #default="{ row }">
               <div class="flex h-full flex-col">
                 <div>{{ row.versionData.startTime }}</div>
@@ -137,7 +274,7 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="创建日期" min-width="150">
+          <vxe-column title="创建日期" min-width="120">
             <template #default="{ row }">
               <div class="flex h-full flex-col">
                 <div>{{ row.versionData.creationDate }}</div>
@@ -146,45 +283,6 @@
                   v-if="getDiffValue(row, 'creationDate')"
                 >
                   {{ getDiffValue(row, 'creationDate') }}
-                </div>
-              </div>
-            </template>
-          </vxe-column>
-          <vxe-column title="项目属性" min-width="150">
-            <template #default="{ row }">
-              <div class="flex h-full flex-col">
-                <div>{{ row.versionData.projectAttributes }}</div>
-                <div
-                  class="!text-(--text-placeholder)"
-                  v-if="getDiffValue(row, 'projectAttributes')"
-                >
-                  {{ getDiffValue(row, 'projectAttributes') }}
-                </div>
-              </div>
-            </template>
-          </vxe-column>
-          <vxe-column title="资金来源" min-width="150">
-            <template #default="{ row }">
-              <div class="flex h-full flex-col">
-                <div>{{ row.versionData.fundingSource }}</div>
-                <div
-                  class="!text-(--text-placeholder)"
-                  v-if="getDiffValue(row, 'fundingSource')"
-                >
-                  {{ getDiffValue(row, 'fundingSource') }}
-                </div>
-              </div>
-            </template>
-          </vxe-column>
-          <vxe-column title="预计研制周期" min-width="150">
-            <template #default="{ row }">
-              <div class="flex h-full flex-col">
-                <div>{{ row.versionData.developmentCycle }}</div>
-                <div
-                  class="!text-(--text-placeholder)"
-                  v-if="getDiffValue(row, 'developmentCycle')"
-                >
-                  {{ getDiffValue(row, 'developmentCycle') }}
                 </div>
               </div>
             </template>
@@ -215,15 +313,32 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="项目背景" min-width="200">
+          <vxe-column title="进度安排" min-width="200">
             <template #default="{ row }">
               <div class="flex h-full flex-col">
-                <div>{{ row.versionData.projectBackground }}</div>
+                <div>{{ row.versionData.schedulePlan }}</div>
                 <div
                   class="!text-(--text-placeholder)"
-                  v-if="getDiffValue(row, 'projectBackground')"
+                  v-if="getDiffValue(row, 'schedulePlan')"
                 >
-                  {{ getDiffValue(row, 'projectBackground') }}
+                  {{ getDiffValue(row, 'schedulePlan') }}
+                </div>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="附件明细" min-width="180">
+            <template #default="{ row }">
+              <div class="flex h-full flex-col">
+                <div>
+                  {{ formatAttachmentList(row.versionData.attachmentList) }}
+                </div>
+                <div
+                  class="!text-(--text-placeholder)"
+                  v-if="getDiffValue(row, 'attachmentList')"
+                >
+                  {{
+                    formatAttachmentList(getDiffValue(row, 'attachmentList'))
+                  }}
                 </div>
               </div>
             </template>
@@ -283,6 +398,15 @@ import { Dialog, Pagination, Tag } from '@monorepo/ui'
 
 import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+
+import {
+  formatAttachmentList,
+  formatBusinessType,
+  formatProjectCategory,
+  formatProjectType,
+  formatProjectTypeAttr,
+  formatTaskSourceList,
+} from './projectFieldDisplay'
 
 const userStore = useUserStore()
 

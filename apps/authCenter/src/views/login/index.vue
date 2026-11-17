@@ -183,7 +183,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { clearToken, getToken, saveToken } from '@monorepo/auth'
+import { getToken, saveToken } from '@monorepo/auth'
 import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
 import ShinyText from '@monorepo/ui/components/VueBits/ShinyText/index.vue'
 import {
@@ -249,7 +249,7 @@ let colorbg: any = null
 
 onMounted(async () => {
   // 进入登录页时清除旧 token，防止过期 token 触发无效的 getUserDetail 请求
-  clearToken()
+  // clearToken()
 
   // 检测是否为移动设备
   checkIsMobile()

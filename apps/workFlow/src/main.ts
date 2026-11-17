@@ -12,6 +12,8 @@ import 'vxe-table/lib/style.css'
 
 import { createApp } from 'vue'
 
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
+
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
@@ -19,6 +21,8 @@ import setupPlugins from '@/plugins'
 import '@/styles/index.scss'
 
 import App from './App.vue'
+
+exposeAppVersion()
 
 const app = createApp(App)
 

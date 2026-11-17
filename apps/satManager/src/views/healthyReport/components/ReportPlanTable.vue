@@ -145,7 +145,7 @@ import type { ParamReportQueueDTO } from '@satManager/api/generated/sat-basic/mo
 import { debounce } from 'lodash-es'
 import type { VxeTableInstance } from 'vxe-table'
 
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -288,11 +288,12 @@ const parseQueryCondition = (
   }
 }
 
-const pollingTimer = ref<ReturnType<typeof setInterval> | null>(null)
+let pollingTimer: ReturnType<typeof setInterval> | null = null
+let isUnmounted = false
 const isRequestPaused = ref(false)
 
 const fetchData = async (silent = false) => {
-  if (isRequestPaused.value) return
+  if (isUnmounted || isRequestPaused.value) return
   if (!silent) loading.value = true
   try {
     const res = await paramReoirtApi.paramReportControllerReportListPage({
@@ -301,6 +302,8 @@ const fetchData = async (silent = false) => {
       current: String(pagination.value.current),
       size: String(pagination.value.size),
     })
+    // 页面关闭后异步回调可能仍返回，避免继续写状态/触发后续逻辑
+    if (isUnmounted) return
     if (res.data?.status && res.data?.info) {
       tableData.value = res.data.info.records || []
       pagination.value.total = Number(res.data.info.total || 0)
@@ -316,12 +319,12 @@ const fetchData = async (silent = false) => {
     }
   } catch (error) {
     console.error('获取报表列表失败:', error)
-    if (!silent) {
+    if (!silent && !isUnmounted) {
       tableData.value = []
       pagination.value.total = 0
     }
   } finally {
-    if (!silent) loading.value = false
+    if (!silent && !isUnmounted) loading.value = false
   }
 }
 
@@ -337,20 +340,22 @@ const handlePageSizeChange = (size: number) => {
 }
 
 const startPolling = () => {
+  if (isUnmounted || isRequestPaused.value) return
   stopPolling()
-  pollingTimer.value = setInterval(() => {
+  pollingTimer = setInterval(() => {
     fetchData(true)
   }, 3000)
 }
 
 const stopPolling = () => {
-  if (pollingTimer.value) {
-    clearInterval(pollingTimer.value)
-    pollingTimer.value = null
+  if (pollingTimer) {
+    clearInterval(pollingTimer)
+    pollingTimer = null
   }
 }
 
 const handleRequestPauseChange = (paused: boolean) => {
+  if (isUnmounted) return
   isRequestPaused.value = paused
   if (paused) {
     stopPolling()
@@ -462,6 +467,7 @@ const formatNow = () => {
 watch(
   () => props.searchParams,
   () => {
+    if (isUnmounted || isRequestPaused.value) return
     pagination.value.current = 1
     fetchData()
     startPolling()
@@ -472,6 +478,7 @@ watch(
 watch(
   () => app.containerSize.width,
   debounce(() => {
+    if (isUnmounted) return
     tableRef.value?.recalculate(true)
   }, 100)
 )
@@ -480,13 +487,16 @@ onMounted(async () => {
   if (!userStore.userList.length) {
     await userStore.getUserListAndMap()
   }
+  if (isUnmounted) return
   await fetchData()
+  if (isUnmounted) return
   startPolling()
   eventbus.$on('refreshReportList', fetchData)
   eventbus.$on('reportPlanListRequestPause', handleRequestPauseChange)
 })
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  isUnmounted = true
   stopPolling()
   eventbus.$off('refreshReportList')
   eventbus.$off('reportPlanListRequestPause')

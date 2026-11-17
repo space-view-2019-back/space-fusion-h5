@@ -13,6 +13,8 @@ import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
 
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
+
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
@@ -20,6 +22,8 @@ import App from './App.vue'
 
 // 注册插件
 VxeUI.component(VxeTooltip)
+
+exposeAppVersion()
 
 const app = createApp(App)
 app

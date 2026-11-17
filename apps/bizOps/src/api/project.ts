@@ -3,7 +3,7 @@ import request from '@/utils/request'
 /**
  * 获取模型选择列表
  */
-export function getPlanSelectApi(local: boolean = false) {
+export function getPlanSelectApi(local: boolean = true) {
   return request.post<any[]>('/space-fusion-biz-ops/project/getPlanSelect', {
     local,
   })
@@ -31,7 +31,7 @@ export function updateProjectApi(
  * 获取项目详情
  */
 export function getProjectDetailApi(
-  projectId: string
+  projectId: string | number
 ): Promise<ResponseData<ProjectDetail>> {
   return request.postJson('/space-fusion-biz-ops/project/detail', {
     projectId,
@@ -57,6 +57,20 @@ export function deleteProjectApi(data: {
   return request.postJson('/space-fusion-biz-ops/project/delete', data)
 }
 
+/**
+ * 上传项目附件，返回文件 URL（用于 attachmentList）
+ */
+export function addProjectRemoteFileApi(
+  file: File
+): Promise<ResponseData<string | ProjectAttachmentItem>> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.postFile(
+    '/space-fusion-biz-ops/project/addRemoteFile',
+    formData
+  )
+}
+
 // 分页结果类型
 export interface PageResult<T> {
   records: T[]
@@ -65,90 +79,111 @@ export interface PageResult<T> {
   size: number
 }
 
-// 项目创建请求
+/** 附件明细 */
+export interface ProjectAttachmentItem {
+  id?: number | string
+  fileName: string
+  fileUrl: string
+  fileSize?: number
+}
+
+/** 项目创建/更新公共字段 */
 export interface ProjectCreateRequest {
-  projectName: string // 项目名称
-  projectAbbreviation: string // 项目简称
-  projectNumber: string // 项目编号
-  creatorUserId: string // 创建人用户ID
-  creationDate: string // 创建日期
-  projectAttributes: string // 项目属性
-  fundingSource: string // 资金来源
-  customerName: string // 客户名称
-  establishmentBasis: string // 立项依据
-  projectLeaderId: string // 项目负责人ID
-  developmentCycle: string // 开发周期
-  deliverables: string // 交付物
-  startTime: string // 开始时间
-  projectCategory: string // 项目类别
-  projectBackground: string // 项目背景
-  otherNotes: string // 其他说明
-}
-
-// 项目更新请求
-export interface ProjectUpdateRequest extends ProjectCreateRequest {
-  id: string // 项目ID
-}
-
-// 项目详情
-export interface ProjectDetail extends ProjectCreateRequest {
-  id: string // 项目ID
-  createTime?: string // 创建时间
-  updateTime?: string // 更新时间
-}
-
-// 项目列表项
-export interface ProjectListItem {
-  id: string
+  creationDate?: string
   projectName: string
-  projectAbbreviation: string
   projectNumber: string
-  creatorUserId: string
-  creationDate: string
-  projectAttributes: string
-  fundingSource: string
-  customerName: string
+  projectType: number
+  businessType: number
+  projectTypeAttr: number
   establishmentBasis: string
-  projectLeaderId: string
-  developmentCycle: string
+  taskSourceList: string[]
+  undertakingUnit: string
+  projectLeaderId: string | number
+  fundingChannel: string
+  budgetEstimate: number
+  estimatedTotalCost: number
+  reservedCost?: number | null
+  reservedCostCalc?: number | null
+  devStartDate: string
+  devEndDate: string
+  devDurationDays?: number | null
+  devDurationDaysCalc?: number | null
   deliverables: string
-  startTime: string
-  projectCategory: string
-  projectBackground: string
-  otherNotes: string
-  createTime: string
-  updateTime: string
+  startTime?: string
+  projectCategory: number
+  schedulePlan?: string
+  otherNotes?: string
+  attachmentList?: ProjectAttachmentItem[]
+  nodeVos?: any[]
+}
+
+export interface ProjectUpdateRequest extends ProjectCreateRequest {
+  id: string | number
+}
+
+export interface ProjectDetail extends ProjectCreateRequest {
+  id: string | number
+  projectLeaderName?: string
+  createdAt?: string
+  createdBy?: number | string
+  createdByName?: string
+  updatedAt?: string
+  updatedBy?: number | string
+  updatedByName?: string
+  processId?: string
+  processStatus?: number
+  processLock?: boolean
+  fromSync?: boolean
+  versionId?: string
   [key: string]: any
 }
 
-// 项目列表请求
-export interface ProjectListRequest {
-  current: number // 当前页
-  size: number // 每页大小
-  projectName?: string // 项目名称（可选）
-  projectNumber?: string // 项目编号（可选）
-  projectCategory?: string // 项目类别（可选）
-  customerName?: string // 客户名称（可选）
-  projectQuery?: string // 搜索内容（可选）
-  fromSync?: boolean // 是否从同步获取（可选）
+export interface ProjectListItem {
+  id: string | number
+  projectName: string
+  projectNumber: string
+  projectType?: number
+  businessType?: number
+  projectTypeAttr?: number
+  projectCategory?: number
+  taskSourceList?: string[]
+  undertakingUnit?: string
+  fundingChannel?: string
+  budgetEstimate?: number
+  estimatedTotalCost?: number
+  projectLeaderId?: string | number
+  projectLeaderName?: string
+  devStartDate?: string
+  devEndDate?: string
+  devDurationDays?: number
+  deliverables?: string
+  startTime?: string
+  creationDate?: string
+  schedulePlan?: string
+  otherNotes?: string
+  createdAt?: string
+  updatedAt?: string
+  processId?: string
+  processStatus?: number
+  processLock?: boolean
+  fromSync?: boolean
+  versionId?: string
+  [key: string]: any
 }
 
-// 项目表单数据
-export interface ProjectFormData {
-  id?: string
-  projectName: string
-  projectAbbreviation: string
-  projectNumber: string
-  creatorUserId: string
-  creationDate: string
-  projectAttributes: string
-  fundingSource: string
-  customerName: string
-  establishmentBasis: string
-  projectLeaderId: string
-  developmentCycle: string
-  deliverables: string
-  startTime: string
-  projectBackground: string
-  otherNotes: string
+export interface ProjectListRequest {
+  current: number
+  size: number
+  projectQuery?: string
+  projectType?: number | null
+  businessType?: number | null
+  projectTypeAttr?: number | null
+  projectCategory?: number | null
+  fundingChannel?: string
+  projectLeaderId?: number | string | null
+  fromSync?: boolean
+}
+
+export type ProjectFormData = ProjectCreateRequest & {
+  id?: string | number
 }

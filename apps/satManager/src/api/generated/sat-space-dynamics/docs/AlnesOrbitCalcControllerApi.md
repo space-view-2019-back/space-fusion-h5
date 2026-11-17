@@ -15,6 +15,7 @@ All URIs are relative to *http://10.67.206.11:32101/sat-space-dynamics*
 |[**alnesOrbitCalcControllerListPage**](#alnesorbitcalccontrollerlistpage) | **POST** /alnesOrbitCalc/listPage | |
 |[**alnesOrbitCalcControllerManualCalc**](#alnesorbitcalccontrollermanualcalc) | **POST** /alnesOrbitCalc/manualCalc | |
 |[**alnesOrbitCalcControllerManualEndPlan**](#alnesorbitcalccontrollermanualendplan) | **POST** /alnesOrbitCalc/manualEndPlan | 手动触发圈次出境|
+|[**alnesOrbitCalcControllerOrbitChangeListPage**](#alnesorbitcalccontrollerorbitchangelistpage) | **POST** /alnesOrbitCalc/orbitChangeListPage | 分页查询轨道变化量（日）|
 |[**alnesOrbitCalcControllerOrbitListenExcel**](#alnesorbitcalccontrollerorbitlistenexcel) | **POST** /alnesOrbitCalc/downloadOrbitListenExcel | |
 |[**alnesOrbitCalcControllerTest**](#alnesorbitcalccontrollertest) | **POST** /alnesOrbitCalc/test | |
 |[**alnesOrbitCalcControllerUseCtlData**](#alnesorbitcalccontrollerusectldata) | **POST** /alnesOrbitCalc/useCtlData | |
@@ -557,6 +558,58 @@ const { status, data } = await apiInstance.alnesOrbitCalcControllerManualEndPlan
 ### Return type
 
 **CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **alnesOrbitCalcControllerOrbitChangeListPage**
+> CommonResponsePageBAlnesOrbitChange alnesOrbitCalcControllerOrbitChangeListPage(queryOrbitChangeDTO)
+
+支持按卫星、生成日期范围检索每日首圈轨道变化量
+
+### Example
+
+```typescript
+import {
+    AlnesOrbitCalcControllerApi,
+    Configuration,
+    QueryOrbitChangeDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
+
+let queryOrbitChangeDTO: QueryOrbitChangeDTO; //
+
+const { status, data } = await apiInstance.alnesOrbitCalcControllerOrbitChangeListPage(
+    queryOrbitChangeDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **queryOrbitChangeDTO** | **QueryOrbitChangeDTO**|  | |
+
+
+### Return type
+
+**CommonResponsePageBAlnesOrbitChange**
 
 ### Authorization
 

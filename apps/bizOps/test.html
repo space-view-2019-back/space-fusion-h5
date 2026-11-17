@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>可配置审批流程原型</title>
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --panel: #fff;
+      --line: #e5e6eb;
+      --text: #1d2129;
+      --muted: #86909c;
+      --primary: #165dff;
+      --start: #576a95;
+      --approval: #ff943e;
+      --cc: #3296fa;
+      --condition: #15bc83;
+      --end: #a9b4cd;
+      --danger: #f53f3f;
+      --ok: #00b42a;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --radius: 8px;
+      --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: var(--font); color: var(--text); background: var(--bg); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: flex; flex-direction: column; height: 100%; }
+    .topbar {
+      height: 56px; background: #0f172a; color: #fff; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 20px; flex-shrink: 0;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.02em; }
+    .brand span { color: #94a3b8; font-weight: 400; margin-left: 10px; font-size: 13px; }
+    .tabs { display: flex; gap: 6px; }
+    .tabs button {
+      border: 0; background: transparent; color: #94a3b8; padding: 8px 14px; border-radius: 6px;
+    }
+    .tabs button.active { background: rgba(255,255,255,0.12); color: #fff; }
+    .user-box { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .user-box select {
+      background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 6px; padding: 6px 8px;
+    }
+    .main { flex: 1; min-height: 0; display: flex; }
+    .view { display: none; width: 100%; min-height: 0; }
+    .view.active { display: flex; }
+
+    /* Designer */
+    .side {
+      width: 260px; background: var(--panel); border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .side-hd {
+      padding: 14px 16px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 600;
+    }
+    .side-hd button, .toolbar button, .btn {
+      border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 12px;
+    }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-danger { background: #fff; border-color: #fca5a5; color: var(--danger); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .def-list { overflow: auto; flex: 1; padding: 8px; }
+    .def-item {
+      padding: 12px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; margin-bottom: 6px;
+    }
+    .def-item:hover { background: #f7f8fa; }
+    .def-item.active { background: #e8f3ff; border-color: #bedaff; }
+    .def-item .name { font-weight: 600; margin-bottom: 4px; }
+    .def-item .meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      display: inline-flex; align-items: center; font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: #f2f3f5; color: var(--muted);
+    }
+    .tag.published { background: #e8ffea; color: var(--ok); }
+    .tag.draft { background: #fff7e8; color: #ff7d00; }
+    .canvas-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .toolbar {
+      height: 52px; background: var(--panel); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 8px; padding: 0 16px;
+    }
+    .toolbar .title { font-weight: 600; margin-right: auto; }
+    .canvas {
+      flex: 1; overflow: auto; padding: 24px;
+      position: relative;
+      cursor: grab;
+      background:
+        radial-gradient(circle at 1px 1px, #dfe3ea 1px, transparent 0) 0 0 / 18px 18px,
+        #f7f8fa;
+    }
+    .canvas.panning { cursor: grabbing; user-select: none; }
+    .canvas-stage {
+      display: inline-block;
+      min-width: 100%;
+      padding: 32px 64px 100px;
+      transform-origin: top center;
+    }
+    .tree {
+      display: flex; flex-direction: column; align-items: center;
+      width: max-content; min-width: 100%; margin: 0 auto;
+    }
+    .node-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      width: max-content; max-width: none;
+    }
+    .zoom-bar {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #f7f8fa; border: 1px solid var(--line); border-radius: 8px; padding: 2px;
+    }
+    .zoom-bar button {
+      min-width: 32px; height: 28px; padding: 0 8px; border: 0 !important; background: transparent;
+      border-radius: 6px; font-size: 13px;
+    }
+    .zoom-bar button:hover { background: #e8f3ff; color: var(--primary); }
+    .zoom-bar .zoom-label {
+      min-width: 48px; text-align: center; font-size: 12px; color: var(--muted); user-select: none;
+    }
+    .node-card {
+      width: 220px; border-radius: 8px; background: #fff; box-shadow: var(--shadow);
+      border: 2px solid transparent; overflow: hidden; cursor: pointer; position: relative;
+    }
+    .node-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(22,93,255,.12); }
+    .node-card .hd {
+      color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .node-card.start .hd { background: var(--start); }
+    .node-card.approval .hd { background: var(--approval); }
+    .node-card.cc .hd { background: var(--cc); }
+    .node-card.condition .hd { background: var(--condition); }
+    .node-card.end .hd { background: var(--end); }
+    .node-card .bd { padding: 10px 12px; font-size: 12px; color: #4e5969; min-height: 40px; line-height: 1.5; white-space: pre-line; }
+    .node-card .del {
+      position: absolute; right: -8px; top: -8px; width: 22px; height: 22px; border-radius: 50%;
+      border: 0; background: var(--danger); color: #fff; font-size: 14px; display: none; line-height: 22px; z-index: 3;
+    }
+    .node-card:hover .del { display: block; }
+    .node-card.start .del, .node-card.end .del { display: none !important; }
+    .line { width: 2px; height: 28px; background: #c9cdd4; flex-shrink: 0; }
+    .add-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--primary); color: #fff;
+      font-size: 20px; line-height: 30px; position: relative; z-index: 2; box-shadow: 0 2px 8px rgba(22,93,255,.35);
+    }
+    .add-menu {
+      position: absolute; left: 50%; top: 36px; transform: translateX(-50%);
+      background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+      padding: 8px; display: none; min-width: 148px; z-index: 5;
+    }
+    .add-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .add-wrap.open .add-menu { display: block; }
+    .add-menu button {
+      display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0;
+      background: transparent; padding: 9px 10px; border-radius: 8px; font-size: 13px;
+    }
+    .add-menu button:hover { background: #f2f3f5; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot.approval { background: var(--approval); }
+    .dot.cc { background: var(--cc); }
+    .dot.condition { background: var(--condition); }
+
+    /* 仿钉钉条件路由 —— 必须 max-content，否则多列会被挤成堆叠 */
+    .cond-route {
+      display: flex; flex-direction: column; align-items: center;
+      width: max-content; max-width: none;
+    }
+    .cond-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #b7edce;
+      border-radius: 8px; padding: 8px 12px; box-shadow: var(--shadow); margin-bottom: 4px;
+      width: max-content; max-width: min(90vw, 960px);
+    }
+    .cond-bar .title { color: var(--condition); font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .cond-bar .tip { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .cond-bar .btn-add-br {
+      border: 1px dashed var(--condition); background: #e8ffea; color: #00b42a;
+      border-radius: 6px; padding: 4px 10px; font-size: 12px; white-space: nowrap;
+    }
+    .branches {
+      display: flex; flex-direction: row; flex-wrap: nowrap; gap: 48px; align-items: flex-start;
+      width: max-content; max-width: none; padding: 28px 20px 16px;
+      border: 1px solid #d9f5e7; border-radius: 12px; background: linear-gradient(180deg, #f3fffa, #fff 40%);
+      position: relative; overflow: visible;
+    }
+    .branches::before {
+      content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 2px; background: #c9cdd4;
+    }
+    /* 列宽随嵌套内容撑开，禁止压扁导致与兄弟列重叠 */
+    .branch {
+      display: flex; flex-direction: column; align-items: center;
+      flex: 0 0 auto; width: max-content; min-width: 220px; max-width: none;
+      position: relative; transition: opacity .15s ease; overflow: visible;
+      isolation: isolate;
+    }
+    .branch::before {
+      content: ""; position: absolute; top: -28px; left: 50%; width: 2px; height: 28px; background: #c9cdd4;
+    }
+    .branch.draggable-br { cursor: grab; }
+    .branch.draggable-br:active { cursor: grabbing; }
+    .branch.dragging { opacity: 0.45; }
+    .branch.drag-over-left::after,
+    .branch.drag-over-right::after {
+      content: ""; position: absolute; top: 0; bottom: 40%; width: 3px; background: var(--condition);
+      border-radius: 2px; z-index: 4; box-shadow: 0 0 0 2px rgba(21,188,131,.2);
+    }
+    .branch.drag-over-left::after { left: -8px; }
+    .branch.drag-over-right::after { right: -8px; }
+    .branch-card {
+      width: 220px; box-sizing: border-box; background: #fff; border: 1px solid #b7edce; border-radius: 8px;
+      padding: 10px 12px; cursor: pointer; position: relative; box-shadow: var(--shadow); margin-bottom: 8px;
+      user-select: none; flex-shrink: 0;
+    }
+    .branch-card:hover, .branch-card.active { border-color: var(--condition); box-shadow: 0 0 0 3px rgba(21,188,131,.15); }
+    .branch-card.default { border-color: #e5e6eb; background: #fafafa; cursor: pointer; }
+    .branch-card .prio {
+      font-size: 11px; color: var(--condition); font-weight: 700; margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .branch-card.default .prio { color: var(--muted); }
+    .branch-card .drag-handle {
+      letter-spacing: -1px; color: #c9cdd4; cursor: grab; font-size: 14px; line-height: 1;
+      padding: 2px 4px; border-radius: 4px;
+    }
+    .branch-card .drag-handle:hover { color: var(--condition); background: #e8ffea; }
+    .branch-card .expr {
+      font-size: 13px; color: var(--text); font-weight: 600; line-height: 1.4; word-break: break-all;
+    }
+    .branch-card .hint-edit { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .branch-card .br-del {
+      border: 0; background: transparent; color: #c9cdd4; font-size: 14px; padding: 0 2px; line-height: 1;
+    }
+    .branch-card .br-del:hover { color: var(--danger); }
+    .seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .seg label {
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px; text-align: center;
+      font-size: 12px; cursor: pointer; margin: 0; color: var(--text);
+    }
+    .seg input { display: none; }
+    .seg label:has(input:checked) {
+      border-color: var(--primary); background: #e8f3ff; color: var(--primary); font-weight: 600;
+    }
+    .type-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .type-tabs label {
+      flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+      font-size: 12px; cursor: pointer; margin: 0;
+    }
+    .type-tabs input { display: none; }
+    .type-tabs label:has(input:checked) {
+      border-color: var(--primary); background: #e8f3ff; color: var(--primary); font-weight: 600;
+    }
+    .expr-row {
+      display: grid; grid-template-columns: 1.2fr .9fr 1fr; gap: 8px; align-items: end;
+    }
+    .expr-row .field { margin-bottom: 0; }
+    .auto-tip { font-size: 12px; color: var(--muted); margin-right: 8px; }
+
+    /* Drawer */
+    .drawer-mask {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.28); display: none; z-index: 20;
+    }
+    .drawer-mask.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; width: 380px; height: 100%; background: #fff;
+      box-shadow: -8px 0 24px rgba(0,0,0,0.08); transform: translateX(100%); transition: transform .2s ease;
+      z-index: 21; display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-hd {
+      padding: 16px 18px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .drawer-bd { padding: 16px 18px; overflow: auto; flex: 1; }
+    .drawer-ft { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: #fff;
+    }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .checks { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+    .checks label { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text); margin: 0; }
+    .cond-editor { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* Workbench */
+    .wb { width: 100%; display: flex; min-height: 0; }
+    .wb-side {
+      width: 200px; background: var(--panel); border-right: 1px solid var(--line); padding: 12px; flex-shrink: 0;
+    }
+    .wb-side button {
+      width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 12px; border-radius: 8px;
+      margin-bottom: 4px; color: var(--text);
+    }
+    .wb-side button.active { background: #e8f3ff; color: var(--primary); font-weight: 600; }
+    .wb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .wb-toolbar {
+      height: 52px; background: var(--panel); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; padding: 0 16px; font-weight: 600;
+    }
+    .wb-body { flex: 1; overflow: auto; padding: 16px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+    .panel {
+      background: var(--panel); border-radius: var(--radius); border: 1px solid var(--line); padding: 16px;
+      min-height: 320px;
+    }
+    .panel h3 { margin: 0 0 12px; font-size: 15px; }
+    .list-item {
+      border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 8px; cursor: pointer;
+    }
+    .list-item:hover, .list-item.active { border-color: #bedaff; background: #f7fbff; }
+    .list-item .t { font-weight: 600; margin-bottom: 4px; }
+    .list-item .s { font-size: 12px; color: var(--muted); }
+    .empty { color: var(--muted); font-size: 13px; padding: 24px 0; text-align: center; }
+    .timeline { list-style: none; margin: 0; padding: 0; }
+    .timeline li {
+      position: relative; padding: 0 0 16px 18px; border-left: 2px solid #e5e6eb; margin-left: 6px;
+      font-size: 13px;
+    }
+    .timeline li::before {
+      content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary);
+      position: absolute; left: -6px; top: 4px;
+    }
+    .timeline .when { color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: #1d2129; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 50;
+      display: none; font-size: 13px;
+    }
+    .toast.show { display: block; }
+    .json-box {
+      width: 100%; min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+      border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #f7f8fa;
+    }
+    @media (max-width: 960px) {
+      .wb-body { grid-template-columns: 1fr; }
+      .side { width: 220px; }
+      .drawer { width: min(100vw, 380px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">SpaceFusion 审批流 <span>可配置原型 · localStorage</span></div>
+      <nav class="tabs">
+        <button type="button" data-view="designer" class="active">流程设计</button>
+        <button type="button" data-view="workbench">工作台</button>
+      </nav>
+      <div class="user-box">
+        <span>当前用户</span>
+        <select id="currentUser"></select>
+      </div>
+    </header>
+
+    <div class="main">
+      <!-- Designer -->
+      <section id="view-designer" class="view active">
+        <aside class="side">
+          <div class="side-hd">
+            <span>流程定义</span>
+            <button type="button" class="btn-primary" id="btnNewDef">新建</button>
+          </div>
+          <div class="def-list" id="defList"></div>
+        </aside>
+        <div class="canvas-wrap">
+          <div class="toolbar">
+            <div class="title" id="canvasTitle">请选择或新建流程</div>
+            <div class="zoom-bar" title="画布缩放">
+              <button type="button" id="btnZoomOut" title="缩小">−</button>
+              <span class="zoom-label" id="zoomLabel">100%</span>
+              <button type="button" id="btnZoomIn" title="放大">+</button>
+              <button type="button" id="btnZoomFit" title="自适应画布">适应</button>
+              <button type="button" id="btnZoomReset" title="重置为 100%">1:1</button>
+            </div>
+            <span class="auto-tip">滚轮缩放 · 空白拖拽平移</span>
+            <button type="button" class="btn-primary" id="btnPublish">发布</button>
+            <button type="button" id="btnExportJson">导出</button>
+            <button type="button" class="btn-danger" id="btnDeleteDef">删除</button>
+          </div>
+          <div class="canvas" id="canvas"></div>
+        </div>
+      </section>
+
+      <!-- Workbench -->
+      <section id="view-workbench" class="view">
+        <div class="wb">
+          <aside class="wb-side">
+            <button type="button" data-wb="start" class="active">发起申请</button>
+            <button type="button" data-wb="todo">我的待办</button>
+            <button type="button" data-wb="done">我的已办</button>
+            <button type="button" data-wb="mine">我发起的</button>
+          </aside>
+          <div class="wb-main">
+            <div class="wb-toolbar" id="wbTitle">发起申请</div>
+            <div class="wb-body" id="wbBody"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="drawer-mask" id="drawerMask"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-hd">
+      <span id="drawerTitle">节点配置</span>
+      <button type="button" class="btn-ghost" id="btnCloseDrawer">关闭</button>
+    </div>
+    <div class="drawer-bd" id="drawerBody"></div>
+    <div class="drawer-ft">
+      <button type="button" id="btnCancelDrawer">取消</button>
+      <button type="button" class="btn-primary" id="btnApplyDrawer">保存</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ========== Org Seed ========== */
+    const ORG = {
+      users: [
+        { id: 'u1', name: '张三', roleIds: ['r_staff'], deptId: 'd_sales' },
+        { id: 'u2', name: '李主管', roleIds: ['r_manager'], deptId: 'd_sales' },
+        { id: 'u3', name: '王总监', roleIds: ['r_director'], deptId: 'd_sales' },
+        { id: 'u4', name: '赵财务', roleIds: ['r_finance'], deptId: 'd_finance' },
+        { id: 'u5', name: '钱抄送', roleIds: ['r_staff'], deptId: 'd_finance' },
+      ],
+      roles: [
+        { id: 'r_staff', name: '员工' },
+        { id: 'r_manager', name: '主管' },
+        { id: 'r_director', name: '总监' },
+        { id: 'r_finance', name: '财务' },
+      ],
+      depts: [
+        { id: 'd_sales', name: '销售部' },
+        { id: 'd_finance', name: '财务部' },
+      ],
+    }
+
+    const FIELD_OPTIONS = [
+      { value: 'amount', label: '金额(元)' },
+      { value: 'deptId', label: '所属部门' },
+      { value: 'contractType', label: '合同类型' },
+    ]
+
+    const KEYS = {
+      defs: 'sf_flow_defs',
+      instances: 'sf_flow_instances',
+      session: 'sf_flow_session',
+    }
+
+    /* ========== Utils ========== */
+    const uid = (p = 'n') => `${p}_${Math.random().toString(36).slice(2, 9)}`
+    const now = () => new Date().toISOString()
+    const fmt = (iso) => {
+      if (!iso) return ''
+      const d = new Date(iso)
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast')
+      el.textContent = msg
+      el.classList.add('show')
+      clearTimeout(toast._t)
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200)
+    }
+    function deepClone(o) { return JSON.parse(JSON.stringify(o)) }
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key)
+        return raw ? JSON.parse(raw) : fallback
+      } catch { return fallback }
+    }
+    function save(key, val) { localStorage.setItem(key, JSON.stringify(val)) }
+
+    function userName(id) { return ORG.users.find(u => u.id === id)?.name || id }
+    function roleName(id) { return ORG.roles.find(r => r.id === id)?.name || id }
+    function deptName(id) { return ORG.depts.find(d => d.id === id)?.name || id }
+
+    function resolveAssignees(node) {
+      const type = node.assigneeType || 'user'
+      const ids = node.assigneeIds || []
+      if (type === 'user') return ids
+      if (type === 'role') {
+        return ORG.users.filter(u => u.roleIds.some(r => ids.includes(r))).map(u => u.id)
+      }
+      if (type === 'dept') {
+        return ORG.users.filter(u => ids.includes(u.deptId)).map(u => u.id)
+      }
+      return []
+    }
+
+    function describeAssignees(node) {
+      const type = node.assigneeType || 'user'
+      const ids = node.assigneeIds || []
+      if (!ids.length) return '未设置审批人'
+      if (type === 'user') return '指定人：' + ids.map(userName).join('、')
+      if (type === 'role') return '角色：' + ids.map(roleName).join('、')
+      if (type === 'dept') return '部门：' + ids.map(deptName).join('、')
+      return ''
+    }
+
+    function modeLabel(m) {
+      return ({ or: '或签', and: '会签', sequential: '依次审批' })[m] || m
+    }
+
+    const OP_LABELS = {
+      eq: '等于', neq: '不等于', gt: '大于', gte: '大于等于', lt: '小于', lte: '小于等于',
+    }
+
+    function fieldLabel(field) {
+      return FIELD_OPTIONS.find(f => f.value === field)?.label || field || ''
+    }
+
+    function formatValueDisplay(field, value) {
+      if (field === 'deptId') return deptName(value)
+      if (field === 'contractType') {
+        return ({ sales: '销售合同', purchase: '采购合同' })[value] || value
+      }
+      return value === '' || value == null ? '?' : value
+    }
+
+    function formatExpr(br) {
+      if (!br || br.isDefault) return '其他情况（默认）'
+      const exp = br.expression || {}
+      if (!exp.field) return '点击设置条件'
+      return `${fieldLabel(exp.field)} ${OP_LABELS[exp.op] || exp.op} ${formatValueDisplay(exp.field, exp.value)}`
+    }
+
+    function autoBranchName(br) {
+      if (br.isDefault) return '默认'
+      return formatExpr(br)
+    }
+
+    function touchDef() {
+      const def = currentDef()
+      if (!def) return
+      def.updatedAt = now()
+      persist()
+    }
+
+    /* ========== Default / Seed Tree ========== */
+    function makeEnd() {
+      return { id: uid('end'), type: 'end', name: '结束', child: null }
+    }
+    function makeApproval(partial = {}) {
+      return {
+        id: uid('ap'),
+        type: 'approval',
+        name: partial.name || '审批人',
+        assigneeType: partial.assigneeType || 'user',
+        assigneeIds: partial.assigneeIds || ['u2'],
+        approveMode: partial.approveMode || 'or',
+        child: Object.prototype.hasOwnProperty.call(partial, 'child')
+          ? partial.child
+          : makeEnd(),
+      }
+    }
+    function makeCc(partial = {}) {
+      return {
+        id: uid('cc'),
+        type: 'cc',
+        name: '抄送人',
+        ccIds: partial.ccIds || ['u5'],
+        child: Object.prototype.hasOwnProperty.call(partial, 'child')
+          ? partial.child
+          : makeEnd(),
+      }
+    }
+    function makeCondition() {
+      const high = {
+        id: uid('br'),
+        name: '金额大于 100000',
+        expression: { field: 'amount', op: 'gt', value: 100000 },
+        isDefault: false,
+        child: makeApproval({ name: '总监审批', assigneeIds: ['u3'], approveMode: 'or' }),
+      }
+      high.name = formatExpr(high)
+      return {
+        id: uid('cond'),
+        type: 'condition',
+        name: '条件分支',
+        conditions: [
+          high,
+          {
+            id: uid('br'),
+            name: '其他情况（默认）',
+            expression: { field: '', op: 'eq', value: '' },
+            isDefault: true,
+            child: makeApproval({ name: '主管审批', assigneeIds: ['u2'], approveMode: 'or' }),
+          },
+        ],
+        child: null,
+      }
+    }
+    function makeStartTree() {
+      return {
+        id: uid('start'),
+        type: 'start',
+        name: '发起人',
+        child: makeCondition(),
+      }
+    }
+    function seedDefinition() {
+      const t = now()
+      return {
+        id: uid('def'),
+        key: 'contract_approve',
+        name: '合同审批（示例）',
+        version: 1,
+        status: 'published',
+        nodes: makeStartTree(),
+        createdAt: t,
+        updatedAt: t,
+      }
+    }
+
+    /* ========== Tree Helpers ========== */
+    function findNode(root, id, parent = null) {
+      if (!root) return null
+      if (root.id === id) return { node: root, parent }
+      if (root.type === 'condition' && root.conditions) {
+        for (const br of root.conditions) {
+          const hit = findNode(br.child, id, { kind: 'branch', branch: br, parentNode: root })
+          if (hit) return hit
+        }
+      }
+      if (root.child) {
+        const hit = findNode(root.child, id, { kind: 'child', parentNode: root })
+        if (hit) return hit
+      }
+      return null
+    }
+
+    function insertAfter(root, targetId, newNode) {
+      const hit = findNode(root, targetId)
+      if (!hit) return false
+      const { node } = hit
+      if (node.type === 'condition') return false
+      if (node.type === 'end') return false
+      newNode.child = node.child || makeEnd()
+      node.child = newNode
+      return true
+    }
+
+    function deleteNode(root, targetId) {
+      const hit = findNode(root, targetId)
+      if (!hit || !hit.parent) return false
+      const { node, parent } = hit
+      if (node.type === 'start' || node.type === 'end') return false
+      if (parent.kind === 'child') {
+        parent.parentNode.child = node.child
+        return true
+      }
+      if (parent.kind === 'branch') {
+        parent.branch.child = node.child
+        return true
+      }
+      return false
+    }
+
+    function ensureEnd(node) {
+      if (!node) return makeEnd()
+      if (node.type === 'end') return node
+      if (node.type === 'condition') {
+        node.conditions = (node.conditions || []).map(br => ({
+          ...br,
+          child: ensureEnd(br.child),
+        }))
+        return node
+      }
+      node.child = ensureEnd(node.child)
+      return node
+    }
+
+    /* ========== Engine ========== */
+    function evalExpr(expr, formData) {
+      if (!expr || !expr.field) return false
+      const left = formData[expr.field]
+      const right = expr.value
+      const nLeft = Number(left)
+      const nRight = Number(right)
+      const bothNum = !Number.isNaN(nLeft) && !Number.isNaN(nRight) && String(left) !== '' && String(right) !== ''
+      switch (expr.op) {
+        case 'eq': return String(left) === String(right)
+        case 'neq': return String(left) !== String(right)
+        case 'gt': return bothNum ? nLeft > nRight : false
+        case 'gte': return bothNum ? nLeft >= nRight : false
+        case 'lt': return bothNum ? nLeft < nRight : false
+        case 'lte': return bothNum ? nLeft <= nRight : false
+        default: return false
+      }
+    }
+
+    function pickConditionBranch(node, formData) {
+      const branches = node.conditions || []
+      const normals = branches.filter(b => !b.isDefault)
+      for (const br of normals) {
+        if (evalExpr(br.expression, formData)) return br
+      }
+      return branches.find(b => b.isDefault) || branches[branches.length - 1] || null
+    }
+
+    function createTasksForApproval(instance, node) {
+      const assignees = resolveAssignees(node)
+      const mode = node.approveMode || 'or'
+      const tasks = []
+      if (!assignees.length) {
+        instance.timeline.push({
+          at: now(), text: `节点「${node.name}」无审批人，自动跳过`,
+        })
+        return { tasks, autoSkip: true }
+      }
+      if (mode === 'sequential') {
+        tasks.push({
+          id: uid('task'),
+          nodeId: node.id,
+          nodeName: node.name,
+          assigneeId: assignees[0],
+          status: 'pending',
+          seqIndex: 0,
+          seqAssignees: assignees,
+          mode,
+          createdAt: now(),
+          completedAt: null,
+          comment: '',
+          action: null,
+        })
+      } else {
+        for (const a of assignees) {
+          tasks.push({
+            id: uid('task'),
+            nodeId: node.id,
+            nodeName: node.name,
+            assigneeId: a,
+            status: 'pending',
+            seqIndex: null,
+            seqAssignees: assignees,
+            mode,
+            createdAt: now(),
+            completedAt: null,
+            comment: '',
+            action: null,
+          })
+        }
+      }
+      return { tasks, autoSkip: false }
+    }
+
+    function advanceFrom(instance, def, fromNode) {
+      let next = fromNode?.child || null
+      // if coming from condition node itself, next already chosen
+      while (next) {
+        if (next.type === 'cc') {
+          const names = (next.ccIds || []).map(userName).join('、') || '无'
+          instance.timeline.push({ at: now(), text: `抄送：${next.name} → ${names}` })
+          next = next.child
+          continue
+        }
+        if (next.type === 'condition') {
+          const br = pickConditionBranch(next, instance.formData)
+          instance.timeline.push({
+            at: now(),
+            text: `条件分支「${next.name}」命中：${br ? br.name : '无'}`,
+          })
+          next = br ? br.child : null
+          continue
+        }
+        if (next.type === 'approval') {
+          const { tasks, autoSkip } = createTasksForApproval(instance, next)
+          if (autoSkip) {
+            next = next.child
+            continue
+          }
+          instance.tasks.push(...tasks)
+          instance.currentNodeIds = [next.id]
+          instance.timeline.push({
+            at: now(),
+            text: `到达审批节点「${next.name}」（${modeLabel(next.approveMode)}）`,
+          })
+          return
+        }
+        if (next.type === 'end') {
+          instance.status = 'approved'
+          instance.currentNodeIds = []
+          instance.timeline.push({ at: now(), text: '流程结束：已通过' })
+          return
+        }
+        next = next.child
+      }
+      instance.status = 'approved'
+      instance.currentNodeIds = []
+      instance.timeline.push({ at: now(), text: '流程结束：已通过' })
+    }
+
+    function startInstance(def, formData, starterId, title) {
+      const instance = {
+        id: uid('ins'),
+        definitionId: def.id,
+        definitionKey: def.key,
+        definitionVersion: def.version,
+        title: title || `${def.name}-${fmt(now())}`,
+        formData: { ...formData },
+        status: 'running',
+        currentNodeIds: [],
+        tasks: [],
+        timeline: [
+          { at: now(), text: `${userName(starterId)} 发起流程（v${def.version}）` },
+        ],
+        starterId,
+        createdAt: now(),
+        updatedAt: now(),
+      }
+      // start from root.start.child
+      advanceFrom(instance, def, def.nodes)
+      return instance
+    }
+
+    function findNodeInDef(def, nodeId) {
+      return findNode(def.nodes, nodeId)?.node || null
+    }
+
+    function completeTask(instance, def, taskId, action, comment, operatorId) {
+      if (instance.status !== 'running') return { ok: false, msg: '流程已结束' }
+      const task = instance.tasks.find(t => t.id === taskId)
+      if (!task || task.status !== 'pending') return { ok: false, msg: '任务不存在或已处理' }
+      if (task.assigneeId !== operatorId) return { ok: false, msg: '非当前任务处理人' }
+
+      task.status = 'done'
+      task.action = action
+      task.comment = comment || ''
+      task.completedAt = now()
+      instance.updatedAt = now()
+
+      const node = findNodeInDef(def, task.nodeId)
+      if (!node) return { ok: false, msg: '节点丢失' }
+
+      if (action === 'reject') {
+        instance.status = 'rejected'
+        instance.currentNodeIds = []
+        // cancel other pending on same node
+        instance.tasks.forEach(t => {
+          if (t.nodeId === task.nodeId && t.status === 'pending') {
+            t.status = 'cancelled'
+            t.completedAt = now()
+          }
+        })
+        instance.timeline.push({
+          at: now(),
+          text: `${userName(operatorId)} 驳回「${task.nodeName}」${comment ? '：' + comment : ''}`,
+        })
+        return { ok: true }
+      }
+
+      // approve
+      instance.timeline.push({
+        at: now(),
+        text: `${userName(operatorId)} 同意「${task.nodeName}」${comment ? '：' + comment : ''}`,
+      })
+
+      const mode = task.mode || node.approveMode || 'or'
+      const nodeTasks = instance.tasks.filter(t => t.nodeId === task.nodeId)
+
+      if (mode === 'or') {
+        nodeTasks.forEach(t => {
+          if (t.status === 'pending') {
+            t.status = 'cancelled'
+            t.completedAt = now()
+          }
+        })
+        advanceFrom(instance, def, node)
+        return { ok: true }
+      }
+
+      if (mode === 'and') {
+        const pending = nodeTasks.filter(t => t.status === 'pending')
+        if (pending.length === 0) {
+          advanceFrom(instance, def, node)
+        }
+        return { ok: true }
+      }
+
+      if (mode === 'sequential') {
+        const seq = task.seqAssignees || resolveAssignees(node)
+        const nextIdx = (task.seqIndex || 0) + 1
+        if (nextIdx < seq.length) {
+          instance.tasks.push({
+            id: uid('task'),
+            nodeId: node.id,
+            nodeName: node.name,
+            assigneeId: seq[nextIdx],
+            status: 'pending',
+            seqIndex: nextIdx,
+            seqAssignees: seq,
+            mode: 'sequential',
+            createdAt: now(),
+            completedAt: null,
+            comment: '',
+            action: null,
+          })
+          instance.timeline.push({
+            at: now(),
+            text: `依次审批下一人：${userName(seq[nextIdx])}`,
+          })
+        } else {
+          advanceFrom(instance, def, node)
+        }
+        return { ok: true }
+      }
+
+      return { ok: true }
+    }
+
+    function revokeInstance(instance, operatorId) {
+      if (instance.status !== 'running') return { ok: false, msg: '仅运行中可撤销' }
+      if (instance.starterId !== operatorId) return { ok: false, msg: '仅发起人可撤销' }
+      instance.status = 'revoked'
+      instance.currentNodeIds = []
+      instance.tasks.forEach(t => {
+        if (t.status === 'pending') {
+          t.status = 'cancelled'
+          t.completedAt = now()
+        }
+      })
+      instance.updatedAt = now()
+      instance.timeline.push({ at: now(), text: `${userName(operatorId)} 撤销了流程` })
+      return { ok: true }
+    }
+
+    /* ========== App State ========== */
+    const state = {
+      view: 'designer',
+      wbTab: 'start',
+      defs: [],
+      instances: [],
+      currentUserId: 'u1',
+      selectedDefId: null,
+      selectedNodeId: null,
+      selectedBranchId: null,
+      openAddFor: null,
+      drawerNodeId: null,
+      drawerBranchId: null, // 编辑单个条件分支
+      selectedInstanceId: null,
+      branchDrag: null, // { condNodeId, fromId, moved }
+      zoom: 1,
+    }
+
+    const ZOOM_MIN = 0.4
+    const ZOOM_MAX = 1.6
+    const ZOOM_STEP = 0.1
+
+    function clampZoom(z) {
+      return Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) * 100) / 100
+    }
+
+    function applyZoom() {
+      const stage = document.getElementById('canvasStage')
+      const label = document.getElementById('zoomLabel')
+      if (label) label.textContent = `${Math.round(state.zoom * 100)}%`
+      if (!stage) return
+      // 用 zoom 影响布局尺寸，避免 scale 后卡片视觉堆叠/滚动错位
+      stage.style.zoom = String(state.zoom)
+    }
+
+    function setZoom(z, { silent } = {}) {
+      state.zoom = clampZoom(z)
+      applyZoom()
+      if (!silent) toast(`缩放 ${Math.round(state.zoom * 100)}%`)
+    }
+
+    function zoomBy(delta, { silent = true } = {}) {
+      setZoom(state.zoom + delta, { silent })
+    }
+
+    function isCanvasInteractiveTarget(el) {
+      return !!el.closest(
+        '.node-card, .branch-card, .add-btn, .add-menu, .add-wrap, .cond-bar, .br-del, .drag-handle, button, input, select, textarea, a, .zoom-bar'
+      )
+    }
+
+    function fitZoom() {
+      const canvas = document.getElementById('canvas')
+      const stage = document.getElementById('canvasStage')
+      const tree = stage?.querySelector('.tree')
+      if (!canvas || !stage || !tree) return
+      // 先还原再量真实尺寸
+      stage.style.zoom = '1'
+      const padX = 64
+      const padY = 64
+      const sw = Math.max(tree.scrollWidth, tree.offsetWidth, 1)
+      const sh = Math.max(tree.scrollHeight, tree.offsetHeight, 1)
+      const sx = (canvas.clientWidth - padX) / sw
+      const sy = (canvas.clientHeight - padY) / sh
+      const next = clampZoom(Math.min(sx, sy, 1))
+      state.zoom = next
+      applyZoom()
+      canvas.scrollLeft = Math.max(0, (stage.scrollWidth - canvas.clientWidth) / 2)
+      canvas.scrollTop = 0
+      toast(`已适应 · ${Math.round(state.zoom * 100)}%`)
+    }
+
+    function persist() {
+      save(KEYS.defs, state.defs)
+      save(KEYS.instances, state.instances)
+      save(KEYS.session, {
+        currentUserId: state.currentUserId,
+        selectedDefId: state.selectedDefId,
+        uxVersion: UX_VERSION,
+      })
+    }
+
+    const UX_VERSION = 2
+
+    function initState() {
+      state.instances = load(KEYS.instances, [])
+      const session = load(KEYS.session, {})
+      state.currentUserId = session.currentUserId || 'u1'
+      // UX 大改后重置示例流程，避免旧树结构难用
+      if (session.uxVersion !== UX_VERSION) {
+        state.defs = [seedDefinition()]
+        state.instances = []
+        state.selectedDefId = state.defs[0].id
+        save(KEYS.session, { currentUserId: state.currentUserId, selectedDefId: state.selectedDefId, uxVersion: UX_VERSION })
+        persist()
+        return
+      }
+      state.defs = load(KEYS.defs, null)
+      if (!state.defs || !state.defs.length) {
+        state.defs = [seedDefinition()]
+        persist()
+      }
+      state.selectedDefId = session.selectedDefId || state.defs[0].id
+      if (!state.defs.find(d => d.id === state.selectedDefId)) {
+        state.selectedDefId = state.defs[0]?.id || null
+      }
+    }
+
+    function currentDef() {
+      return state.defs.find(d => d.id === state.selectedDefId) || null
+    }
+
+    /* ========== Render: Shell ========== */
+    function renderUserSelect() {
+      const sel = document.getElementById('currentUser')
+      sel.innerHTML = ORG.users.map(u =>
+        `<option value="${u.id}" ${u.id === state.currentUserId ? 'selected' : ''}>${u.name}（${u.roleIds.map(roleName).join('/')}）</option>`
+      ).join('')
+    }
+
+    function renderDefList() {
+      const box = document.getElementById('defList')
+      box.innerHTML = state.defs.map(d => `
+        <div class="def-item ${d.id === state.selectedDefId ? 'active' : ''}" data-id="${d.id}">
+          <div class="name">${escapeHtml(d.name)}</div>
+          <div class="meta">
+            <span class="tag ${d.status}">${d.status}</span>
+            <span>v${d.version}</span>
+            <span>${escapeHtml(d.key)}</span>
+          </div>
+        </div>
+      `).join('') || '<div class="empty">暂无流程</div>'
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+    }
+
+    function renderCanvas() {
+      const def = currentDef()
+      const title = document.getElementById('canvasTitle')
+      const canvas = document.getElementById('canvas')
+      if (!def) {
+        title.textContent = '请选择或新建流程'
+        canvas.innerHTML = '<div class="empty">暂无选中流程</div>'
+        applyZoom()
+        return
+      }
+      title.textContent = `${def.name} · ${def.status} · v${def.version}`
+      canvas.innerHTML = `<div class="canvas-stage" id="canvasStage"><div class="tree">${renderNodeHtml(def.nodes)}</div></div>`
+      applyZoom()
+    }
+
+    function renderNodeHtml(node) {
+      if (!node) return ''
+      const selected = node.id === state.selectedNodeId && !state.drawerBranchId ? 'selected' : ''
+      const body = nodeBodyText(node)
+      const delBtn = (node.type !== 'start' && node.type !== 'end')
+        ? `<button type="button" class="del" data-del="${node.id}" title="删除">×</button>` : ''
+
+      // 条件路由：钉钉式 — 顶栏 + 多列分支卡片（条件写在卡片上）
+      if (node.type === 'condition') {
+        const branches = node.conditions || []
+        const normals = branches.filter(b => !b.isDefault)
+        const defaults = branches.filter(b => b.isDefault)
+        const ordered = [...normals, ...defaults]
+        let html = `
+          <div class="node-wrap cond-route" data-node="${node.id}">
+            <div class="cond-bar">
+              <span class="title">条件分支</span>
+              <span class="tip">从左到右按优先级匹配 · 拖拽 ⠿ 调整顺序</span>
+              <button type="button" class="btn-add-br" data-add-branch="${node.id}">+ 添加条件</button>
+              <button type="button" class="del" data-del="${node.id}" title="删除整组条件" style="position:static;display:inline-block;width:auto;height:auto;border-radius:6px;padding:2px 8px;font-size:12px;background:#fff;color:var(--danger);border:1px solid #fca5a5;">删除</button>
+            </div>
+            <div class="line"></div>
+            <div class="branches" data-cond-branches="${node.id}">`
+        ordered.forEach((br, idx) => {
+          const prio = br.isDefault ? '默认' : `优先级 ${idx + 1}`
+          const active = state.selectedBranchId === br.id ? 'active' : ''
+          const delBr = br.isDefault ? '' : `<button type="button" class="br-del" data-del-branch="${br.id}" data-cond-node="${node.id}" title="删除此条件">×</button>`
+          const wrapClass = br.isDefault ? 'branch' : 'branch draggable-br'
+          html += `
+            <div class="${wrapClass}" ${br.isDefault ? '' : 'draggable="true"'} data-branch-col="${br.id}" data-cond-node="${node.id}" ${br.isDefault ? 'data-default="1"' : ''}>
+              <div class="branch-card ${br.isDefault ? 'default' : ''} ${active}" data-edit-branch="${br.id}" data-cond-node="${node.id}">
+                <div class="prio">
+                  <span>${br.isDefault ? '' : '<span class="drag-handle" title="拖拽调整优先级">⠿</span>'}${prio}</span>
+                  ${delBr}
+                </div>
+                <div class="expr">${escapeHtml(formatExpr(br))}</div>
+                <div class="hint-edit">${br.isDefault ? '未命中其他条件时走这里（固定在最后）' : '拖拽调序 · 点击设置条件'}</div>
+              </div>
+              <div class="line"></div>
+              ${renderNodeHtml(br.child)}
+            </div>`
+        })
+        html += `</div></div>`
+        return html
+      }
+
+      let html = `
+        <div class="node-wrap" data-node="${node.id}">
+          <div class="node-card ${node.type} ${selected}" data-select="${node.id}">
+            ${delBtn}
+            <div class="hd"><span>${escapeHtml(node.name)}</span><span>${typeLabel(node.type)}</span></div>
+            <div class="bd">${escapeHtml(body)}</div>
+          </div>`
+
+      if (node.type !== 'end') {
+        const open = state.openAddFor === node.id ? 'open' : ''
+        html += `
+          <div class="line"></div>
+          <div class="add-wrap ${open}">
+            <button type="button" class="add-btn" data-add="${node.id}" title="添加节点">+</button>
+            <div class="add-menu">
+              <button type="button" data-add-type="approval" data-after="${node.id}"><i class="dot approval"></i>审批人</button>
+              <button type="button" data-add-type="cc" data-after="${node.id}"><i class="dot cc"></i>抄送人</button>
+              <button type="button" data-add-type="condition" data-after="${node.id}"><i class="dot condition"></i>条件分支</button>
+            </div>
+          </div>
+          <div class="line"></div>
+          ${renderNodeHtml(node.child)}
+        `
+      }
+      html += `</div>`
+      return html
+    }
+
+    function typeLabel(t) {
+      return ({ start: '发起', approval: '审批', cc: '抄送', condition: '条件', end: '结束' })[t] || t
+    }
+
+    function nodeBodyText(node) {
+      if (node.type === 'start') return '谁都可以发起'
+      if (node.type === 'end') return '流程结束'
+      if (node.type === 'cc') {
+        const names = (node.ccIds || []).map(userName).join('、')
+        return names ? `抄送给 ${names}` : '点击设置抄送人'
+      }
+      if (node.type === 'approval') {
+        const people = describeAssignees(node)
+        const mode = modeLabel(node.approveMode || 'or')
+        return `${people}\n方式：${mode}`
+      }
+      return ''
+    }
+
+    /* ========== Drawer ========== */
+    function findBranch(condNodeId, branchId) {
+      const hit = findNode(currentDef()?.nodes, condNodeId)
+      if (!hit || hit.node.type !== 'condition') return null
+      const br = (hit.node.conditions || []).find(b => b.id === branchId)
+      return br ? { condNode: hit.node, branch: br } : null
+    }
+
+    function openDrawer(nodeId) {
+      const def = currentDef()
+      if (!def) return
+      const hit = findNode(def.nodes, nodeId)
+      if (!hit) return
+      // 条件路由本身不弹复杂配置，引导点分支卡片
+      if (hit.node.type === 'condition') {
+        toast('请点击下方绿色「条件卡片」设置条件')
+        state.selectedNodeId = nodeId
+        state.drawerBranchId = null
+        renderCanvas()
+        return
+      }
+      if (hit.node.type === 'end') {
+        toast('结束节点无需配置')
+        return
+      }
+      state.drawerNodeId = nodeId
+      state.drawerBranchId = null
+      state.selectedNodeId = nodeId
+      state.selectedBranchId = null
+      const node = hit.node
+      document.getElementById('drawerTitle').textContent = node.type === 'approval' ? '设置审批人' : node.type === 'cc' ? '设置抄送人' : '节点设置'
+      document.getElementById('drawerBody').innerHTML = drawerFormHtml(node)
+      document.getElementById('drawer').classList.add('open')
+      document.getElementById('drawerMask').classList.add('open')
+      renderCanvas()
+    }
+
+    function openBranchDrawer(condNodeId, branchId) {
+      const found = findBranch(condNodeId, branchId)
+      if (!found) return
+      state.drawerNodeId = condNodeId
+      state.drawerBranchId = branchId
+      state.selectedNodeId = condNodeId
+      state.selectedBranchId = branchId
+      document.getElementById('drawerTitle').textContent = found.branch.isDefault ? '默认分支' : '设置条件'
+      document.getElementById('drawerBody').innerHTML = branchFormHtml(found.branch)
+      document.getElementById('drawer').classList.add('open')
+      document.getElementById('drawerMask').classList.add('open')
+      renderCanvas()
+    }
+
+    function closeDrawer() {
+      state.drawerNodeId = null
+      state.drawerBranchId = null
+      document.getElementById('drawer').classList.remove('open')
+      document.getElementById('drawerMask').classList.remove('open')
+      renderCanvas()
+    }
+
+    function branchFormHtml(br) {
+      if (br.isDefault) {
+        return `
+          <p class="hint">这是兜底分支：上面的条件都不满足时走这里，无需再设条件。</p>
+          <div class="field"><label>显示名称</label><input id="f_br_name" value="${escapeHtml(br.name || '其他情况（默认）')}"/></div>
+        `
+      }
+      const exp = br.expression || { field: 'amount', op: 'gt', value: 0 }
+      return `
+        <p class="hint">一句话条件：字段 + 比较 + 值。保存后直接显示在流程图上。</p>
+        <div class="expr-row" style="margin-bottom:14px">
+          <div class="field">
+            <label>当</label>
+            <select id="f_br_field">
+              ${FIELD_OPTIONS.map(f => `<option value="${f.value}" ${exp.field===f.value?'selected':''}>${f.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>满足</label>
+            <select id="f_br_op">
+              ${Object.entries(OP_LABELS).map(([k,v]) => `<option value="${k}" ${exp.op===k?'selected':''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>值</label>
+            <div id="f_br_value_wrap">${branchValueInputHtml(exp.field, exp.value)}</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>预览</label>
+          <div class="branch-card" style="cursor:default"><div class="expr" id="f_br_preview">${escapeHtml(formatExpr({ ...br, expression: exp }))}</div></div>
+        </div>
+      `
+    }
+
+    function branchValueInputHtml(field, value) {
+      if (field === 'deptId') {
+        return `<select id="f_br_value">${ORG.depts.map(d => `<option value="${d.id}" ${value===d.id?'selected':''}>${escapeHtml(d.name)}</option>`).join('')}</select>`
+      }
+      if (field === 'contractType') {
+        const opts = [{ id: 'sales', name: '销售合同' }, { id: 'purchase', name: '采购合同' }]
+        return `<select id="f_br_value">${opts.map(o => `<option value="${o.id}" ${value===o.id?'selected':''}>${o.name}</option>`).join('')}</select>`
+      }
+      return `<input id="f_br_value" type="number" value="${escapeHtml(value ?? '')}" placeholder="例如 100000"/>`
+    }
+
+    function updateBranchPreview() {
+      const field = document.getElementById('f_br_field')?.value
+      const op = document.getElementById('f_br_op')?.value
+      const valueEl = document.getElementById('f_br_value')
+      if (!field || !op || !valueEl) return
+      const preview = document.getElementById('f_br_preview')
+      if (preview) {
+        preview.textContent = formatExpr({
+          isDefault: false,
+          expression: { field, op, value: coerceValue(valueEl.value) },
+        })
+      }
+    }
+
+    function drawerFormHtml(node) {
+      if (node.type === 'start') {
+        return `<p class="hint">发起人节点固定在流程开头，一般不用改。</p>
+          <div class="field"><label>显示名称</label><input id="f_name" value="${escapeHtml(node.name)}"/></div>`
+      }
+      if (node.type === 'approval') {
+        const mode = node.approveMode || 'or'
+        return `
+          <div class="field"><label>节点名称</label><input id="f_name" value="${escapeHtml(node.name)}"/></div>
+          <div class="field">
+            <label>谁来审批</label>
+            <div class="type-tabs" id="f_assigneeType">
+              <label><input type="radio" name="atype" value="user" ${node.assigneeType==='user'?'checked':''}/>指定人</label>
+              <label><input type="radio" name="atype" value="role" ${node.assigneeType==='role'?'checked':''}/>角色</label>
+              <label><input type="radio" name="atype" value="dept" ${node.assigneeType==='dept'?'checked':''}/>部门</label>
+            </div>
+            <div class="checks" id="f_assignees">${assigneeChecksHtml(node)}</div>
+          </div>
+          <div class="field">
+            <label>多人时怎么过</label>
+            <div class="seg" id="f_mode">
+              <label><input type="radio" name="amode" value="or" ${mode==='or'?'checked':''}/>或签<br><span class="hint">一人同意</span></label>
+              <label><input type="radio" name="amode" value="and" ${mode==='and'?'checked':''}/>会签<br><span class="hint">全部同意</span></label>
+              <label><input type="radio" name="amode" value="sequential" ${mode==='sequential'?'checked':''}/>依次<br><span class="hint">按顺序</span></label>
+            </div>
+          </div>
+        `
+      }
+      if (node.type === 'cc') {
+        return `
+          <div class="field"><label>节点名称</label><input id="f_name" value="${escapeHtml(node.name)}"/></div>
+          <div class="field">
+            <label>抄送给谁（不阻塞流程）</label>
+            <div class="checks">
+              ${ORG.users.map(u => `
+                <label><input type="checkbox" name="cc" value="${u.id}" ${(node.ccIds||[]).includes(u.id)?'checked':''}/> ${escapeHtml(u.name)}</label>
+              `).join('')}
+            </div>
+          </div>
+        `
+      }
+      return ''
+    }
+
+    function assigneeChecksHtml(node) {
+      const type = node.assigneeType || 'user'
+      const ids = node.assigneeIds || []
+      if (type === 'user') {
+        return ORG.users.map(u => `
+          <label><input type="checkbox" name="assignee" value="${u.id}" ${ids.includes(u.id)?'checked':''}/> ${escapeHtml(u.name)}</label>
+        `).join('')
+      }
+      if (type === 'role') {
+        return ORG.roles.map(r => `
+          <label><input type="checkbox" name="assignee" value="${r.id}" ${ids.includes(r.id)?'checked':''}/> ${escapeHtml(r.name)}</label>
+        `).join('')
+      }
+      return ORG.depts.map(d => `
+        <label><input type="checkbox" name="assignee" value="${d.id}" ${ids.includes(d.id)?'checked':''}/> ${escapeHtml(d.name)}</label>
+      `).join('')
+    }
+
+    function applyDrawer() {
+      const def = currentDef()
+      if (!def || !state.drawerNodeId) return
+
+      // 分支条件编辑
+      if (state.drawerBranchId) {
+        const found = findBranch(state.drawerNodeId, state.drawerBranchId)
+        if (!found) return
+        const { branch } = found
+        if (branch.isDefault) {
+          const nameEl = document.getElementById('f_br_name')
+          branch.name = nameEl?.value.trim() || '其他情况（默认）'
+        } else {
+          const field = document.getElementById('f_br_field').value
+          const op = document.getElementById('f_br_op').value
+          const value = coerceValue(document.getElementById('f_br_value').value)
+          branch.expression = { field, op, value }
+          branch.name = formatExpr(branch)
+        }
+        touchDef()
+        closeDrawer()
+        renderAll()
+        toast('条件已更新')
+        return
+      }
+
+      const hit = findNode(def.nodes, state.drawerNodeId)
+      if (!hit) return
+      const node = hit.node
+      const nameEl = document.getElementById('f_name')
+      if (nameEl && !nameEl.disabled) node.name = nameEl.value.trim() || node.name
+
+      if (node.type === 'approval') {
+        node.assigneeType = document.querySelector('input[name="atype"]:checked')?.value || 'user'
+        node.approveMode = document.querySelector('input[name="amode"]:checked')?.value || 'or'
+        node.assigneeIds = [...document.querySelectorAll('input[name="assignee"]:checked')].map(i => i.value)
+      }
+      if (node.type === 'cc') {
+        node.ccIds = [...document.querySelectorAll('input[name="cc"]:checked')].map(i => i.value)
+      }
+      touchDef()
+      closeDrawer()
+      renderAll()
+      toast('已保存')
+    }
+
+    function addConditionBranch(condNodeId) {
+      const hit = findNode(currentDef()?.nodes, condNodeId)
+      if (!hit || hit.node.type !== 'condition') return
+      const br = {
+        id: uid('br'),
+        name: '新条件',
+        isDefault: false,
+        expression: { field: 'amount', op: 'gt', value: 100000 },
+        child: makeApproval({ name: '审批人', assigneeIds: ['u2'] }),
+      }
+      // 插到默认分支之前
+      const list = hit.node.conditions || []
+      const defIdx = list.findIndex(b => b.isDefault)
+      if (defIdx >= 0) list.splice(defIdx, 0, br)
+      else list.push(br)
+      hit.node.conditions = list
+      touchDef()
+      renderAll()
+      openBranchDrawer(condNodeId, br.id)
+    }
+
+    function deleteConditionBranch(condNodeId, branchId) {
+      const hit = findNode(currentDef()?.nodes, condNodeId)
+      if (!hit || hit.node.type !== 'condition') return
+      const br = hit.node.conditions.find(b => b.id === branchId)
+      if (!br || br.isDefault) { toast('默认分支不能删'); return }
+      if ((hit.node.conditions.filter(b => !b.isDefault).length) <= 1) {
+        toast('至少保留一个条件分支')
+        return
+      }
+      hit.node.conditions = hit.node.conditions.filter(b => b.id !== branchId)
+      touchDef()
+      renderAll()
+      toast('已删除条件')
+    }
+
+    /** 拖拽重排条件优先级；默认分支始终置底 */
+    function reorderConditionBranches(condNodeId, fromId, toId, place) {
+      const hit = findNode(currentDef()?.nodes, condNodeId)
+      if (!hit || hit.node.type !== 'condition') return false
+      const list = hit.node.conditions || []
+      const defaults = list.filter(b => b.isDefault)
+      const normals = list.filter(b => !b.isDefault)
+      const fromIdx = normals.findIndex(b => b.id === fromId)
+      if (fromIdx < 0) return false
+      const [item] = normals.splice(fromIdx, 1)
+
+      const toIsDefault = list.some(b => b.id === toId && b.isDefault)
+      if (toIsDefault || !toId) {
+        normals.push(item)
+      } else {
+        let toIdx = normals.findIndex(b => b.id === toId)
+        if (toIdx < 0) {
+          normals.push(item)
+        } else {
+          if (place === 'after') toIdx += 1
+          normals.splice(toIdx, 0, item)
+        }
+      }
+      hit.node.conditions = [...normals, ...defaults]
+      touchDef()
+      return true
+    }
+
+    function clearBranchDragOver() {
+      document.querySelectorAll('.branch.drag-over-left, .branch.drag-over-right').forEach(el => {
+        el.classList.remove('drag-over-left', 'drag-over-right')
+      })
+    }
+
+    function coerceValue(v) {
+      if (v === '') return ''
+      const n = Number(v)
+      return Number.isNaN(n) ? v : n
+    }
+
+    /* ========== Workbench ========== */
+    function renderWorkbench() {
+      const titles = { start: '发起申请', todo: '我的待办', done: '我的已办', mine: '我发起的' }
+      document.getElementById('wbTitle').textContent = titles[state.wbTab]
+      document.querySelectorAll('.wb-side button').forEach(b => {
+        b.classList.toggle('active', b.dataset.wb === state.wbTab)
+      })
+      const body = document.getElementById('wbBody')
+      if (state.wbTab === 'start') body.innerHTML = renderStartPanel()
+      else if (state.wbTab === 'todo') body.innerHTML = renderTodoPanel()
+      else if (state.wbTab === 'done') body.innerHTML = renderDonePanel()
+      else body.innerHTML = renderMinePanel()
+    }
+
+    function publishedDefs() {
+      // latest published per key
+      const map = new Map()
+      state.defs.filter(d => d.status === 'published').forEach(d => {
+        const prev = map.get(d.key)
+        if (!prev || d.version > prev.version) map.set(d.key, d)
+      })
+      return [...map.values()]
+    }
+
+    function renderStartPanel() {
+      const defs = publishedDefs()
+      return `
+        <div class="panel">
+          <h3>选择已发布流程</h3>
+          <div class="field">
+            <label>流程</label>
+            <select id="start_def">
+              ${defs.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (v${d.version})</option>`).join('') || '<option value="">无已发布流程</option>'}
+            </select>
+          </div>
+          <div class="field"><label>标题</label><input id="start_title" placeholder="可选，默认自动生成"/></div>
+          <div class="field"><label>金额(元)</label><input id="start_amount" type="number" value="50000"/></div>
+          <div class="field">
+            <label>所属部门</label>
+            <select id="start_dept">
+              ${ORG.depts.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>合同类型</label>
+            <select id="start_ctype">
+              <option value="sales">销售合同</option>
+              <option value="purchase">采购合同</option>
+            </select>
+          </div>
+          <button type="button" class="btn-primary" id="btnStart">提交发起</button>
+          <p class="hint" style="margin-top:12px">提交后切换到「我的待办」，并用顶栏切换到审批人账号处理。</p>
+        </div>
+        <div class="panel">
+          <h3>说明</h3>
+          <p class="hint">示例流程：金额 &gt; 100000 走总监，否则走主管。可在设计器调整后重新发布。</p>
+          <p class="hint">演示账号：张三(发起) → 李主管 / 王总监(审批) → 钱抄送(抄送)。</p>
+        </div>
+      `
+    }
+
+    function pendingTasksForUser(userId) {
+      const list = []
+      for (const ins of state.instances) {
+        if (ins.status !== 'running') continue
+        for (const t of ins.tasks) {
+          if (t.status === 'pending' && t.assigneeId === userId) {
+            list.push({ instance: ins, task: t })
+          }
+        }
+      }
+      return list.sort((a, b) => (a.task.createdAt < b.task.createdAt ? 1 : -1))
+    }
+
+    function doneTasksForUser(userId) {
+      const list = []
+      for (const ins of state.instances) {
+        for (const t of ins.tasks) {
+          if (t.status === 'done' && t.assigneeId === userId) {
+            list.push({ instance: ins, task: t })
+          }
+        }
+      }
+      return list.sort((a, b) => (a.task.completedAt < b.task.completedAt ? 1 : -1))
+    }
+
+    function renderTodoPanel() {
+      const list = pendingTasksForUser(state.currentUserId)
+      const selected = list.find(x => x.instance.id === state.selectedInstanceId) || list[0]
+      if (selected) state.selectedInstanceId = selected.instance.id
+      return `
+        <div class="panel">
+          <h3>待办列表（${list.length}）</h3>
+          ${list.map(x => `
+            <div class="list-item ${selected && selected.instance.id===x.instance.id && selected.task.id===x.task.id ? 'active':''}"
+                 data-pick-ins="${x.instance.id}" data-pick-task="${x.task.id}">
+              <div class="t">${escapeHtml(x.instance.title)}</div>
+              <div class="s">${escapeHtml(x.task.nodeName)} · ${modeLabel(x.task.mode)} · ${fmt(x.task.createdAt)}</div>
+            </div>
+          `).join('') || '<div class="empty">暂无待办</div>'}
+        </div>
+        <div class="panel">${selected ? renderInstanceDetail(selected.instance, selected.task) : '<div class="empty">选择一条待办</div>'}</div>
+      `
+    }
+
+    function renderDonePanel() {
+      const list = doneTasksForUser(state.currentUserId)
+      const selected = state.instances.find(i => i.id === state.selectedInstanceId) || list[0]?.instance
+      if (selected) state.selectedInstanceId = selected.id
+      return `
+        <div class="panel">
+          <h3>已办（${list.length}）</h3>
+          ${list.map(x => `
+            <div class="list-item ${selected && selected.id===x.instance.id ? 'active':''}" data-pick-ins="${x.instance.id}">
+              <div class="t">${escapeHtml(x.instance.title)}</div>
+              <div class="s">${escapeHtml(x.task.nodeName)} · ${x.task.action==='reject'?'驳回':'同意'} · ${fmt(x.task.completedAt)}</div>
+            </div>
+          `).join('') || '<div class="empty">暂无已办</div>'}
+        </div>
+        <div class="panel">${selected ? renderInstanceDetail(selected, null) : '<div class="empty">选择一条记录</div>'}</div>
+      `
+    }
+
+    function renderMinePanel() {
+      const list = state.instances.filter(i => i.starterId === state.currentUserId)
+        .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+      const selected = list.find(i => i.id === state.selectedInstanceId) || list[0]
+      if (selected) state.selectedInstanceId = selected.id
+      return `
+        <div class="panel">
+          <h3>我发起的（${list.length}）</h3>
+          ${list.map(i => `
+            <div class="list-item ${selected && selected.id===i.id ? 'active':''}" data-pick-ins="${i.id}">
+              <div class="t">${escapeHtml(i.title)}</div>
+              <div class="s">
+                <span class="tag ${i.status==='approved'?'published':''}">${statusLabel(i.status)}</span>
+                · v${i.definitionVersion} · ${fmt(i.createdAt)}
+              </div>
+            </div>
+          `).join('') || '<div class="empty">暂无发起</div>'}
+        </div>
+        <div class="panel">${selected ? renderInstanceDetail(selected, null, true) : '<div class="empty">选择一条记录</div>'}</div>
+      `
+    }
+
+    function statusLabel(s) {
+      return ({ running: '审批中', approved: '已通过', rejected: '已驳回', revoked: '已撤销' })[s] || s
+    }
+
+    function renderInstanceDetail(ins, activeTask, showRevoke = false) {
+      const def = state.defs.find(d => d.id === ins.definitionId)
+      return `
+        <h3>${escapeHtml(ins.title)}</h3>
+        <p class="hint">状态：${statusLabel(ins.status)} · 发起人：${userName(ins.starterId)} · 表单：金额 ${ins.formData.amount} / ${deptName(ins.formData.deptId)} / ${ins.formData.contractType}</p>
+        <h3 style="margin-top:16px">流转时间线</h3>
+        <ul class="timeline">
+          ${ins.timeline.map(t => `<li>${escapeHtml(t.text)}<div class="when">${fmt(t.at)}</div></li>`).join('')}
+        </ul>
+        ${activeTask ? `
+          <div class="field"><label>审批意见</label><textarea id="task_comment" placeholder="可选"></textarea></div>
+          <div class="actions">
+            <button type="button" class="btn-primary" data-act="approve" data-task="${activeTask.id}" data-ins="${ins.id}">同意</button>
+            <button type="button" class="btn-danger" data-act="reject" data-task="${activeTask.id}" data-ins="${ins.id}">驳回</button>
+          </div>
+        ` : ''}
+        ${showRevoke && ins.status === 'running' ? `
+          <div class="actions">
+            <button type="button" class="btn-danger" data-act="revoke" data-ins="${ins.id}">撤销流程</button>
+          </div>
+        ` : ''}
+        <details style="margin-top:16px">
+          <summary class="hint">实例 JSON</summary>
+          <textarea class="json-box" readonly>${escapeHtml(JSON.stringify(ins, null, 2))}</textarea>
+        </details>
+        ${!def ? '<p class="hint">原定义已删除，仅保留实例快照语义。</p>' : ''}
+      `
+    }
+
+    function renderAll() {
+      renderUserSelect()
+      renderDefList()
+      renderCanvas()
+      if (state.view === 'workbench') renderWorkbench()
+    }
+
+    /* ========== Actions ========== */
+    function selectDef(id) {
+      state.selectedDefId = id
+      state.selectedNodeId = null
+      state.openAddFor = null
+      persist()
+      renderAll()
+    }
+
+    function createDef() {
+      const name = prompt('流程名称', '新审批流程')
+      if (!name) return
+      const key = prompt('流程 Key（英文）', 'biz_approve_' + Date.now().toString(36))
+      if (!key) return
+      const t = now()
+      const def = {
+        id: uid('def'),
+        key: key.trim(),
+        name: name.trim(),
+        version: 1,
+        status: 'draft',
+        nodes: {
+          id: uid('start'),
+          type: 'start',
+          name: '发起人',
+          child: makeApproval({ name: '主管审批', assigneeIds: ['u2'] }),
+        },
+        createdAt: t,
+        updatedAt: t,
+      }
+      ensureEnd(def.nodes)
+      state.defs.unshift(def)
+      state.selectedDefId = def.id
+      persist()
+      renderAll()
+      toast('已创建草稿')
+    }
+
+    function saveDraft() {
+      const def = currentDef()
+      if (!def) return
+      def.updatedAt = now()
+      if (def.status === 'published') {
+        // keep published content editable in prototype; optional flip to draft
+      }
+      persist()
+      toast('草稿已保存')
+      renderAll()
+    }
+
+    function publishDef() {
+      const def = currentDef()
+      if (!def) return
+      // validate rough
+      const err = validateTree(def.nodes)
+      if (err) { toast(err); return }
+      if (def.status === 'published') {
+        // new version snapshot: clone as new published version bump
+        def.version += 1
+      } else {
+        def.status = 'published'
+      }
+      def.updatedAt = now()
+      persist()
+      renderAll()
+      toast(`已发布 v${def.version}`)
+    }
+
+    function validateTree(node) {
+      if (!node) return '流程为空'
+      if (node.type === 'approval') {
+        if (!(node.assigneeIds || []).length) return `节点「${node.name}」未配置审批人`
+      }
+      if (node.type === 'condition') {
+        const list = node.conditions || []
+        if (list.length < 2) return `条件节点「${node.name}」至少两个分支`
+        if (!list.some(b => b.isDefault)) return `条件节点「${node.name}」需要默认分支`
+        for (const br of list) {
+          const e = validateTree(br.child)
+          if (e) return e
+        }
+        return null
+      }
+      if (node.child) return validateTree(node.child)
+      if (node.type !== 'end') return `节点「${node.name}」缺少后继`
+      return null
+    }
+
+    function deleteDef() {
+      const def = currentDef()
+      if (!def) return
+      if (!confirm(`删除流程「${def.name}」？`)) return
+      state.defs = state.defs.filter(d => d.id !== def.id)
+      state.selectedDefId = state.defs[0]?.id || null
+      persist()
+      renderAll()
+      toast('已删除')
+    }
+
+    function exportJson() {
+      const def = currentDef()
+      if (!def) return
+      const w = window.open()
+      w.document.write(`<pre>${escapeHtml(JSON.stringify(def, null, 2))}</pre>`)
+    }
+
+    function addNodeAfter(afterId, type) {
+      const def = currentDef()
+      if (!def) return
+      const hit = findNode(def.nodes, afterId)
+      if (!hit || hit.node.type === 'end' || hit.node.type === 'condition') {
+        toast('不能在此位置添加')
+        return
+      }
+
+      if (type === 'condition') {
+        const oldChild = hit.node.child
+        const cond = makeCondition()
+        const defBr = cond.conditions.find(b => b.isDefault) || cond.conditions[1]
+        defBr.child = oldChild || makeEnd()
+        hit.node.child = cond
+        def.updatedAt = now()
+        state.openAddFor = null
+        persist()
+        renderAll()
+        const first = cond.conditions.find(b => !b.isDefault) || cond.conditions[0]
+        if (first) openBranchDrawer(cond.id, first.id)
+        toast('已添加条件分支，请直接改绿色卡片上的条件')
+        return
+      }
+
+      const neu = type === 'cc'
+        ? makeCc({ child: null })
+        : makeApproval({ child: null })
+      if (!insertAfter(def.nodes, afterId, neu)) {
+        toast('添加失败')
+        return
+      }
+      ensureEnd(def.nodes)
+      def.updatedAt = now()
+      state.openAddFor = null
+      persist()
+      renderAll()
+      openDrawer(neu.id)
+    }
+
+    function removeNode(id) {
+      const def = currentDef()
+      if (!def) return
+      if (!deleteNode(def.nodes, id)) { toast('无法删除该节点'); return }
+      ensureEnd(def.nodes)
+      def.updatedAt = now()
+      persist()
+      renderAll()
+      toast('已删除节点')
+    }
+
+    /* ========== Events ========== */
+    function bindEvents() {
+      document.querySelectorAll('.tabs button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view
+          document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b === btn))
+          document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${state.view}`))
+          renderAll()
+        })
+      })
+
+      document.getElementById('currentUser').addEventListener('change', (e) => {
+        state.currentUserId = e.target.value
+        persist()
+        renderAll()
+        toast(`已切换为 ${userName(state.currentUserId)}`)
+      })
+
+      document.getElementById('btnNewDef').addEventListener('click', createDef)
+      document.getElementById('btnPublish').addEventListener('click', publishDef)
+      document.getElementById('btnDeleteDef').addEventListener('click', deleteDef)
+      document.getElementById('btnExportJson').addEventListener('click', exportJson)
+      document.getElementById('btnZoomIn').addEventListener('click', () => zoomBy(ZOOM_STEP))
+      document.getElementById('btnZoomOut').addEventListener('click', () => zoomBy(-ZOOM_STEP))
+      document.getElementById('btnZoomFit').addEventListener('click', fitZoom)
+      document.getElementById('btnZoomReset').addEventListener('click', () => setZoom(1, { silent: true }))
+
+      const canvasEl = document.getElementById('canvas')
+      // 滚轮直接缩放（不滚动页面）
+      canvasEl.addEventListener('wheel', (e) => {
+        e.preventDefault()
+        const step = e.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP
+        // 精细滚动时用更小步进
+        const fine = Math.abs(e.deltaY) < 40 ? step * 0.5 : step
+        zoomBy(fine)
+      }, { passive: false })
+
+      // 空白处按住拖拽平移画布
+      const pan = { active: false, moved: false, x: 0, y: 0, sl: 0, st: 0 }
+      canvasEl.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return
+        if (isCanvasInteractiveTarget(e.target)) return
+        pan.active = true
+        pan.moved = false
+        pan.x = e.clientX
+        pan.y = e.clientY
+        pan.sl = canvasEl.scrollLeft
+        pan.st = canvasEl.scrollTop
+        canvasEl.classList.add('panning')
+        e.preventDefault()
+      })
+      window.addEventListener('mousemove', (e) => {
+        if (!pan.active) return
+        const dx = e.clientX - pan.x
+        const dy = e.clientY - pan.y
+        if (Math.abs(dx) + Math.abs(dy) > 3) pan.moved = true
+        canvasEl.scrollLeft = pan.sl - dx
+        canvasEl.scrollTop = pan.st - dy
+      })
+      window.addEventListener('mouseup', () => {
+        if (!pan.active) return
+        pan.active = false
+        canvasEl.classList.remove('panning')
+        // 拖拽后吞掉一次 click，避免误触
+        if (pan.moved) {
+          state.branchDrag = { ...(state.branchDrag || {}), moved: true, fromId: '', condNodeId: '' }
+          setTimeout(() => { state.branchDrag = null }, 0)
+        }
+      })
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer)
+      document.getElementById('btnCancelDrawer').addEventListener('click', closeDrawer)
+      document.getElementById('btnApplyDrawer').addEventListener('click', applyDrawer)
+      document.getElementById('drawerMask').addEventListener('click', closeDrawer)
+
+      document.getElementById('defList').addEventListener('click', (e) => {
+        const item = e.target.closest('.def-item')
+        if (item) selectDef(item.dataset.id)
+      })
+
+      const canvas = document.getElementById('canvas')
+
+      canvas.addEventListener('dragstart', (e) => {
+        const col = e.target.closest('[data-branch-col]')
+        if (!col || col.dataset.default === '1' || !col.getAttribute('draggable')) return
+        // 从删除按钮开始拖则忽略
+        if (e.target.closest('.br-del')) { e.preventDefault(); return }
+        state.branchDrag = {
+          condNodeId: col.dataset.condNode,
+          fromId: col.dataset.branchCol,
+          moved: false,
+        }
+        col.classList.add('dragging')
+        e.dataTransfer.effectAllowed = 'move'
+        e.dataTransfer.setData('text/plain', col.dataset.branchCol)
+        try {
+          e.dataTransfer.setDragImage(col.querySelector('.branch-card') || col, 40, 20)
+        } catch (_) { /* ignore */ }
+      })
+
+      canvas.addEventListener('dragend', (e) => {
+        const col = e.target.closest('[data-branch-col]')
+        if (col) col.classList.remove('dragging')
+        clearBranchDragOver()
+        // 保留 moved 标记给随后的 click 消费
+        setTimeout(() => {
+          if (state.branchDrag) state.branchDrag = null
+        }, 0)
+      })
+
+      canvas.addEventListener('dragover', (e) => {
+        if (!state.branchDrag) return
+        const col = e.target.closest('[data-branch-col]')
+        if (!col || col.dataset.condNode !== state.branchDrag.condNodeId) return
+        if (col.dataset.branchCol === state.branchDrag.fromId) return
+        e.preventDefault()
+        e.dataTransfer.dropEffect = 'move'
+        clearBranchDragOver()
+        const rect = col.getBoundingClientRect()
+        const place = (e.clientX - rect.left) < rect.width / 2 ? 'before' : 'after'
+        // 默认分支只允许插到它前面
+        if (col.dataset.default === '1') {
+          col.classList.add('drag-over-left')
+        } else {
+          col.classList.add(place === 'before' ? 'drag-over-left' : 'drag-over-right')
+        }
+      })
+
+      canvas.addEventListener('dragleave', (e) => {
+        const col = e.target.closest('[data-branch-col]')
+        if (col) col.classList.remove('drag-over-left', 'drag-over-right')
+      })
+
+      canvas.addEventListener('drop', (e) => {
+        if (!state.branchDrag) return
+        const col = e.target.closest('[data-branch-col]')
+        if (!col || col.dataset.condNode !== state.branchDrag.condNodeId) return
+        e.preventDefault()
+        const fromId = state.branchDrag.fromId
+        const toId = col.dataset.branchCol
+        if (fromId === toId) { clearBranchDragOver(); return }
+        const rect = col.getBoundingClientRect()
+        let place = (e.clientX - rect.left) < rect.width / 2 ? 'before' : 'after'
+        if (col.dataset.default === '1') place = 'before'
+        const ok = reorderConditionBranches(state.branchDrag.condNodeId, fromId, toId, place)
+        state.branchDrag.moved = true
+        clearBranchDragOver()
+        if (ok) {
+          renderAll()
+          toast('优先级已调整')
+        }
+      })
+
+      canvas.addEventListener('click', (e) => {
+        const delBr = e.target.closest('[data-del-branch]')
+        if (delBr) {
+          e.stopPropagation()
+          deleteConditionBranch(delBr.dataset.condNode, delBr.dataset.delBranch)
+          return
+        }
+        const editBr = e.target.closest('[data-edit-branch]')
+        if (editBr) {
+          // 刚拖拽过则不打开编辑
+          if (state.branchDrag?.moved) {
+            state.branchDrag = null
+            return
+          }
+          openBranchDrawer(editBr.dataset.condNode, editBr.dataset.editBranch)
+          return
+        }
+        const addBr = e.target.closest('[data-add-branch]')
+        if (addBr) {
+          addConditionBranch(addBr.dataset.addBranch)
+          return
+        }
+        const del = e.target.closest('[data-del]')
+        if (del) { e.stopPropagation(); removeNode(del.dataset.del); return }
+
+        const addType = e.target.closest('[data-add-type]')
+        if (addType) {
+          addNodeAfter(addType.dataset.after, addType.dataset.addType)
+          return
+        }
+        const addBtn = e.target.closest('[data-add]')
+        if (addBtn) {
+          state.openAddFor = state.openAddFor === addBtn.dataset.add ? null : addBtn.dataset.add
+          renderCanvas()
+          return
+        }
+        const card = e.target.closest('[data-select]')
+        if (card) {
+          openDrawer(card.dataset.select)
+          return
+        }
+        state.openAddFor = null
+        renderCanvas()
+      })
+
+      document.getElementById('drawerBody').addEventListener('change', (e) => {
+        if (e.target.name === 'atype') {
+          const def = currentDef()
+          const hit = findNode(def.nodes, state.drawerNodeId)
+          if (!hit) return
+          hit.node.assigneeType = e.target.value
+          hit.node.assigneeIds = []
+          document.getElementById('f_assignees').innerHTML = assigneeChecksHtml(hit.node)
+          return
+        }
+        if (e.target.id === 'f_br_field') {
+          const wrap = document.getElementById('f_br_value_wrap')
+          if (wrap) wrap.innerHTML = branchValueInputHtml(e.target.value, '')
+          updateBranchPreview()
+          return
+        }
+        if (e.target.id === 'f_br_op' || e.target.id === 'f_br_value') {
+          updateBranchPreview()
+        }
+      })
+
+      document.getElementById('drawerBody').addEventListener('input', (e) => {
+        if (e.target.id === 'f_br_value') updateBranchPreview()
+      })
+
+      document.querySelector('.wb-side').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-wb]')
+        if (!btn) return
+        state.wbTab = btn.dataset.wb
+        state.selectedInstanceId = null
+        renderWorkbench()
+      })
+
+      document.getElementById('wbBody').addEventListener('click', (e) => {
+        if (e.target.id === 'btnStart') {
+          const defId = document.getElementById('start_def').value
+          const def = state.defs.find(d => d.id === defId)
+          if (!def) { toast('请选择已发布流程'); return }
+          const formData = {
+            amount: Number(document.getElementById('start_amount').value || 0),
+            deptId: document.getElementById('start_dept').value,
+            contractType: document.getElementById('start_ctype').value,
+          }
+          const title = document.getElementById('start_title').value.trim()
+          const ins = startInstance(def, formData, state.currentUserId, title)
+          state.instances.unshift(ins)
+          persist()
+          state.wbTab = 'todo'
+          state.selectedInstanceId = ins.id
+          toast('已发起')
+          renderWorkbench()
+          return
+        }
+
+        const pick = e.target.closest('[data-pick-ins]')
+        if (pick) {
+          state.selectedInstanceId = pick.dataset.pickIns
+          renderWorkbench()
+          return
+        }
+
+        const actBtn = e.target.closest('[data-act]')
+        if (!actBtn) return
+        const ins = state.instances.find(i => i.id === actBtn.dataset.ins)
+        if (!ins) return
+        const def = state.defs.find(d => d.id === ins.definitionId)
+
+        if (actBtn.dataset.act === 'revoke') {
+          const r = revokeInstance(ins, state.currentUserId)
+          toast(r.ok ? '已撤销' : r.msg)
+          persist()
+          renderWorkbench()
+          return
+        }
+
+        if (!def) { toast('流程定义缺失'); return }
+        const comment = document.getElementById('task_comment')?.value || ''
+        const r = completeTask(ins, def, actBtn.dataset.task, actBtn.dataset.act === 'reject' ? 'reject' : 'approve', comment, state.currentUserId)
+        toast(r.ok ? (actBtn.dataset.act === 'reject' ? '已驳回' : '已同意') : r.msg)
+        persist()
+        renderWorkbench()
+      })
+    }
+
+    /* ========== Boot ========== */
+    initState()
+    bindEvents()
+    renderAll()
+  </script>
+</body>
+</html>

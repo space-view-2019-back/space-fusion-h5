@@ -121,9 +121,11 @@ export function setupPermission() {
     const permissionStore = usePermissionStore()
 
     if (userStore.userInfo && appStore.menus.length > 0) {
-      // 如果path为/，则跳转到第一个子菜单中
+      // 如果path为/，则跳转到第一个有子菜单的模块
       if (to.path === '/') {
-        const firstPath = appStore.menus[0]?.resources[0]?.path
+        const firstPath = appStore.menus.find(
+          (menu) => menu.resources?.length > 0
+        )?.resources[0]?.path
         if (!firstPath) {
           next({ path: '/404' })
         } else {

@@ -7,12 +7,16 @@ import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
 
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
+
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import setupPlugins from '@/plugins'
 
 import App from './App.vue'
+
+exposeAppVersion()
 
 const app = createApp(App)
 app.use(setupPlugins).use(autoAnimatePlugin).use(IconsPlugin)

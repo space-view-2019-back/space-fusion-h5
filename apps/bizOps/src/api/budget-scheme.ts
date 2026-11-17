@@ -1,4 +1,3 @@
-import { BudgetTypeEnum } from '@bizOps/api/budgetConfig'
 import request from '@bizOps/utils/request'
 
 /**
@@ -47,9 +46,9 @@ export function getBudgetSchemeListApi(data: any) {
 export interface SchemeCreateDTO {
   id?: string
   /**
-   * 预算类型：0 项目  1部门
+   * 预算模板ID（必传）
    */
-  budgetType: BudgetTypeEnum
+  budgetTemplateId: number | string
   /**
    * 审批信息
    */
@@ -147,9 +146,13 @@ export interface BudgetScheme {
    */
   schemeName?: string
   /**
-   * 预算类型：0 项目  1部门
+   * 预算模板ID
    */
-  budgetType?: number
+  budgetTemplateId?: number | string
+  /**
+   * 模板名称
+   */
+  templateName?: string
   /**
    * 项目ID
    */
