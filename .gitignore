@@ -51,3 +51,9 @@ tasks
 # Vite 临时文件
 *.timestamp-*.mjs
 
+
+# === lazy-boss 运行时产物（勿提交；语言/框架相关条目由用户自行配置）===
+.pi/
+.playwright-cli/
+.lazy-boss-db/
+.lazy-boss/oxlint-report.json
