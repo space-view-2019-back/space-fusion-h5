@@ -1,186 +1,202 @@
 <template>
-  <div class="table-container" ref="tableContainer">
-    <vxe-table
-      stripe
-      border="inner"
-      show-overflow
-      show-header-overflow
-      ref="xTable"
-      height="100%"
-      :data="tableData"
-      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
-      :column-config="{ resizable: true }"
-      :loading="tableLoading"
-      :sort-config="{ trigger: 'cell' }"
-      align="center"
-    >
-      <vxe-column type="seq" width="70" fixed="left" title="序号" />
-      <vxe-column field="projectName" title="项目名称" min-width="200" />
-      <vxe-column field="projectNumber" title="项目编号" min-width="150" />
-      <vxe-column field="projectType" title="项目类型" min-width="120">
-        <template #default="{ row }">
-          {{ formatProjectType(row.projectType) }}
-        </template>
-      </vxe-column>
-      <vxe-column field="businessType" title="业务类型" min-width="160">
-        <template #default="{ row }">
-          {{ formatBusinessType(row.businessType) }}
-        </template>
-      </vxe-column>
-      <vxe-column field="projectTypeAttr" title="类型属性" min-width="100">
-        <template #default="{ row }">
-          {{ formatProjectTypeAttr(row.projectTypeAttr) }}
-        </template>
-      </vxe-column>
-      <vxe-column field="projectCategory" title="项目类别" min-width="120">
-        <template #default="{ row }">
-          {{ formatProjectCategory(row.projectCategory) }}
-        </template>
-      </vxe-column>
-      <vxe-column field="undertakingUnit" title="承研单位" min-width="160" />
-      <vxe-column field="fundingChannel" title="经费渠道" min-width="120" />
-      <vxe-column
-        field="budgetEstimate"
-        title="经费概算(万元)"
-        min-width="130"
-      />
-      <vxe-column
-        field="estimatedTotalCost"
-        title="预计总成本(万元)"
-        min-width="140"
-      />
-      <vxe-column field="taskSourceList" title="任务来源" min-width="160">
-        <template #default="{ row }">
-          {{
-            Array.isArray(row.taskSourceList)
-              ? row.taskSourceList.join('、')
-              : row.taskSourceList || '--'
-          }}
-        </template>
-      </vxe-column>
-      <vxe-column field="projectLeaderId" title="项目负责人" min-width="120">
-        <template #default="{ row }">
-          <Tag type="primary" effect="plain">
-            {{ getLeaderName(row.projectLeaderId) }}
-          </Tag>
-        </template>
-      </vxe-column>
-      <vxe-column field="devStartDate" title="研制开始" min-width="120" />
-      <vxe-column field="devEndDate" title="研制结束" min-width="120" />
-      <vxe-column field="devDurationDays" title="时长(天)" min-width="100" />
-      <vxe-column field="startTime" title="启动时间" min-width="120" />
-      <vxe-column field="creationDate" title="创建日期" min-width="120" />
-      <vxe-column field="versionId" title="版本号" min-width="180" />
-      <vxe-column field="updatedAt" title="更新时间" min-width="180" />
-      <vxe-column title="操作" width="250" fixed="right">
-        <template #default="{ row }">
-          <Button
-            type="success"
-            link
-            size="small"
-            @click="handleApprovalDetail(row)"
-            :loading="row.approvalDetailLoading"
-            v-if="row.processId"
+  <div class="table-wrap">
+    <div class="table-panel">
+      <div class="table-container" ref="tableContainer">
+        <vxe-table
+          stripe
+          border="none"
+          show-overflow
+          show-header-overflow
+          ref="xTable"
+          height="100%"
+          :data="tableData"
+          :row-config="{
+            isCurrent: true,
+            isHover: true,
+            useKey: true,
+            keyField: 'id',
+            height: 40,
+          }"
+          :column-config="{ resizable: true }"
+          :scroll-y="{ enabled: true, gt: 0 }"
+          :loading="tableLoading"
+          :sort-config="{ trigger: 'cell' }"
+          align="left"
+          header-align="left"
+          size="mini"
+        >
+          <vxe-column type="seq" width="70" fixed="left" title="序号" />
+          <vxe-column field="projectName" title="项目名称" min-width="200" />
+          <vxe-column field="projectNumber" title="项目编号" min-width="150" />
+          <vxe-column field="projectType" title="项目类型" min-width="120">
+            <template #default="{ row }">
+              {{ formatProjectType(row.projectType) }}
+            </template>
+          </vxe-column>
+          <vxe-column field="businessType" title="业务类型" min-width="160">
+            <template #default="{ row }">
+              {{ formatBusinessType(row.businessType) }}
+            </template>
+          </vxe-column>
+          <vxe-column field="projectTypeAttr" title="类型属性" min-width="100">
+            <template #default="{ row }">
+              {{ formatProjectTypeAttr(row.projectTypeAttr) }}
+            </template>
+          </vxe-column>
+          <vxe-column field="projectCategory" title="项目类别" min-width="120">
+            <template #default="{ row }">
+              {{ formatProjectCategory(row.projectCategory) }}
+            </template>
+          </vxe-column>
+          <vxe-column
+            field="undertakingUnit"
+            title="承研单位"
+            min-width="160"
+          />
+          <vxe-column field="fundingChannel" title="经费渠道" min-width="120" />
+          <vxe-column
+            field="budgetEstimate"
+            title="经费概算(万元)"
+            min-width="130"
+          />
+          <vxe-column
+            field="estimatedTotalCost"
+            title="预计总成本(万元)"
+            min-width="140"
+          />
+          <vxe-column field="taskSourceList" title="任务来源" min-width="160">
+            <template #default="{ row }">
+              {{
+                Array.isArray(row.taskSourceList)
+                  ? row.taskSourceList.join('、')
+                  : row.taskSourceList || '--'
+              }}
+            </template>
+          </vxe-column>
+          <vxe-column
+            field="projectLeaderId"
+            title="项目负责人"
+            min-width="120"
           >
-            审批详情
-          </Button>
-          <Button
-            type="primary"
-            link
-            size="small"
-            @click="handleVersionList(row, VersionTypeEnum.PROJECT_INFO)"
-            :loading="row.versionDetailLoading"
-          >
-            版本列表
-          </Button>
-          <Button
-            type="primary"
-            link
-            @click="handleEdit(row)"
-            :disabled="row.processLock"
-          >
-            编辑
-          </Button>
-          <Button
-            type="danger"
-            link
-            @click="handleDelete(row)"
-            :loading="row.deleteLoading"
-            :disabled="row.processLock"
-          >
-            删除
-          </Button>
-        </template>
-      </vxe-column>
-    </vxe-table>
-  </div>
-  <div class="pagination-container">
-    <Pagination
-      v-model:current-page="current"
-      v-model:page-size="pageSize"
-      :total="total"
-      :page-sizes="[10, 20, 30]"
-      @change="updateTable"
-    />
-  </div>
-
-  <!-- 审批信息对话框 -->
-  <Dialog
-    v-model:visible="approvalInfoDialogVisible"
-    :title="`审批信息（${deleteRowData?.projectName}）`"
-    width="800px"
-    class="approval-info-dialog"
-    :close-on-click-modal="false"
-  >
-    <div class="max-h-[calc(60vh)] overflow-y-auto pl-6">
-      <Form ref="approvalInfoFormRef" :model="configList">
-        <template v-for="(item, index) in configList" :key="item.id">
-          <CustomFormItem
-            showType="dialog"
-            form-type=""
-            :prop="item.required ? `${index}.value` : ''"
-            :label="item.nodeName"
-            :rules="
-              item.required
-                ? [
-                    {
-                      required: true,
-                      message: '请选择',
-                      validator: getValidator(item),
-                    },
-                  ]
-                : []
-            "
-          >
-            <UserSelectSearch
-              :disabled="
-                !(
-                  item.nodeType == NodeType.APPROVER_SINGLE ||
-                  item.nodeType == NodeType.APPROVER_MULTIPLE ||
-                  item.nodeType == NodeType.CC_USER
-                )
-              "
-              v-model="item.value"
-              :options="userStore.userList"
-              :inputFull="true"
-              :userDialogTitle="item.nodeName"
-              :Base="{ userNicknameMap: userStore.idNicknameMap }"
-              @update:model-value="validateField(item, index)"
-            />
-          </CustomFormItem>
-        </template>
-      </Form>
+            <template #default="{ row }">
+              {{ getLeaderName(row.projectLeaderId) || '—' }}
+            </template>
+          </vxe-column>
+          <vxe-column field="devStartDate" title="研制开始" min-width="120" />
+          <vxe-column field="devEndDate" title="研制结束" min-width="120" />
+          <vxe-column
+            field="devDurationDays"
+            title="时长(天)"
+            min-width="100"
+          />
+          <vxe-column field="startTime" title="启动时间" min-width="120" />
+          <vxe-column field="creationDate" title="创建日期" min-width="120" />
+          <vxe-column field="versionId" title="版本号" min-width="180" />
+          <vxe-column field="updatedAt" title="更新时间" min-width="180" />
+          <vxe-column title="操作" width="180" fixed="right" align="center">
+            <template #default="{ row }">
+              <el-button
+                type="success"
+                link
+                size="small"
+                @click="handleApprovalDetail(row)"
+                :loading="row.approvalDetailLoading"
+                v-if="row.processId"
+              >
+                审批详情
+              </el-button>
+              <el-button
+                type="primary"
+                link
+                size="small"
+                @click="handleVersionList(row, VersionTypeEnum.PROJECT_INFO)"
+                :loading="row.versionDetailLoading"
+              >
+                版本列表
+              </el-button>
+              <el-button
+                type="primary"
+                link
+                size="small"
+                @click="handleEdit(row)"
+                :disabled="row.processLock"
+              >
+                编辑
+              </el-button>
+              <el-button
+                type="danger"
+                link
+                size="small"
+                @click="handleDelete(row)"
+                :loading="row.deleteLoading"
+                :disabled="row.processLock"
+              >
+                删除
+              </el-button>
+            </template>
+          </vxe-column>
+        </vxe-table>
+      </div>
     </div>
-    <template #footer>
-      <Button @click="approvalInfoDialogVisible = false" type="primary" link>
-        取消
-      </Button>
-      <Button type="primary" @click="handleConfirmApprovalInfo">确定</Button>
-    </template>
-  </Dialog>
 
-  <ApprovalDetailDialog />
-  <VersionListDialog />
+    <!-- 审批信息对话框 -->
+    <Dialog
+      v-model:visible="approvalInfoDialogVisible"
+      :title="`审批信息（${deleteRowData?.projectName}）`"
+      width="800px"
+      class="approval-info-dialog"
+      :close-on-click-modal="false"
+    >
+      <div class="max-h-[calc(60vh)] overflow-y-auto pl-6">
+        <Form ref="approvalInfoFormRef" :model="configList">
+          <template v-for="(item, index) in configList" :key="item.id">
+            <CustomFormItem
+              showType="dialog"
+              form-type=""
+              :prop="item.required ? `${index}.value` : ''"
+              :label="item.nodeName"
+              :rules="
+                item.required
+                  ? [
+                      {
+                        required: true,
+                        message: '请选择',
+                        validator: getValidator(item),
+                      },
+                    ]
+                  : []
+              "
+            >
+              <UserSelectSearch
+                :disabled="
+                  !(
+                    item.nodeType == NodeType.APPROVER_SINGLE ||
+                    item.nodeType == NodeType.APPROVER_MULTIPLE ||
+                    item.nodeType == NodeType.CC_USER
+                  )
+                "
+                v-model="item.value"
+                :options="userStore.userList"
+                :inputFull="true"
+                :userDialogTitle="item.nodeName"
+                :Base="{ userNicknameMap: userStore.idNicknameMap }"
+                @update:model-value="validateField(item, index)"
+              />
+            </CustomFormItem>
+          </template>
+        </Form>
+      </div>
+      <template #footer>
+        <el-button @click="approvalInfoDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleConfirmApprovalInfo">
+          确定
+        </el-button>
+      </template>
+    </Dialog>
+
+    <ApprovalDetailDialog />
+    <VersionListDialog />
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -202,15 +218,7 @@ import { onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-import {
-  Button,
-  CustomFormItem,
-  Dialog,
-  Form,
-  Pagination,
-  Tag,
-  UserSelectSearch,
-} from '@monorepo/ui'
+import { CustomFormItem, Dialog, Form, UserSelectSearch } from '@monorepo/ui'
 
 import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
@@ -229,8 +237,8 @@ const userStore = useUserStore()
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
 
-const current = ref(1)
-const pageSize = ref(20)
+/** 一次拉取上限，配合虚拟滚动 */
+const LIST_PAGE_SIZE = 10000
 const total = ref(0)
 const searchParams = reactive({
   projectQuery: '',
@@ -258,7 +266,6 @@ onMounted(async () => {
     } else if (typeof val === 'string') {
       searchParams.projectQuery = val
     }
-    current.value = 1
     await updateTable()
   })
   await updateTable()
@@ -278,8 +285,8 @@ const updateTable = async () => {
   tableLoading.value = true
   try {
     const { status, info } = await getProjectListApi({
-      current: current.value,
-      size: pageSize.value,
+      current: 1,
+      size: LIST_PAGE_SIZE,
       projectQuery: searchParams.projectQuery || undefined,
       projectType: searchParams.projectType ?? undefined,
       businessType: searchParams.businessType ?? undefined,
@@ -289,14 +296,32 @@ const updateTable = async () => {
       projectLeaderId: searchParams.projectLeaderId ?? undefined,
     })
     if (status) {
-      tableData.value = info.records
-      total.value = info.total
+      tableData.value = info.records || []
+      total.value = info.total ?? tableData.value.length
+      emitSummary()
     }
   } catch (error) {
     console.error('获取项目列表失败:', error)
   } finally {
     tableLoading.value = false
   }
+}
+
+const emitSummary = () => {
+  const rows = tableData.value || []
+  const budget = rows.reduce(
+    (sum, row) => sum + (Number(row.budgetEstimate) || 0),
+    0
+  )
+  const cost = rows.reduce(
+    (sum, row) => sum + (Number(row.estimatedTotalCost) || 0),
+    0
+  )
+  eventbus.$emit('projectListSummary', {
+    count: total.value,
+    budget: Math.round(budget * 10) / 10,
+    cost: Math.round(cost * 10) / 10,
+  })
 }
 
 const handleApprovalDetail = async (row: any) => {
@@ -517,26 +542,83 @@ const handleConfirmApprovalInfo = async () => {
 </script>
 
 <style lang="scss" scoped>
+.table-wrap {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.table-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 10px;
+}
+
 .table-container {
   flex: 1;
+  min-height: 0;
   overflow: hidden;
-  border-top-left-radius: 8px;
-  border-top-right-radius: 8px;
-  margin-top: 8px;
+  height: 100%;
+  background: transparent;
 }
 
 :deep(.vxe-table--body-wrapper) {
   scrollbar-width: thin !important;
+  background-color: transparent !important;
 }
 
-.pagination-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
-  padding: 8px;
-  background-color: var(--fill-dark);
+:deep(.vxe-table--header-wrapper),
+:deep(.vxe-table--header) {
+  background-color: transparent !important;
+}
+
+:deep(.vxe-table) {
+  font-size: 13px;
+  color: var(--text-primary);
+  background-color: transparent;
+}
+
+:deep(.vxe-header--column) {
+  font-weight: 600;
+  color: var(--text-regular);
+  background: transparent !important;
+}
+
+:deep(.vxe-body--row) {
+  cursor: default;
+  background-color: transparent;
+  color: var(--text-primary);
+}
+
+:deep(.vxe-table--stripe .vxe-body--row.row--stripe) {
+  background-color: transparent;
+}
+
+:deep(.vxe-body--row.row--hover),
+:deep(.vxe-body--row.row--current) {
+  background-color: var(--fill-light) !important;
+}
+
+:deep(.vxe-table--render-default .vxe-body--column) {
+  padding: 0 8px !important;
+  border-bottom-color: var(--border-lighter) !important;
+}
+
+:deep(.vxe-table--render-default .vxe-header--column) {
+  padding: 0 8px !important;
+  border-bottom-color: var(--border-dark) !important;
+}
+
+:deep(.vxe-table--border-line),
+:deep(.vxe-table--header-border-line) {
+  border-color: var(--border-dark) !important;
 }
 
 .approval-info-dialog {

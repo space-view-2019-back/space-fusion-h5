@@ -411,6 +411,8 @@
       <Button @click="dialogFormVisible = false" type="primary">关闭</Button>
     </template>
 
+    <!-- 审批信息弹窗：暂时注释，创建/保存直接提交 -->
+    <!--
     <Dialog
       v-model:visible="approvalInfoDialogVisible"
       title="审批信息"
@@ -467,6 +469,7 @@
         </Button>
       </template>
     </Dialog>
+    -->
   </Dialog>
 </template>
 
@@ -480,9 +483,9 @@ import {
   updateProjectApi,
 } from '@bizOps/api/project'
 import { PROJECT_DICT_LABELS } from '@bizOps/constants/projectEnums'
-import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
-import { useAppStore, useUserStore } from '@common/store'
-import { NodeType } from '@oa/views/H5/enum'
+// import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
+import { useUserStore } from '@common/store'
+// import { NodeType } from '@oa/views/H5/enum'
 import { cloneDeep } from 'lodash-es'
 
 import {
@@ -506,7 +509,7 @@ import {
   Input,
   InputNumber,
   SelectV2,
-  UserSelectSearch,
+  // UserSelectSearch,
 } from '@monorepo/ui'
 
 import { useCustomDictStore } from '@/store'
@@ -514,7 +517,7 @@ import eventbus from '@/utils/eventbus'
 
 const mode = ref<'create' | 'edit' | 'view'>('create')
 
-const appStore = useAppStore()
+// const appStore = useAppStore()
 const userStore = useUserStore()
 const customDictStore = useCustomDictStore()
 
@@ -939,89 +942,72 @@ const handleProjectLeaderIdUpdate = () => {
   }, 100)
 }
 
-const approvalInfoDialogVisible = ref(false)
-const approvalInfoFormRef = ref<FormInstance>()
-const configList = ref<any[]>([])
-
-const getTemplateConfigData = async () => {
-  const { status, info } = await getTemplateConfigApi({
-    templateType: 5,
-    subTemplateType: 502,
-    systemId: appStore.systemId,
-    loginId: userStore.userInfo!.userId,
-  })
-  if (status) {
-    configList.value = info.map((item: any) => {
-      const isMultiple =
-        item.nodeType === NodeType.APPROVER_MULTIPLE ||
-        item.nodeType === NodeType.CC_USER
-      const newItem = {
-        ...item,
-        value: isMultiple ? [] : '',
-      }
-      if (item.handleInfos.length > 0) {
-        const _handleInfos = item.handleInfos.map((e: any) => e.id)
-        newItem.value =
-          _handleInfos.length > 1
-            ? _handleInfos
-            : isMultiple
-              ? _handleInfos
-              : _handleInfos[0]
-      }
-      return newItem
-    })
-  }
-}
-
-const getValidator = (item: any) => {
-  return (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
-    if (
-      item.nodeType === NodeType.APPROVER_MULTIPLE ||
-      item.nodeType === NodeType.CC_USER
-    ) {
-      if (Array.isArray(item.value) && item.value?.length) {
-        callback()
-      } else {
-        callback(new Error('请选择'))
-      }
-    } else {
-      if (item.value) {
-        callback()
-      } else {
-        callback(new Error('请选择'))
-      }
-    }
-  }
-}
-
-const validateField = (item: any, index: number) => {
-  setTimeout(() => {
-    approvalInfoFormRef.value?.validateField(
-      item.required ? `${index}.value` : ''
-    )
-  }, 50)
-}
+// 审批信息弹窗相关逻辑暂时注释
+// const approvalInfoDialogVisible = ref(false)
+// const approvalInfoFormRef = ref<FormInstance>()
+// const configList = ref<any[]>([])
+//
+// const getTemplateConfigData = async () => {
+//   const { status, info } = await getTemplateConfigApi({
+//     templateType: 5,
+//     subTemplateType: 502,
+//     systemId: appStore.systemId,
+//     loginId: userStore.userInfo!.userId,
+//   })
+//   if (status) {
+//     configList.value = info.map((item: any) => {
+//       const isMultiple =
+//         item.nodeType === NodeType.APPROVER_MULTIPLE ||
+//         item.nodeType === NodeType.CC_USER
+//       const newItem = {
+//         ...item,
+//         value: isMultiple ? [] : '',
+//       }
+//       if (item.handleInfos.length > 0) {
+//         const _handleInfos = item.handleInfos.map((e: any) => e.id)
+//         newItem.value =
+//           _handleInfos.length > 1
+//             ? _handleInfos
+//             : isMultiple
+//               ? _handleInfos
+//               : _handleInfos[0]
+//       }
+//       return newItem
+//     })
+//   }
+// }
+//
+// const getValidator = (item: any) => {
+//   return (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+//     if (
+//       item.nodeType === NodeType.APPROVER_MULTIPLE ||
+//       item.nodeType === NodeType.CC_USER
+//     ) {
+//       if (Array.isArray(item.value) && item.value?.length) {
+//         callback()
+//       } else {
+//         callback(new Error('请选择'))
+//       }
+//     } else {
+//       if (item.value) {
+//         callback()
+//       } else {
+//         callback(new Error('请选择'))
+//       }
+//     }
+//   }
+// }
+//
+// const validateField = (item: any, index: number) => {
+//   setTimeout(() => {
+//     approvalInfoFormRef.value?.validateField(
+//       item.required ? `${index}.value` : ''
+//     )
+//   }, 50)
+// }
 
 const loading = ref(false)
 let cloneForm: any = null
-const handleConfirm = async (formEl: FormInstance | undefined) => {
-  if (!formEl) return
-  formEl.validate(async (valid, fields) => {
-    if (valid) {
-      loading.value = true
-      try {
-        approvalInfoDialogVisible.value = true
-        await getTemplateConfigData()
-      } catch (error) {
-        console.error('操作失败:', error)
-      } finally {
-        loading.value = false
-      }
-    } else {
-      console.log('表单验证失败:', fields)
-    }
-  })
-}
 
 const buildSubmitPayload = () => {
   const payload = cloneDeep(form.value)
@@ -1035,48 +1021,81 @@ const buildSubmitPayload = () => {
   return payload
 }
 
-const approvalInfoLoading = ref(false)
-const handleConfirmApprovalInfo = async (formEl: FormInstance | undefined) => {
+/** 表单校验通过后直接创建/保存（跳过审批信息弹窗） */
+const handleConfirm = async (formEl: FormInstance | undefined) => {
   if (!formEl) return
-  formEl.validate(async (valid) => {
-    if (valid) {
-      configList.value.forEach((item: any) => {
-        item.handleInfos = Array.isArray(item.value)
-          ? item.value.map((e: string) => {
-              return {
-                id: e,
-              }
-            })
-          : [{ id: item.value }]
-      })
-
-      cloneForm = buildSubmitPayload()
-      cloneForm.nodeVos = configList.value
-
-      approvalInfoLoading.value = true
-      try {
-        mode.value === 'create' && delete cloneForm.id
-        const { status } =
-          mode.value === 'create'
-            ? await createProjectApi(cloneForm)
-            : await updateProjectApi(cloneForm)
-        if (status) {
-          ElMessage.success(mode.value === 'create' ? '创建成功' : '保存成功')
-          form.value = cloneDeep(baseForm)
-          dialogFormVisible.value = false
-          approvalInfoDialogVisible.value = false
-          mode.value === 'create'
-            ? eventbus.$emit('searchProject')
-            : eventbus.$emit('queryTable')
-        }
-      } catch (error) {
-        console.error('操作失败:', error)
-      } finally {
-        approvalInfoLoading.value = false
+  formEl.validate(async (valid, fields) => {
+    if (!valid) {
+      console.log('表单验证失败:', fields)
+      return
+    }
+    cloneForm = buildSubmitPayload()
+    loading.value = true
+    try {
+      mode.value === 'create' && delete cloneForm.id
+      const { status } =
+        mode.value === 'create'
+          ? await createProjectApi(cloneForm)
+          : await updateProjectApi(cloneForm)
+      if (status) {
+        ElMessage.success(mode.value === 'create' ? '创建成功' : '保存成功')
+        form.value = cloneDeep(baseForm)
+        dialogFormVisible.value = false
+        mode.value === 'create'
+          ? eventbus.$emit('searchProject')
+          : eventbus.$emit('queryTable')
       }
+    } catch (error) {
+      console.error('操作失败:', error)
+    } finally {
+      loading.value = false
     }
   })
 }
+
+// 审批信息弹窗相关逻辑暂时注释
+// const approvalInfoLoading = ref(false)
+// const handleConfirmApprovalInfo = async (formEl: FormInstance | undefined) => {
+//   if (!formEl) return
+//   formEl.validate(async (valid) => {
+//     if (valid) {
+//       configList.value.forEach((item: any) => {
+//         item.handleInfos = Array.isArray(item.value)
+//           ? item.value.map((e: string) => {
+//               return {
+//                 id: e,
+//               }
+//             })
+//           : [{ id: item.value }]
+//       })
+//
+//       cloneForm = buildSubmitPayload()
+//       cloneForm.nodeVos = configList.value
+//
+//       approvalInfoLoading.value = true
+//       try {
+//         mode.value === 'create' && delete cloneForm.id
+//         const { status } =
+//           mode.value === 'create'
+//             ? await createProjectApi(cloneForm)
+//             : await updateProjectApi(cloneForm)
+//         if (status) {
+//           ElMessage.success(mode.value === 'create' ? '创建成功' : '保存成功')
+//           form.value = cloneDeep(baseForm)
+//           dialogFormVisible.value = false
+//           approvalInfoDialogVisible.value = false
+//           mode.value === 'create'
+//             ? eventbus.$emit('searchProject')
+//             : eventbus.$emit('queryTable')
+//         }
+//       } catch (error) {
+//         console.error('操作失败:', error)
+//       } finally {
+//         approvalInfoLoading.value = false
+//       }
+//     }
+//   })
+// }
 
 const fillFormFromDetail = (detail: ProjectFormData) => {
   form.value = {

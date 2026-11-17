@@ -1,7 +1,10 @@
 <template>
-  <div class="contract-list">
+  <div class="page">
     <SearchBar @search="handleSearch" />
-    <ContractTable />
+
+    <div class="table-area">
+      <ContractTable />
+    </div>
     <CreateContractDialog />
     <ContractDraftDialog />
     <DingProcessDialog />
@@ -33,9 +36,22 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.contract-list {
+.page {
   display: flex;
   flex-direction: column;
+  gap: 10px;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.table-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 </style>

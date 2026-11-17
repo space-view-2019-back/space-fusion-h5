@@ -5,9 +5,10 @@
     :close-on-click-modal="false"
     destroy-on-close
     fullscreen
+    body-class="project-version-list-dialog-body"
   >
     <div class="version-list-container">
-      <div class="flex-1">
+      <div class="table-wrap" ref="tableContainer">
         <!-- 表格 -->
         <vxe-table
           stripe
@@ -15,7 +16,7 @@
           show-overflow
           show-header-overflow
           ref="xTable"
-          max-height="100%"
+          :height="tableHeight"
           :data="tableData"
           :row-config="{ isCurrent: true, isHover: true }"
           :column-config="{ resizable: true }"
@@ -391,6 +392,7 @@ import {
   getDataVersionListApi,
   VersionTypeEnum,
 } from '@bizOps/api/data-version'
+import { useElementSize } from '@vueuse/core'
 
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
@@ -414,6 +416,8 @@ const userStore = useUserStore()
 const visible = ref(false)
 const tableLoading = ref(false)
 const xTable = ref()
+const tableContainer = ref<HTMLDivElement>()
+const { height: tableHeight } = useElementSize(tableContainer)
 
 // 分页参数
 const pagination = reactive({
@@ -580,13 +584,33 @@ onBeforeUnmount(() => {
 
 .version-list-container {
   height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  flex: 1;
+
+  .table-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
 
   .pagination-container {
     margin-top: 16px;
     display: flex;
     justify-content: center;
+    flex-shrink: 0;
   }
+}
+</style>
+
+<style lang="scss">
+/* Dialog 内容 teleport 到 body，需非 scoped 才能命中 body-class */
+.project-version-list-dialog-body {
+  height: calc(100vh - 84px) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
 }
 </style>

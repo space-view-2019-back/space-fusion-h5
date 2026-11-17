@@ -1,438 +1,484 @@
 <template>
-  <div class="table-container" ref="tableContainer">
-    <vxe-grid ref="xTable" v-bind="gridOptions">
-      <template #expand_content="{ row }">
-        <div class="expand-content">
-          <div class="expand-header">
-            <h4>合同标的及节点详情</h4>
-          </div>
-          <div class="subjects-container">
-            <div
-              v-if="!row.subjectList || row.subjectList.length === 0"
-              class="no-subjects"
-            >
-              <span>暂无合同标的信息</span>
-            </div>
-            <div
-              v-else
-              v-for="(subject, subjectIndex) in row.subjectList"
-              :key="subject.id || subjectIndex"
-              class="subject-item"
-            >
-              <div class="subject-info">
-                <h5 class="subject-title">
-                  合同标的 {{ Number(subjectIndex) + 1 }}
-                  <span class="subject-desc" v-if="subject.subjectContent">
-                    - {{ subject.subjectContent }}
-                  </span>
-                </h5>
-                <div class="subject-details">
-                  <div class="detail-item">
-                    <span class="label">项目名称：</span>
-                    <span class="value">{{ subject.projectName || '-' }}</span>
-                  </div>
-                  <div class="detail-item">
-                    <span class="label">含税单价：</span>
-                    <span class="value">{{ subject.taxAmount || 0 }} 万</span>
-                  </div>
-                  <div class="detail-item">
-                    <span class="label">税率：</span>
-                    <span class="value">{{ subject.taxRate || 0 }}%</span>
-                  </div>
-                  <div class="detail-item" v-if="subject.quantity">
-                    <span class="label">数量：</span>
-                    <span class="value">{{ subject.quantity }}</span>
-                  </div>
-                </div>
+  <div class="table-wrap">
+    <div class="table-panel">
+      <div class="table-container" ref="tableContainer">
+        <vxe-grid ref="xTable" v-bind="gridOptions">
+          <template #expand_seq="{ rowIndex }">
+            <span class="expand-seq">{{ rowIndex + 1 }}</span>
+          </template>
+          <template #expand_content="{ row }">
+            <div class="expand-content">
+              <div class="expand-header">
+                <span class="expand-badge">条款明细</span>
+                <h4>合同标的及收付节点</h4>
               </div>
-              <div class="nodes-table-container">
-                <div class="nodes-header">
-                  <h5>
-                    {{
-                      row.contractNature === ContractNatureEnum.RECEIVABLE
-                        ? '收款节点'
-                        : '付款节点'
-                    }}
-                  </h5>
-                  <Button
-                    type="success"
-                    plain
-                    size="small"
-                    @click="handleAddNode(row, subject)"
-                  >
-                    添加节点
-                  </Button>
-                </div>
-                <vxe-table
-                  v-if="
-                    subject.subjectNodeList &&
-                    subject.subjectNodeList.length > 0
-                  "
-                  :data="subject.subjectNodeList"
-                  border="full"
-                  :column-config="{ resizable: true }"
-                  :row-config="{ isHover: true }"
-                  align="center"
-                  size="small"
-                  :row-class-name="getNodeRowClassName"
+              <div class="subjects-container">
+                <div
+                  v-if="!row.subjectList || row.subjectList.length === 0"
+                  class="no-subjects"
                 >
-                  <vxe-column field="nodeName" title="节点名称" min-width="220">
-                    <template #default="{ row: node }">
-                      {{ node.nodeName }}
-                      <span
-                        v-if="node.nodeStatus === 'INCOMPLETE'"
-                        class="overdue-tag"
-                      >
-                        (已逾期)
+                  <span>暂无合同标的信息</span>
+                </div>
+                <div
+                  v-else
+                  v-for="(subject, subjectIndex) in row.subjectList"
+                  :key="subject.id || subjectIndex"
+                  class="subject-item"
+                >
+                  <div class="subject-info">
+                    <div class="subject-title-row">
+                      <span class="subject-index">
+                        {{ String(Number(subjectIndex) + 1).padStart(2, '0') }}
                       </span>
-                    </template>
-                  </vxe-column>
-                  <vxe-column
-                    field="plannedDate"
-                    title="计划时间"
-                    min-width="120"
-                    sortable
-                  />
-                  <vxe-column
-                    field="taxNodeAmount"
-                    title="节点含税金额（万）"
-                    min-width="120"
-                    sortable
-                  >
-                    <template #default="{ row: node }">
-                      <span class="amount">
-                        {{ node.taxNodeAmount }}
-                      </span>
-                    </template>
-                  </vxe-column>
-                  <vxe-column
-                    field="actualCompletionDate"
-                    title="实际完成日期"
-                    min-width="120"
-                    sortable
-                  />
-                  <vxe-column
-                    field="invoiceTotal"
-                    title="发票金额（万）"
-                    min-width="120"
-                    sortable
-                    v-if="row.contractNature === ContractNatureEnum.RECEIVABLE"
-                  >
-                    <template #default="{ row: node }">
-                      <span class="amount">
-                        {{ node.invoiceTotal }}
-                      </span>
-                    </template>
-                  </vxe-column>
-                  <vxe-column
-                    field="completeNodeInvoice"
-                    :title="
-                      row.contractNature === ContractNatureEnum.RECEIVABLE
-                        ? '开具足额发票'
-                        : '收到足额发票'
-                    "
-                    min-width="120"
-                  >
-                    <template #default="{ row: node }">
-                      <Tag
-                        :type="node.completeNodeInvoice ? 'success' : 'danger'"
-                        size="small"
-                      >
-                        {{ node.completeNodeInvoice ? '是' : '否' }}
-                      </Tag>
-                    </template>
-                  </vxe-column>
-                  <vxe-column title="收支信息" min-width="260">
-                    <template #header>
-                      <div class="flex flex-col gap-4">
-                        <div>收支信息</div>
-                        <div class="flex">
-                          <div class="w-[120px]">时间</div>
-                          <div class="flex-1">金额（万）</div>
-                        </div>
+                      <h5 class="subject-title">
+                        标的
+                        <span
+                          class="subject-desc"
+                          v-if="subject.subjectContent"
+                        >
+                          {{ subject.subjectContent }}
+                        </span>
+                        <span class="subject-desc" v-else>未命名标的</span>
+                      </h5>
+                    </div>
+                    <div class="subject-details">
+                      <div class="detail-item">
+                        <span class="label">所属项目</span>
+                        <span class="value">
+                          {{ subject.projectName || '-' }}
+                        </span>
                       </div>
-                    </template>
-                    <template #default="{ row: node }">
-                      <div
+                      <div class="detail-item">
+                        <span class="label">含税单价</span>
+                        <span class="value amount">
+                          {{ subject.taxAmount || 0 }}
+                          <em>万</em>
+                        </span>
+                      </div>
+                      <div class="detail-item">
+                        <span class="label">税率</span>
+                        <span class="value">{{ subject.taxRate || 0 }}%</span>
+                      </div>
+                      <div class="detail-item" v-if="subject.quantity">
+                        <span class="label">数量</span>
+                        <span class="value">{{ subject.quantity }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="nodes-table-container">
+                    <div class="nodes-header">
+                      <h5>
+                        {{
+                          row.contractNature === ContractNatureEnum.RECEIVABLE
+                            ? '收款节点'
+                            : '付款节点'
+                        }}
+                      </h5>
+                      <el-button
+                        type="primary"
+                        plain
+                        size="small"
+                        @click="handleAddNode(row, subject)"
+                      >
+                        添加节点
+                      </el-button>
+                    </div>
+                    <vxe-table
+                      v-if="
+                        subject.subjectNodeList &&
+                        subject.subjectNodeList.length > 0
+                      "
+                      :data="subject.subjectNodeList"
+                      border="none"
+                      stripe
+                      :column-config="{ resizable: true }"
+                      :row-config="{ isHover: true }"
+                      align="left"
+                      header-align="left"
+                      size="mini"
+                      :row-class-name="getNodeRowClassName"
+                    >
+                      <vxe-column
+                        field="nodeName"
+                        title="节点名称"
+                        min-width="220"
+                      >
+                        <template #default="{ row: node }">
+                          {{ node.nodeName }}
+                          <span
+                            v-if="node.nodeStatus === 'INCOMPLETE'"
+                            class="overdue-tag"
+                          >
+                            (已逾期)
+                          </span>
+                        </template>
+                      </vxe-column>
+                      <vxe-column
+                        field="plannedDate"
+                        title="计划时间"
+                        min-width="120"
+                        sortable
+                      />
+                      <vxe-column
+                        field="taxNodeAmount"
+                        title="节点含税金额（万）"
+                        min-width="120"
+                        sortable
+                      >
+                        <template #default="{ row: node }">
+                          <span class="amount">
+                            {{ node.taxNodeAmount }}
+                          </span>
+                        </template>
+                      </vxe-column>
+                      <vxe-column
+                        field="actualCompletionDate"
+                        title="实际完成日期"
+                        min-width="120"
+                        sortable
+                      />
+                      <vxe-column
+                        field="invoiceTotal"
+                        title="发票金额（万）"
+                        min-width="120"
+                        sortable
                         v-if="
-                          !node.paymentInfos || node.paymentInfos.length === 0
+                          row.contractNature === ContractNatureEnum.RECEIVABLE
                         "
                       >
-                        <span>暂无收支信息</span>
-                      </div>
-                      <vxe-table
-                        v-else
-                        :data="node.paymentInfos || []"
-                        border="inner"
-                        align="center"
-                        size="small"
-                        :show-header="false"
+                        <template #default="{ row: node }">
+                          <span class="amount">
+                            {{ node.invoiceTotal }}
+                          </span>
+                        </template>
+                      </vxe-column>
+                      <vxe-column
+                        field="completeNodeInvoice"
+                        :title="
+                          row.contractNature === ContractNatureEnum.RECEIVABLE
+                            ? '开具足额发票'
+                            : '收到足额发票'
+                        "
+                        min-width="120"
                       >
-                        <vxe-column field="date" title="时间" width="120" />
-                        <vxe-column
-                          field="amount"
-                          title="金额（万）"
-                          min-width="160"
-                        />
-                      </vxe-table>
-                    </template>
-                  </vxe-column>
-                  <vxe-column
-                    field="taxValidNodeAmount"
-                    title="收入总额"
-                    min-width="120"
-                    sortable
-                    v-if="row.contractNature === ContractNatureEnum.RECEIVABLE"
-                  >
-                    <template #default="{ row: node }">
-                      <span class="amount">
-                        {{ node.taxValidNodeAmount }}
-                      </span>
-                    </template>
-                  </vxe-column>
+                        <template #default="{ row: node }">
+                          <Tag
+                            :type="
+                              node.completeNodeInvoice ? 'success' : 'danger'
+                            "
+                            size="small"
+                          >
+                            {{ node.completeNodeInvoice ? '是' : '否' }}
+                          </Tag>
+                        </template>
+                      </vxe-column>
+                      <vxe-column title="收支信息" min-width="240">
+                        <template #header>
+                          <div class="payment-info-header">
+                            <span class="w-[120px]">时间</span>
+                            <span class="flex-1">金额（万）</span>
+                          </div>
+                        </template>
+                        <template #default="{ row: node }">
+                          <div
+                            v-if="
+                              !node.paymentInfos ||
+                              node.paymentInfos.length === 0
+                            "
+                            class="payment-empty"
+                          >
+                            —
+                          </div>
+                          <div v-else class="payment-list">
+                            <div
+                              v-for="(item, idx) in node.paymentInfos"
+                              :key="idx"
+                              class="payment-row"
+                            >
+                              <span class="payment-date">{{ item.date }}</span>
+                              <span class="payment-amount amount">
+                                {{ item.amount }}
+                              </span>
+                            </div>
+                          </div>
+                        </template>
+                      </vxe-column>
+                      <vxe-column
+                        field="taxValidNodeAmount"
+                        title="收入总额"
+                        min-width="120"
+                        sortable
+                        v-if="
+                          row.contractNature === ContractNatureEnum.RECEIVABLE
+                        "
+                      >
+                        <template #default="{ row: node }">
+                          <span class="amount">
+                            {{ node.taxValidNodeAmount }}
+                          </span>
+                        </template>
+                      </vxe-column>
 
-                  <vxe-column
-                    field="updatedAt"
-                    title="更新时间"
-                    min-width="150"
-                    sortable
-                  />
-                  <vxe-column title="节点确认人" width="110" sortable>
-                    <template #default="{ row: node }">
-                      <Tag type="primary" effect="plain">
-                        {{ getHandlerName(node.confirmUserId) }}
-                      </Tag>
-                    </template>
-                  </vxe-column>
-                  <vxe-column field="nodeStatus" title="节点状态" width="120">
-                    <template #default="{ row: node }">
-                      <Tag
-                        :type="getNodeStatusType(node.nodeStatus)"
-                        size="small"
+                      <vxe-column
+                        field="updatedAt"
+                        title="更新时间"
+                        min-width="150"
+                        sortable
+                      />
+                      <vxe-column title="节点确认人" width="110" sortable>
+                        <template #default="{ row: node }">
+                          <Tag type="primary" effect="plain">
+                            {{ getHandlerName(node.confirmUserId) }}
+                          </Tag>
+                        </template>
+                      </vxe-column>
+                      <vxe-column
+                        field="nodeStatus"
+                        title="节点状态"
+                        width="120"
                       >
-                        {{ getNodeStatusName(node.nodeStatus) }}
-                      </Tag>
-                    </template>
-                  </vxe-column>
-                  <vxe-column title="操作" min-width="150" fixed="right">
-                    <template #default="{ row: node }">
-                      <div class="node-actions">
-                        <Button
-                          v-if="
-                            row.contractNature === ContractNatureEnum.RECEIVABLE
-                          "
-                          type="primary"
-                          link
-                          size="small"
-                          @click="openInvoiceApplicationDialog(node, row)"
-                        >
-                          发票开具申请单
-                        </Button>
-                        <Button
-                          v-if="
-                            row.contractNature ===
-                            ContractNatureEnum.EXPENDITURE
-                          "
-                          type="success"
-                          link
-                          size="small"
-                          @click="openAppropriationRequestDialog(node, row)"
-                        >
-                          合同拨款请示
-                        </Button>
-                        <!-- 通过row里边的某个状态变化 -->
-                        <Button
-                          type="primary"
-                          link
-                          size="small"
-                          @click="openFundsResultDialog(node, row)"
-                          v-if="
-                            row.contractNature ===
-                            ContractNatureEnum.EXPENDITURE
-                          "
-                        >
-                          拨款结果填写
-                        </Button>
-                        <Button
-                          type="primary"
-                          link
-                          size="small"
-                          @click="openReceiptNoticeDialog(node, row)"
-                          v-if="
-                            row.contractNature === ContractNatureEnum.RECEIVABLE
-                          "
-                        >
-                          到款通知单
-                        </Button>
-                        <Button
-                          type="primary"
-                          link
-                          size="small"
-                          @click="handleCompleteNodeInvoice(row, node)"
-                          v-if="
-                            row.contractNature ===
-                            ContractNatureEnum.EXPENDITURE
-                          "
-                        >
-                          {{
-                            node.completeNodeInvoice ? '未' : '已'
-                          }}收到足额发票
-                        </Button>
-                        <Button
-                          type="primary"
-                          link
-                          size="small"
-                          @click="handleEditNode(row, node, subject)"
-                        >
-                          编辑
-                        </Button>
-                        <Button
-                          type="danger"
-                          link
-                          size="small"
-                          @click="handleDeleteNode(row, node, subject)"
-                        >
-                          删除
-                        </Button>
-                      </div>
-                    </template>
-                  </vxe-column>
-                </vxe-table>
-                <div v-else class="no-nodes">
-                  <span>该合同标的暂无节点信息</span>
+                        <template #default="{ row: node }">
+                          <Tag
+                            :type="getNodeStatusType(node.nodeStatus)"
+                            size="small"
+                          >
+                            {{ getNodeStatusName(node.nodeStatus) }}
+                          </Tag>
+                        </template>
+                      </vxe-column>
+                      <vxe-column title="操作" min-width="150" fixed="right">
+                        <template #default="{ row: node }">
+                          <div class="node-actions">
+                            <Button
+                              v-if="
+                                row.contractNature ===
+                                ContractNatureEnum.RECEIVABLE
+                              "
+                              type="primary"
+                              link
+                              size="small"
+                              @click="openInvoiceApplicationDialog(node, row)"
+                            >
+                              发票开具申请单
+                            </Button>
+                            <Button
+                              v-if="
+                                row.contractNature ===
+                                ContractNatureEnum.EXPENDITURE
+                              "
+                              type="success"
+                              link
+                              size="small"
+                              @click="openAppropriationRequestDialog(node, row)"
+                            >
+                              合同拨款请示
+                            </Button>
+                            <!-- 通过row里边的某个状态变化 -->
+                            <Button
+                              type="primary"
+                              link
+                              size="small"
+                              @click="openFundsResultDialog(node, row)"
+                              v-if="
+                                row.contractNature ===
+                                ContractNatureEnum.EXPENDITURE
+                              "
+                            >
+                              拨款结果填写
+                            </Button>
+                            <Button
+                              type="primary"
+                              link
+                              size="small"
+                              @click="openReceiptNoticeDialog(node, row)"
+                              v-if="
+                                row.contractNature ===
+                                ContractNatureEnum.RECEIVABLE
+                              "
+                            >
+                              到款通知单
+                            </Button>
+                            <Button
+                              type="primary"
+                              link
+                              size="small"
+                              @click="handleCompleteNodeInvoice(row, node)"
+                              v-if="
+                                row.contractNature ===
+                                ContractNatureEnum.EXPENDITURE
+                              "
+                            >
+                              {{
+                                node.completeNodeInvoice ? '未' : '已'
+                              }}收到足额发票
+                            </Button>
+                            <Button
+                              type="primary"
+                              link
+                              size="small"
+                              @click="handleEditNode(row, node, subject)"
+                            >
+                              编辑
+                            </Button>
+                            <Button
+                              type="danger"
+                              link
+                              size="small"
+                              @click="handleDeleteNode(row, node, subject)"
+                            >
+                              删除
+                            </Button>
+                          </div>
+                        </template>
+                      </vxe-column>
+                    </vxe-table>
+                    <div v-else class="no-nodes">
+                      <span>该合同标的暂无节点信息</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </template>
-      <template #totalAmountIncludingTax="{ row }">
-        <span class="amount">
-          {{ row.taxTotalAmount || row.totalAmountIncludingTax || 0 }}
-        </span>
-      </template>
+          </template>
+          <template #totalAmountIncludingTax="{ row }">
+            <span class="amount">
+              {{ row.taxTotalAmount || row.totalAmountIncludingTax || 0 }}
+            </span>
+          </template>
 
-      <template #taxRates="{ row }">
-        <span>
-          {{
-            row.taxRates && Array.isArray(row.taxRates)
-              ? row.taxRates.map((r: number) => `${r}%`).join('; ')
-              : row.taxRate || '-'
-          }}
-        </span>
-      </template>
+          <template #taxRates="{ row }">
+            <span>
+              {{
+                row.taxRates && Array.isArray(row.taxRates)
+                  ? row.taxRates.map((r: number) => `${r}%`).join('; ')
+                  : row.taxRate || '-'
+              }}
+            </span>
+          </template>
 
-      <template #projectNames="{ row }">
-        <span>
-          {{ (row.projectNames && row.projectNames.join('; ')) || '-' }}
-        </span>
-      </template>
-      <template #departments="{ row }">
-        <span>{{ getDepartmentNames(row.deptIdList) }}</span>
-      </template>
+          <template #projectNames="{ row }">
+            <span>
+              {{ (row.projectNames && row.projectNames.join('; ')) || '-' }}
+            </span>
+          </template>
+          <template #departments="{ row }">
+            <span>{{ getDepartmentNames(row.deptIdList) }}</span>
+          </template>
 
-      <template #projectNumbers="{ row }">
-        <span>
-          {{ row.projectNumbers }}
-        </span>
-      </template>
+          <template #projectNumbers="{ row }">
+            <span class="mono-text">
+              {{ row.projectNumbers }}
+            </span>
+          </template>
 
-      <template #contractNature="{ row }">
-        <Tag :type="getContractNatureType(row.contractNature)">
-          {{ getContractNatureName(row.contractNature) }}
-        </Tag>
-      </template>
+          <template #contractNumber="{ row }">
+            <span class="mono-text">{{ row.contractNumber || '—' }}</span>
+          </template>
 
-      <template #contractHandlerId="{ row }">
-        <Tag type="primary" effect="plain">
-          {{ getHandlerName(row.contractHandlerId) }}
-        </Tag>
-      </template>
+          <template #contractName="{ row }">
+            <span class="contract-name">{{ row.contractName || '—' }}</span>
+          </template>
 
-      <template #taxValidNodeAmount="{ row }">
-        <span class="amount">{{ row.taxValidNodeAmount }}</span>
-      </template>
+          <template #contractNature="{ row }">
+            <Tag :type="getContractNatureType(row.contractNature)">
+              {{ getContractNatureName(row.contractNature) }}
+            </Tag>
+          </template>
 
-      <template #accumulatedRatio="{ row }">
-        <span>{{ row.accumulatedRatio }}</span>
-      </template>
+          <template #contractHandlerId="{ row }">
+            <Tag type="primary" effect="plain">
+              {{ getHandlerName(row.contractHandlerId) }}
+            </Tag>
+          </template>
 
-      <template #systemNode="{ row }">
-        <Tag :type="row.systemNode ? 'primary' : 'info'" effect="plain">
-          {{ row.systemNode ? '是' : '否' }}
-        </Tag>
-      </template>
+          <template #taxValidNodeAmount="{ row }">
+            <span class="amount">{{ row.taxValidNodeAmount }}</span>
+          </template>
 
-      <template #action="{ row }">
-        <Button
-          type="primary"
-          link
-          @click="handleEdit(row)"
-          :loading="row.editLoading"
-        >
-          编辑
-        </Button>
-        <Button
-          type="danger"
-          link
-          @click="handleDelete(row)"
-          :loading="row.deleteLoading"
-        >
-          删除
-        </Button>
-      </template>
-    </vxe-grid>
-  </div>
-  <div class="pagination-container">
-    <Pagination
-      v-model:current-page="current"
-      v-model:page-size="pageSize"
-      :total="total"
-      :page-sizes="[10, 20, 30]"
-      @change="updateTable"
+          <template #accumulatedRatio="{ row }">
+            <span>{{ row.accumulatedRatio }}</span>
+          </template>
+
+          <template #systemNode="{ row }">
+            <Tag :type="row.systemNode ? 'primary' : 'info'" effect="plain">
+              {{ row.systemNode ? '是' : '否' }}
+            </Tag>
+          </template>
+
+          <template #action="{ row }">
+            <el-button
+              type="primary"
+              link
+              size="small"
+              @click="handleEdit(row)"
+              :loading="row.editLoading"
+            >
+              编辑
+            </el-button>
+            <el-button
+              type="danger"
+              link
+              size="small"
+              @click="handleDelete(row)"
+              :loading="row.deleteLoading"
+            >
+              删除
+            </el-button>
+          </template>
+        </vxe-grid>
+      </div>
+      <div class="pagination-container">
+        <Pagination
+          v-model:current-page="current"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 30]"
+          @change="updateTable"
+        />
+      </div>
+    </div>
+
+    <!-- 合同节点编辑弹窗 -->
+    <ContractNodeDialog
+      v-model="nodeDialogVisible"
+      :node-data="currentNodeData"
+      :mode="nodeDialogMode"
+      :systemNode="systemNode"
+      :projectId="projectId"
+      :contract-nature="currentContractNature"
+      @success="handleNodeSuccess"
+      :contract-id="currentContractId"
+      :current-subject-id="currentSubjectId"
+    />
+
+    <!-- 拨款结果填写弹窗 -->
+    <FundsResultDialog
+      v-model="fundsResultDialogVisible"
+      :node-data="currentNodeData"
+      @success="handleFundsResultSuccess"
+    />
+
+    <!-- 到款通知单弹窗 -->
+    <ReceiptNoticeDialog
+      v-model="receiptNoticeDialogVisible"
+      :context="receiptNoticeContext"
+      @success="handleReceiptNoticeSuccess"
+    />
+
+    <!-- 发票开具申请单弹窗 -->
+    <InvoiceApplicationDialog
+      v-model="invoiceApplicationDialogVisible"
+      :context="invoiceApplicationContext"
+      @success="handleInvoiceApplicationSuccess"
+    />
+
+    <!-- 合同经费拨款请示弹窗 -->
+    <AppropriationRequestDialog
+      v-model="appropriationRequestDialogVisible"
+      :context="appropriationRequestContext"
+      @success="handleAppropriationRequestSuccess"
     />
   </div>
-
-  <!-- 合同节点编辑弹窗 -->
-  <ContractNodeDialog
-    v-model="nodeDialogVisible"
-    :node-data="currentNodeData"
-    :mode="nodeDialogMode"
-    :systemNode="systemNode"
-    :projectId="projectId"
-    :contract-nature="currentContractNature"
-    @success="handleNodeSuccess"
-    :contract-id="currentContractId"
-    :current-subject-id="currentSubjectId"
-  />
-
-  <!-- 拨款结果填写弹窗 -->
-  <FundsResultDialog
-    v-model="fundsResultDialogVisible"
-    :node-data="currentNodeData"
-    @success="handleFundsResultSuccess"
-  />
-
-  <!-- 到款通知单弹窗 -->
-  <ReceiptNoticeDialog
-    v-model="receiptNoticeDialogVisible"
-    :context="receiptNoticeContext"
-    @success="handleReceiptNoticeSuccess"
-  />
-
-  <!-- 发票开具申请单弹窗 -->
-  <InvoiceApplicationDialog
-    v-model="invoiceApplicationDialogVisible"
-    :context="invoiceApplicationContext"
-    @success="handleInvoiceApplicationSuccess"
-  />
-
-  <!-- 合同经费拨款请示弹窗 -->
-  <AppropriationRequestDialog
-    v-model="appropriationRequestDialogVisible"
-    :context="appropriationRequestContext"
-    @success="handleAppropriationRequestSuccess"
-  />
 </template>
 
 <script lang="ts" setup>
@@ -996,27 +1042,36 @@ const handleAppropriationRequestSuccess = async () => {
  * Grid 配置选项
  */
 const gridOptions = computed<VxeGridProps>(() => ({
-  border: 'inner',
-  showOverflow: false,
-  showHeaderOverflow: false,
+  border: 'none',
+  stripe: true,
+  showOverflow: true,
+  showHeaderOverflow: true,
   height: '100%',
   data: tableData.value,
-  rowConfig: { useKey: true, height: 60 },
+  rowConfig: {
+    isCurrent: true,
+    isHover: true,
+    useKey: true,
+    height: 40,
+  },
   columnConfig: { resizable: true },
+  scrollY: { enabled: true, gt: 0 },
   loading: tableLoading.value,
   sortConfig: { trigger: 'cell' },
   expandConfig: {
     trigger: 'cell',
   },
-  align: 'center',
+  align: 'left',
+  headerAlign: 'left',
+  size: 'mini',
   columns: [
     {
       type: 'expand',
-      width: 50,
+      title: '序号',
+      width: 80,
       fixed: 'left',
-      slots: { content: 'expand_content' },
+      slots: { content: 'expand_content', default: 'expand_seq' },
     },
-    { type: 'seq', width: 70, title: '序号' },
     {
       field: 'projectNames',
       title: '项目名称',
@@ -1035,8 +1090,18 @@ const gridOptions = computed<VxeGridProps>(() => ({
       minWidth: 160,
       slots: { default: 'projectNumbers' },
     },
-    { field: 'contractName', title: '合同名称', minWidth: 200 },
-    { field: 'contractNumber', title: '合同编号', minWidth: 150 },
+    {
+      field: 'contractName',
+      title: '合同名称',
+      minWidth: 200,
+      slots: { default: 'contractName' },
+    },
+    {
+      field: 'contractNumber',
+      title: '合同编号',
+      minWidth: 150,
+      slots: { default: 'contractNumber' },
+    },
     { field: 'counterpartyUnit', title: '对方单位', minWidth: 150 },
     {
       field: 'taxTotalAmount',
@@ -1047,46 +1112,46 @@ const gridOptions = computed<VxeGridProps>(() => ({
     {
       field: 'taxRates',
       title: '税率',
-      minWidth: 110,
+      minWidth: 80,
       slots: { default: 'taxRates' },
     },
-
     {
       field: 'contractNature',
-      title: '项目合同类型',
-      minWidth: 100,
+      title: '合同类型',
+      minWidth: 110,
       slots: { default: 'contractNature' },
     },
     { field: 'signingDate', title: '签约日期', minWidth: 120 },
     {
       field: 'contractHandlerId',
-      title: '合同经办人',
-      minWidth: 120,
+      title: '经办人',
+      minWidth: 100,
       slots: { default: 'contractHandlerId' },
     },
-    { field: 'procurementMethod', title: '采购方式', minWidth: 120 },
+    { field: 'procurementMethod', title: '采购方式', minWidth: 110 },
     {
       field: 'taxValidNodeAmount',
-      title: '合同累计收/付金额',
+      title: '累计收/付(万)',
       minWidth: 120,
       slots: { default: 'taxValidNodeAmount' },
     },
     {
       field: 'accumulatedRatio',
-      title: '合同累计比例',
-      minWidth: 120,
+      title: '累计比例',
+      minWidth: 100,
       slots: { default: 'accumulatedRatio' },
     },
-    //是否读取科研生产计划
     {
       field: 'systemNode',
-      title: '读取科研生产计划',
-      minWidth: 100,
+      title: '读取计划',
+      minWidth: 90,
       slots: { default: 'systemNode' },
     },
     {
       title: '操作',
-      minWidth: 150,
+      width: 120,
+      fixed: 'right',
+      align: 'center',
       slots: { default: 'action' },
     },
   ],
@@ -1094,99 +1159,273 @@ const gridOptions = computed<VxeGridProps>(() => ({
 </script>
 
 <style lang="scss" scoped>
+.table-wrap {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.table-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--fill-dark);
+  border: 1px solid var(--border-dark);
+  border-radius: 8px;
+}
+
 .table-container {
   flex: 1;
+  min-height: 0;
   overflow: hidden;
-  margin-top: 8px;
-  border-top-left-radius: 8px;
-  border-top-right-radius: 8px;
+  height: 100%;
+  padding: 2px 6px 0;
+  background: transparent;
+}
+
+.expand-seq {
+  display: inline-block;
+  min-width: 1.2em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-regular);
+}
+
+.mono-text {
+  font-family: 'Consolas', 'SF Mono', 'Cascadia Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-regular);
+}
+
+.contract-name {
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 :deep(.vxe-table--body-wrapper) {
   scrollbar-width: thin !important;
+  background-color: transparent !important;
+}
+
+:deep(.vxe-table--header-wrapper),
+:deep(.vxe-table--header) {
+  background-color: transparent !important;
+}
+
+:deep(.vxe-table) {
+  font-size: 13px;
+  color: var(--text-primary);
+  background-color: transparent;
+}
+
+:deep(.vxe-header--column) {
+  font-weight: 600;
+  color: var(--text-regular);
+  background: transparent !important;
+}
+
+:deep(.vxe-body--row) {
+  cursor: default;
+  background-color: transparent;
+  color: var(--text-primary);
+}
+
+:deep(.vxe-table--stripe .vxe-body--row.row--stripe) {
+  background-color: transparent;
+}
+
+:deep(.vxe-body--row.row--hover),
+:deep(.vxe-body--row.row--current) {
+  background-color: var(--fill-light) !important;
+}
+
+:deep(.vxe-table--render-default .vxe-body--column) {
+  padding: 0 8px !important;
+  border-bottom-color: var(--border-lighter) !important;
+}
+
+:deep(.vxe-table--render-default .vxe-header--column) {
+  padding: 0 8px !important;
+  border-bottom-color: var(--border-dark) !important;
+}
+
+:deep(.vxe-table--border-line),
+:deep(.vxe-table--header-border-line) {
+  border-color: var(--border-dark) !important;
 }
 
 .pagination-container {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
-  padding: 8px;
-  background-color: var(--fill-dark);
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-dark);
+  background: transparent;
 }
-:deep(.amount) {
-  font-weight: 600;
+
+.amount {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
   color: var(--primary-color);
+
+  em {
+    margin-left: 2px;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--text-regular);
+  }
+}
+
+.payment-info-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-regular);
+  white-space: nowrap;
+}
+
+.payment-empty {
+  color: var(--text-placeholder);
+}
+
+.payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.payment-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.payment-date {
+  width: 120px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-amount {
+  flex: 1;
+  font-size: 12px;
 }
 
 .expand-content {
-  padding: 8px 16px;
-  background-color: var(--fill-light);
-  border-radius: 8px;
-  margin: 8px 16px;
+  margin: 6px 10px 10px;
+  padding: 12px 14px 14px;
+  background: var(--fill-light);
+  border: 1px solid var(--border-dark);
+  border-left: 3px solid var(--primary-color);
+  border-radius: 0 8px 8px 0;
 
   .expand-header {
-    margin-bottom: 16px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
 
     h4 {
       margin: 0;
       color: var(--text-primary);
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
     }
   }
 
-  .subjects-container {
-    .subject-item {
-      margin-bottom: 8px;
-      padding: 8px 16px;
-      background-color: var(--fill-blank);
-      border-radius: 8px;
-      border: 1px solid var(--form-border);
+  .expand-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border: 1px solid var(--border-dark);
+    border-radius: 3px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-regular);
+    background: var(--fill-dark);
+    letter-spacing: 0.04em;
+  }
 
-      &:last-child {
-        margin-bottom: 0;
-      }
+  .subjects-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .subject-item {
+      padding: 12px 14px;
+      background: var(--fill-dark);
+      border-radius: 6px;
+      border: 1px solid var(--border-dark);
 
       .subject-info {
-        margin-bottom: 16px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--form-border);
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-lighter, var(--border-dark));
+      }
 
-        .subject-title {
-          margin: 0 0 12px 0;
-          font-size: 14px;
-          font-weight: 600;
-          color: var(--primary-color);
+      .subject-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
 
-          .subject-desc {
-            color: var(--text-primary);
-            font-weight: 400;
-          }
+      .subject-index {
+        font-family: 'Consolas', 'SF Mono', 'Cascadia Mono', monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary-color);
+        letter-spacing: 0.04em;
+      }
+
+      .subject-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 650;
+        color: var(--text-primary);
+        letter-spacing: 0.04em;
+
+        .subject-desc {
+          margin-left: 6px;
+          color: var(--text-regular);
+          font-weight: 400;
+          letter-spacing: 0;
         }
+      }
 
-        .subject-details {
+      .subject-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 24px;
+
+        .detail-item {
           display: flex;
-          flex-wrap: wrap;
-          gap: 16px;
+          align-items: baseline;
+          gap: 8px;
+          font-size: 12px;
+          line-height: 1.4;
 
-          .detail-item {
-            display: flex;
-            align-items: center;
-            font-size: 13px;
+          .label {
+            color: var(--text-regular);
+            flex-shrink: 0;
+          }
 
-            .label {
-              margin-right: 4px;
-            }
-
-            .value {
-              color: var(--text-primary);
-              font-weight: 500;
-            }
+          .value {
+            color: var(--text-primary);
+            font-weight: 500;
           }
         }
       }
@@ -1196,12 +1435,12 @@ const gridOptions = computed<VxeGridProps>(() => ({
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 32px;
+      padding: 24px 16px;
       color: var(--text-placeholder);
-      font-size: 14px;
-      background-color: var(--fill-blank);
-      border-radius: 8px;
-      border: 1px solid var(--fill-light);
+      font-size: 13px;
+      background: var(--fill-dark);
+      border-radius: 6px;
+      border: 1px dashed var(--border-dark);
     }
   }
 
@@ -1210,41 +1449,32 @@ const gridOptions = computed<VxeGridProps>(() => ({
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
 
       h5 {
         margin: 0;
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--text-primary);
+        font-size: 12px;
+        font-weight: 650;
+        color: var(--text-regular);
+        letter-spacing: 0.04em;
       }
-    }
-
-    .node-name {
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-
-    :deep(.amount) {
-      font-weight: 600;
-      color: var(--primary-color);
     }
 
     .node-actions {
       display: flex;
-      gap: 8px;
+      gap: 4px;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
     }
 
-    // vxe-table 样式覆盖
     :deep(.vxe-table) {
+      font-size: 12px;
+
       .vxe-table--body-wrapper {
         min-height: 40px !important;
       }
 
-      // 逾期行标红样式
       .overdue-row {
         background-color: rgba(255, 77, 79, 0.08) !important;
 
@@ -1254,7 +1484,6 @@ const gridOptions = computed<VxeGridProps>(() => ({
       }
     }
 
-    // 逾期标签样式
     .overdue-tag {
       color: #ff4d4f;
       font-weight: 600;
@@ -1268,12 +1497,11 @@ const gridOptions = computed<VxeGridProps>(() => ({
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 32px;
+    padding: 20px 16px;
     color: var(--text-placeholder);
-    font-size: 14px;
-    background-color: var(--fill-blank);
-    border-radius: 8px;
-    border: 1px solid var(--fill-light);
+    font-size: 13px;
+    border-radius: 6px;
+    border: 1px dashed var(--border-dark);
   }
 }
 </style>
