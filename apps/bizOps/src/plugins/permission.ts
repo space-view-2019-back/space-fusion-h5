@@ -11,22 +11,25 @@ import { NProgress } from '@monorepo/utils'
 
 import router from '@/router'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
-import { enablePreviewMode, isPreviewPath } from '@/utils/preview'
+import {
+  enablePreviewMode,
+  isPreviewPath,
+  previewMenus,
+  previewRoutes,
+} from '@/utils/preview'
 
 let previewReady = false
 
 /**
- * 开发环境预览：注册前端内置菜单的路由，并填入模拟用户信息
+ * 开发环境预览：注册预览页面的路由与侧边栏菜单，并填入模拟用户信息
  * @returns 本次是否新注册了路由
  */
 function setupPreview() {
   if (previewReady) return false
   previewReady = true
 
-  const permissionStore = usePermissionStore()
-  permissionStore
-    .generateLocalRoutes()
-    .forEach((route: RouteRecordRaw) => router.addRoute(route))
+  previewRoutes.forEach((route: RouteRecordRaw) => router.addRoute(route))
+  useAppStore().menus = previewMenus()
 
   // 预览模式下后端不可用，关闭待办轮询，避免错误提示干扰
   useAppStore().setShowApplyCount(false)
@@ -77,7 +80,7 @@ export function setupPermission() {
       return // 添加return避免继续执行后面的导航逻辑
     }
 
-    if (isPreviewPath(to.path)) {
+    if (import.meta.env.DEV && isPreviewPath(to.path)) {
       enablePreviewMode()
       if (setupPreview()) {
         // 路由刚刚注册，需要重新解析目标地址

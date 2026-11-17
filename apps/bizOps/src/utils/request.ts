@@ -46,7 +46,7 @@ const centerUrl = import.meta.env.PROD
 service.interceptors.response.use(
   (response) => {
     const { code, msg } = response.data
-    if (isPreviewMode()) {
+    if (import.meta.env.DEV && isPreviewMode()) {
       // 预览模式下后端数据不可用，不弹错误提示也不跳转认证中心
       return response.data
     }
