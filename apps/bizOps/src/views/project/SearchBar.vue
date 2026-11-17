@@ -1,100 +1,84 @@
 <template>
-  <div class="search-bar">
-    <div class="flex flex-1 flex-wrap items-center gap-y-2">
-      <FormLabel
-        label="搜索内容"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[16px] !w-[320px] inline-block"
+  <div class="page-card filters">
+    <el-radio-group v-model="tab" size="small" @change="onTabChange">
+      <el-radio-button value="all">全部</el-radio-button>
+      <el-radio-button
+        v-for="opt in projectTypeOptions"
+        :key="String(opt.value)"
+        :value="opt.value"
       >
-        <Input
-          v-model="searchForm.projectQuery"
-          placeholder="请输入项目名称或项目编号"
-          clearable
-        />
-      </FormLabel>
-      <FormLabel
-        label="项目类型"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[16px] !w-[220px] inline-block"
-      >
-        <SelectV2
-          v-model="searchForm.projectType"
-          :options="projectTypeOptions"
-          placeholder="全部"
-          clearable
-        />
-      </FormLabel>
-      <FormLabel
-        label="业务类型"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[16px] !w-[260px] inline-block"
-      >
-        <SelectV2
+        {{ opt.label }}
+      </el-radio-button>
+    </el-radio-group>
+
+    <div class="row">
+      <div class="fields">
+        <el-select
           v-model="searchForm.businessType"
-          :options="businessTypeOptions"
-          placeholder="全部"
           clearable
-        />
-      </FormLabel>
-      <FormLabel
-        label="类型属性"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[16px] !w-[220px] inline-block"
-      >
-        <SelectV2
+          placeholder="业务类型"
+          style="width: 140px"
+        >
+          <el-option
+            v-for="opt in businessTypeOptions"
+            :key="String(opt.value)"
+            :label="opt.label"
+            :value="opt.value"
+          />
+        </el-select>
+        <el-select
           v-model="searchForm.projectTypeAttr"
-          :options="projectTypeAttrOptions"
-          placeholder="全部"
           clearable
-        />
-      </FormLabel>
-      <FormLabel
-        label="项目类别"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[16px] !w-[220px] inline-block"
-      >
-        <SelectV2
-          v-model="searchForm.projectCategory"
-          :options="projectCategoryOptions"
-          placeholder="全部"
+          placeholder="类型属性"
+          style="width: 130px"
+        >
+          <el-option
+            v-for="opt in projectTypeAttrOptions"
+            :key="String(opt.value)"
+            :label="opt.label"
+            :value="opt.value"
+          />
+        </el-select>
+
+        <el-input
+          v-model="searchForm.projectQuery"
           clearable
+          placeholder="搜索项目名称/编号"
+          style="width: 220px"
         />
-      </FormLabel>
-      <FormLabel
-        label="经费渠道"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[16px] !w-[240px] inline-block"
-      >
-        <Input
+        <el-input
           v-model="searchForm.fundingChannel"
-          placeholder="精确匹配"
           clearable
+          placeholder="经费渠道"
+          style="width: 140px"
         />
-      </FormLabel>
-      <FormLabel
-        label="负责人"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[16px] !w-[240px] inline-block"
-      >
-        <SelectV2
+        <el-select
           v-model="searchForm.projectLeaderId"
-          :options="leaderOptions"
-          placeholder="全部"
           clearable
           filterable
-        />
-      </FormLabel>
+          :filter-method="filterLeader"
+          placeholder="负责人"
+          style="width: 140px"
+          @visible-change="onLeaderVisibleChange"
+        >
+          <el-option
+            v-for="opt in filteredLeaderOptions"
+            :key="String(opt.value)"
+            :label="opt.label"
+            :value="opt.value"
+          />
+        </el-select>
+      </div>
+      <div class="actions">
+        <el-button @click="reset">重置</el-button>
+        <el-button type="primary" @click="createProject">新增</el-button>
+      </div>
     </div>
-    <Button type="primary" :icon="Plus" @click="createProject">创建项目</Button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
-
-import { computed, reactive, watch } from 'vue'
-
-import { Button, FormLabel, Input, SelectV2 } from '@monorepo/ui'
+import { computed, reactive, ref, watch } from 'vue'
 
 import { useCustomDictStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
@@ -112,6 +96,8 @@ export interface ProjectSearchForm {
 const userStore = useUserStore()
 const customDictStore = useCustomDictStore()
 
+const tab = ref<string | number>('all')
+
 const searchForm = reactive<ProjectSearchForm>({
   projectQuery: '',
   projectType: null,
@@ -122,16 +108,56 @@ const searchForm = reactive<ProjectSearchForm>({
   projectLeaderId: null,
 })
 
+/** userList 为部门树，下拉只取叶子用户；同人多部门按 value 去重 */
+const flattenUserOptions = (
+  nodes: any[]
+): { label: string; value: string | number }[] => {
+  const result: { label: string; value: string | number }[] = []
+  const seen = new Set<string>()
+  const walk = (list: any[]) => {
+    list.forEach((node) => {
+      if (Array.isArray(node.children) && node.children.length > 0) {
+        walk(node.children)
+        return
+      }
+      if (node?.value == null || !node?.label) return
+      const key = String(node.value)
+      if (seen.has(key)) return
+      seen.add(key)
+      result.push({
+        label: node.label,
+        value: node.value,
+      })
+    })
+  }
+  walk(nodes || [])
+  return result
+}
+
 const leaderOptions = computed(() =>
-  (userStore.userList || []).map((user: any) => ({
-    label: user.nickname || user.userName || user.id,
-    value: user.id,
-  }))
+  flattenUserOptions(userStore.userList as any[])
 )
 
-/**
- * 字典下拉选项（字段名 -> 自定义字典标签）
- */
+const leaderKeyword = ref('')
+
+const filteredLeaderOptions = computed(() => {
+  const keyword = leaderKeyword.value.trim()
+  if (!keyword) return leaderOptions.value
+  return leaderOptions.value.filter((opt) =>
+    String(opt.label).includes(keyword)
+  )
+})
+
+const filterLeader = (query: string) => {
+  leaderKeyword.value = query
+}
+
+const onLeaderVisibleChange = (visible: boolean) => {
+  if (!visible) {
+    leaderKeyword.value = ''
+  }
+}
+
 const projectTypeOptions = computed(() =>
   customDictStore.getDictSelectOptions('projectType')
 )
@@ -145,28 +171,74 @@ const projectCategoryOptions = computed(() =>
   customDictStore.getDictSelectOptions('projectCategory')
 )
 
-watch(
-  () => ({ ...searchForm }),
-  () => {
-    eventbus.$emit('searchProject', { ...searchForm })
-  },
-  { deep: true }
-)
+const emitSearch = () => {
+  eventbus.$emit('searchProject', { ...searchForm })
+}
+
+const onTabChange = (val: string | number | boolean | undefined) => {
+  if (val === 'all' || val === undefined) {
+    searchForm.projectType = null
+  } else {
+    searchForm.projectType = val as number
+  }
+}
+
+const reset = () => {
+  tab.value = 'all'
+  searchForm.projectQuery = ''
+  searchForm.projectType = null
+  searchForm.businessType = null
+  searchForm.projectTypeAttr = null
+  searchForm.projectCategory = null
+  searchForm.fundingChannel = ''
+  searchForm.projectLeaderId = null
+}
 
 const createProject = () => {
   eventbus.$emit('openCreateProjectDialog', { mode: 'create' })
 }
+
+watch(
+  () => ({ ...searchForm }),
+  () => {
+    emitSearch()
+  },
+  { deep: true }
+)
 </script>
 
 <style lang="scss" scoped>
-.search-bar {
+.page-card {
+  background: var(--fill-dark);
+  border: 1px solid var(--border-dark);
+  border-radius: 10px;
+  padding: 16px 18px;
+  flex-shrink: 0;
+}
+
+.filters .row {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  align-items: center;
   justify-content: space-between;
-  min-height: 50px;
-  padding: 8px 16px;
-  gap: 16px;
-  border-radius: 8px;
-  background-color: var(--fill-dark);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 </style>
