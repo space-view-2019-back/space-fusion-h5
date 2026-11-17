@@ -12,15 +12,31 @@ import { RouteRecordRaw, RouteVO } from 'vue-router'
 import { defineStore } from 'pinia'
 
 import router, { constantRoutes } from '@/router'
-import {
-  collectResources,
-  localMenuGroups,
-  mergeLocalMenus,
-} from '@/router/localMenus'
 import { store, useAppStore } from '@/store'
 
 const modules = import.meta.glob('../../views/**/**.vue')
 const Layout = () => import('@common/layout/index.vue')
+
+/** 从菜单分组中收集可生成路由的资源 */
+const collectResources = (menus: AuthMenuItem[]): Resource[] => {
+  const resources: Resource[] = []
+  menus.forEach((menu) => {
+    if (menu.layoutType === 1 && menu.resources.length > 0) {
+      // Tab类型，只保留第一个子菜单，其他子菜单不加入到路由里面
+      const firstChild = menu.resources[0]
+      firstChild.systemType = menu.systemType
+      resources.push(firstChild)
+    } else {
+      menu.resources.forEach((resource) => {
+        if (!resource.pubFlag) {
+          resource.systemType = menu.systemType
+          resources.push(resource)
+        }
+      })
+    }
+  })
+  return resources
+}
 
 export const usePermissionStore = defineStore('permission', () => {
   /**
@@ -114,7 +130,6 @@ export const usePermissionStore = defineStore('permission', () => {
               collapse: true,
             }
           })
-          mergeLocalMenus(menus)
           appStore.menus = menus
 
           const transformRoutes = transformToRoutes(collectResources(menus))
@@ -124,20 +139,6 @@ export const usePermissionStore = defineStore('permission', () => {
           reject(error)
         })
     })
-  }
-
-  /**
-   * 只注册前端内置菜单的路由，供开发环境免鉴权预览使用
-   */
-  function generateLocalRoutes(): RouteRecordRaw[] {
-    const menus = cloneDeep(localMenuGroups).map((e) => {
-      return {
-        ...e,
-        collapse: true,
-      }
-    })
-    appStore.menus = menus
-    return transformToRoutes(collectResources(menus))
   }
 
   /**
@@ -161,7 +162,6 @@ export const usePermissionStore = defineStore('permission', () => {
     transformRoutes,
     transformToRoutes,
     generateRoutes,
-    generateLocalRoutes,
     updateRoutes,
   }
 })
