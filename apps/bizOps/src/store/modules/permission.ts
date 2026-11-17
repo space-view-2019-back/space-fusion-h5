@@ -12,6 +12,11 @@ import { RouteRecordRaw, RouteVO } from 'vue-router'
 import { defineStore } from 'pinia'
 
 import router, { constantRoutes } from '@/router'
+import {
+  collectResources,
+  localMenuGroups,
+  mergeLocalMenus,
+} from '@/router/localMenus'
 import { store, useAppStore } from '@/store'
 
 const modules = import.meta.glob('../../views/**/**.vue')
@@ -103,37 +108,36 @@ export const usePermissionStore = defineStore('permission', () => {
             localStorage.getItem(ROUTES_KEY) || '[]'
           )
 
-          appStore.menus = cloneDeep(routes).map((e) => {
+          const menus = cloneDeep(routes).map((e) => {
             return {
               ...e,
               collapse: true,
             }
           })
+          mergeLocalMenus(menus)
+          appStore.menus = menus
 
-          const allResources: Resource[] = []
-          routes.forEach((e) => {
-            if (e.layoutType == 1 && e.resources.length > 0) {
-              // Tab类型，只保留第一个子菜单，其他子菜单不加入到路由里面
-              const firstChild = e.resources[0]
-              firstChild.systemType = e.systemType
-              allResources.push(firstChild)
-            } else {
-              e.resources.forEach((v) => {
-                if (!v.pubFlag) {
-                  // pubFlag为true时，不是菜单，只是临时跳转
-                  v.systemType = e.systemType
-                  allResources.push(v)
-                }
-              })
-            }
-          })
-          const transformRoutes = transformToRoutes(allResources)
+          const transformRoutes = transformToRoutes(collectResources(menus))
           resolve(transformRoutes)
         })
         .catch((error: any) => {
           reject(error)
         })
     })
+  }
+
+  /**
+   * 只注册前端内置菜单的路由，供开发环境免鉴权预览使用
+   */
+  function generateLocalRoutes(): RouteRecordRaw[] {
+    const menus = cloneDeep(localMenuGroups).map((e) => {
+      return {
+        ...e,
+        collapse: true,
+      }
+    })
+    appStore.menus = menus
+    return transformToRoutes(collectResources(menus))
   }
 
   /**
@@ -157,6 +161,7 @@ export const usePermissionStore = defineStore('permission', () => {
     transformRoutes,
     transformToRoutes,
     generateRoutes,
+    generateLocalRoutes,
     updateRoutes,
   }
 })
