@@ -78,11 +78,11 @@
           v-model="form.confirmUserId"
           showType="search"
           form-type="userSelectSearch"
-          label="合同节点确认人"
+          :label="nodeConfirmUserLabel"
           label-width="160px"
           inputFullWidth
           required
-          userDialogTitle="合同节点确认人"
+          :userDialogTitle="nodeConfirmUserLabel"
           prop="confirmUserId"
           :options="userStore.userList"
           :userNicknameMap="userStore.idNicknameMap"
@@ -97,16 +97,23 @@
         确定
       </Button>
     </template>
+
+    <NodeChangeApplyDialog
+      v-model="nodeChangeApplyVisible"
+      :contract-nature="contractNature"
+      :loading="loading"
+      @confirm="handleNodeChangeApplyConfirm"
+    />
   </Dialog>
 </template>
 
 <script lang="ts" setup>
 import {
+  ContractNatureEnum,
   ContractNode,
   ContractNodeCreateRequest,
   createContractNodeApi,
 } from '@bizOps/api/contract'
-import { contractPlanListApi } from '@bizOps/api/model'
 import { useUserStore } from '@common/store'
 import { cloneDeep } from 'lodash-es'
 
@@ -126,6 +133,8 @@ import {
   SelectV2,
 } from '@monorepo/ui'
 
+import NodeChangeApplyDialog from './NodeChangeApplyDialog.vue'
+
 interface Props {
   modelValue: boolean
   nodeData?: ContractNode
@@ -134,6 +143,7 @@ interface Props {
   systemNode?: boolean
   projectId?: string
   currentSubjectId?: string
+  contractNature?: ContractNatureEnum
 }
 
 interface Emits {
@@ -144,6 +154,7 @@ interface Emits {
 const props = withDefaults(defineProps<Props>(), {
   mode: 'create',
   systemNode: false,
+  contractNature: ContractNatureEnum.RECEIVABLE,
 })
 
 const emit = defineEmits<Emits>()
@@ -154,11 +165,39 @@ const dialogVisible = computed({
   set: (value) => emit('update:modelValue', value),
 })
 
+const nodeSectionTitle = computed(() => {
+  return props.contractNature === ContractNatureEnum.RECEIVABLE
+    ? '收款节点'
+    : '付款节点'
+})
+
+const nodeConfirmUserLabel = computed(() => {
+  return `${nodeSectionTitle.value}确认人`
+})
+
 const getTitle = computed(() => {
-  return props.mode === 'create' ? '新增合同节点' : '编辑合同节点'
+  return props.mode === 'create'
+    ? `新增${nodeSectionTitle.value}`
+    : `编辑${nodeSectionTitle.value}`
 })
 
 const ruleFormRef = ref<FormInstance>()
+const nodeChangeApplyVisible = ref(false)
+/** 打开编辑时的节点快照，用于判断是否真的改过节点 */
+const originalNodeSnapshot = ref('')
+
+/** 仅对比计划时间：只有计划时间变更才触发节点变更申请弹窗 */
+const pickNodePlannedDateFields = (node: any) => ({
+  id: node?.id || '',
+  plannedDate: node?.plannedDate || '',
+})
+
+const hasNodePlannedDateChanged = () => {
+  return (
+    JSON.stringify(pickNodePlannedDateFields(form.value)) !==
+    originalNodeSnapshot.value
+  )
+}
 
 // 表单数据
 const baseForm = {
@@ -218,7 +257,7 @@ const rules = reactive<FormRules>({
   confirmUserId: [
     {
       required: true,
-      message: '请选择合同节点确认人',
+      message: '请选择确认人',
       trigger: ['blur', 'change'],
     },
   ],
@@ -254,23 +293,6 @@ const loadPlanCascader = async () => {
     planCascader.value = []
     return
   }
-
-  const modelIds = [props.projectId] as string[]
-  const { status, info } = await contractPlanListApi('CONTRACT', modelIds)
-  if (status && info) {
-    const children = info[props.projectId]
-    if (children && children.length > 0) {
-      planCascader.value = children.map((e: any) => ({
-        label: e.planContent,
-        value: e.id,
-        ...e,
-      }))
-    } else {
-      planCascader.value = []
-    }
-  } else {
-    planCascader.value = []
-  }
 }
 
 // 监听弹窗打开，初始化表单数据
@@ -281,8 +303,12 @@ watch(
       // 加载计划级联数据
       await loadPlanCascader()
 
+      originalNodeSnapshot.value = ''
       if (props.mode === 'edit' && props.nodeData) {
         form.value = cloneDeep(props.nodeData)
+        originalNodeSnapshot.value = JSON.stringify(
+          pickNodePlannedDateFields(form.value)
+        )
       } else {
         form.value = cloneDeep(baseForm)
         if (props.contractId) {
@@ -295,6 +321,9 @@ watch(
           ruleFormRef.value?.clearValidate()
         })
       }, 100)
+    } else {
+      nodeChangeApplyVisible.value = false
+      originalNodeSnapshot.value = ''
     }
   },
   { immediate: true }
@@ -302,22 +331,15 @@ watch(
 
 const loading = ref(false)
 
-// 确认操作
-const handleConfirm = async () => {
-  if (!ruleFormRef.value) return
-
+const submitNodeSave = async () => {
+  loading.value = true
   try {
-    const valid = await ruleFormRef.value.validate()
-    if (!valid) return
-
-    loading.value = true
     if (!props.systemNode) {
       delete form.value.nodeId
     }
     if (props.mode === 'create') {
       if (!props.contractId) {
         ElMessage.error('合同ID不能为空')
-        loading.value = false
         return
       }
 
@@ -330,13 +352,13 @@ const handleConfirm = async () => {
       const { status } = await createContractNodeApi(createData)
       if (status) {
         ElMessage.success('新增节点成功')
+        nodeChangeApplyVisible.value = false
         dialogVisible.value = false
         emit('success')
       }
     } else {
       if (!form.value.id) {
         ElMessage.error('节点ID不能为空')
-        loading.value = false
         return
       }
 
@@ -348,6 +370,7 @@ const handleConfirm = async () => {
       const { status } = await createContractNodeApi(query)
       if (status) {
         ElMessage.success('编辑节点成功')
+        nodeChangeApplyVisible.value = false
         dialogVisible.value = false
         emit('success')
       }
@@ -356,6 +379,30 @@ const handleConfirm = async () => {
     console.error('操作失败:', error)
   } finally {
     loading.value = false
+  }
+}
+
+const handleNodeChangeApplyConfirm = async () => {
+  await submitNodeSave()
+}
+
+// 确认操作
+const handleConfirm = async () => {
+  if (!ruleFormRef.value) return
+
+  try {
+    const valid = await ruleFormRef.value.validate()
+    if (!valid) return
+
+    // 仅当节点计划时间变更时，才弹出节点变更申请
+    if (props.mode === 'edit' && hasNodePlannedDateChanged()) {
+      nodeChangeApplyVisible.value = true
+      return
+    }
+
+    await submitNodeSave()
+  } catch (error) {
+    console.error('操作失败:', error)
   }
 }
 </script>

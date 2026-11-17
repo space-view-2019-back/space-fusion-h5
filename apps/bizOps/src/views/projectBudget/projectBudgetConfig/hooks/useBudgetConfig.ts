@@ -1,5 +1,4 @@
 import {
-  BudgetTypeEnum,
   ConfigTypeEnum,
   getBudgetConfigListApi,
   removeBudgetConfigApi,
@@ -17,24 +16,20 @@ import { nextTick, ref, type Ref } from 'vue'
 import { ElMessage } from 'element-plus'
 
 export const useBudgetConfigList = (
-  budgetType:
-    | Ref<BudgetTypeEnum>
-    | BudgetTypeEnum
-    | any = BudgetTypeEnum.PROJECT
+  budgetTemplateId: Ref<number | string | undefined | null> | any = null
 ) => {
   const classifyList = ref<any[]>([])
   const xTableRef = ref<VxeTableInstance>()
 
-  // 处理 budgetType 可能是 ref、computed 或普通值
-  const getBudgetType = () => {
+  const getBudgetTemplateId = () => {
     if (
-      typeof budgetType === 'object' &&
-      budgetType !== null &&
-      'value' in budgetType
+      typeof budgetTemplateId === 'object' &&
+      budgetTemplateId !== null &&
+      'value' in budgetTemplateId
     ) {
-      return budgetType.value
+      return budgetTemplateId.value
     }
-    return budgetType as BudgetTypeEnum
+    return budgetTemplateId
   }
 
   const treeConfig = ref<VxeTablePropTypes.TreeConfig>({
@@ -52,6 +47,12 @@ export const useBudgetConfigList = (
    * 保存数据
    */
   const saveAddData = async (row: any, title?: string) => {
+    const templateId = getBudgetTemplateId()
+    if (templateId === undefined || templateId === null || templateId === '') {
+      ElMessage.warning('请先选择预算模板')
+      await getList()
+      return
+    }
     if (
       !row.name ||
       row.name.trim().length > 20 ||
@@ -66,9 +67,8 @@ export const useBudgetConfigList = (
         id: row.id,
         name: row.name,
         level: row.level || 1,
-        budgetType:
-          row.budgetType || budgetType.value || BudgetTypeEnum.PROJECT, // 使用行数据的 budgetType，默认为项目
-        configType: row.configType || ConfigTypeEnum.NORMAL, // 使用行数据的 configType，默认为常规
+        budgetTemplateId: row.budgetTemplateId || templateId,
+        configType: row.configType || ConfigTypeEnum.NORMAL,
       }
       if (row.parentId) {
         data.parentId = row.parentId
@@ -81,25 +81,20 @@ export const useBudgetConfigList = (
           delete data.id
         }
       }
-      let res: any = null
-      if (data.id) {
-        res = await saveBudgetConfigApi(data)
-      } else {
-        res = await saveBudgetConfigApi(data)
-      }
+      const res: any = await saveBudgetConfigApi(data)
 
       if (res.status) {
-        let title = ''
+        let successTitle = ''
         if (row.id) {
-          if (row.id.includes('row')) {
-            title = '新增成功'
+          if (String(row.id).includes('row')) {
+            successTitle = '新增成功'
           } else {
-            title = '更新成功'
+            successTitle = '更新成功'
           }
         } else {
-          title = '新增成功'
+          successTitle = '新增成功'
         }
-        ElMessage.success(title)
+        ElMessage.success(successTitle)
       }
     } catch (error) {
       console.log(error)
@@ -139,11 +134,16 @@ export const useBudgetConfigList = (
    */
   const autoFocusRef = ref<HTMLElement>()
   const addEvent = async () => {
+    const templateId = getBudgetTemplateId()
+    if (templateId === undefined || templateId === null || templateId === '') {
+      ElMessage.warning('请先选择预算模板')
+      return
+    }
     const data: any = {
       id: null,
       name: '',
-      configType: ConfigTypeEnum.NORMAL, // 默认为常规
-      budgetType: BudgetTypeEnum.PROJECT, // 默认为项目
+      configType: ConfigTypeEnum.NORMAL,
+      budgetTemplateId: templateId,
       isShow: false,
       parentId: null,
       level: 1,
@@ -182,9 +182,17 @@ export const useBudgetConfigList = (
    */
   const loading = ref(false)
   const getList = async () => {
+    const templateId = getBudgetTemplateId()
+    if (templateId === undefined || templateId === null || templateId === '') {
+      classifyList.value = []
+      list.value = []
+      return
+    }
     loading.value = true
     try {
-      const res = await getBudgetConfigListApi({ budgetType: getBudgetType() })
+      const res = await getBudgetConfigListApi({
+        budgetTemplateId: templateId,
+      })
       setDataParentId(res.info || [], null)
 
       classifyList.value = res.info || []

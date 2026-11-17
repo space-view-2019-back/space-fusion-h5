@@ -187,7 +187,7 @@ const handleCreateProcess = () => {
 }
 
 const handleJoinDing = async (row: any) => {
-  /* 如果合同性质为支出时，绑定和 */
+  /* 如果项目合同类型为付款合同时，绑定和 */
   row.loading = true
   const isBindOld = row.isBind
   const id = row.id

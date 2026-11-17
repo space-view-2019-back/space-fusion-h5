@@ -3,7 +3,7 @@ import request from '@/utils/request'
 /**
  * 获取模型选择列表
  */
-export function getPlanSelectApi(local: boolean = false) {
+export function getPlanSelectApi(local: boolean = true) {
   return request.post<any[]>('/space-fusion-biz-ops/project/getPlanSelect', {
     local,
   })

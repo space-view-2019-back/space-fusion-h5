@@ -16,10 +16,10 @@
     >
       <vxe-column type="seq" width="70" fixed="left" title="序号" />
       <vxe-column field="schemeName" title="方案名称" min-width="150" />
-      <vxe-column field="budgetType" title="预算类型" min-width="100">
+      <vxe-column field="templateName" title="预算模板" min-width="140">
         <template #default="{ row }">
-          <Tag :type="row.budgetType === 0 ? 'primary' : 'success'">
-            {{ row.budgetType === 0 ? '项目预算' : '部门预算' }}
+          <Tag type="primary" effect="plain">
+            {{ row.templateName || '-' }}
           </Tag>
         </template>
       </vxe-column>
@@ -28,13 +28,13 @@
           {{ projectMap[row.projectId!] }}
         </template>
       </vxe-column>
-      <vxe-column field="processStatus" title="流程状态" min-width="100">
+      <!-- <vxe-column field="processStatus" title="流程状态" min-width="100">
         <template #default="{ row }">
           <Tag :type="getStatusType(row.processStatus)">
             {{ getStatus(row.processStatus) }}
           </Tag>
         </template>
-      </vxe-column>
+      </vxe-column> -->
       <vxe-column field="updatedBy" title="更新人" min-width="120">
         <template #default="{ row }">
           <Tag type="primary" effect="plain" size="small">
@@ -46,7 +46,7 @@
       <vxe-column field="updatedAt" title="更新时间" min-width="180" />
       <vxe-column title="操作" min-width="220" fixed="right">
         <template #default="{ row }">
-          <Button
+          <!-- <Button
             type="success"
             link
             size="small"
@@ -54,7 +54,7 @@
             :loading="row.approvalDetailLoading"
           >
             审批详情
-          </Button>
+          </Button> -->
           <Button
             type="primary"
             link
@@ -66,16 +66,10 @@
           >
             版本列表
           </Button>
-          <Button
-            type="primary"
-            link
-            size="small"
-            @click="handleEdit(row)"
-            v-if="!row.processLock"
-          >
+          <Button type="primary" link size="small" @click="handleEdit(row)">
             编辑
           </Button>
-          <Button type="primary" v-else link @click="handleView(row)">
+          <Button type="primary" link size="small" @click="handleView(row)">
             查看
           </Button>
           <Button
@@ -84,7 +78,6 @@
             size="small"
             @click="handleDelete(row)"
             :loading="row.deleteLoading"
-            :disabled="row.processLock"
           >
             删除
           </Button>
@@ -193,6 +186,11 @@ import {
 import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+import {
+  getMockBudgetProcessDetail,
+  mapTemplateConfigToFormList,
+  MOCK_BUDGET_APPROVAL_TEMPLATE,
+} from '../mock/approvalMock'
 import BudgetApprovalDetailDialog from './BudgetApprovalDetailDialog.vue'
 import VersionListDialog from './VersionListDialog.vue'
 
@@ -276,24 +274,59 @@ const updateTable = async (hasLoading = true) => {
 }
 
 const handleApprovalDetail = async (row: BudgetScheme) => {
-  if (!row.processId) {
-    ElMessage.warning('流程ID不存在')
-    return
-  }
   row.approvalDetailLoading = true
   try {
-    const { status, info } = await getProcessDetailApi(row.processId)
-    if (status) {
-      eventbus.$emit('openBudgetApprovalDetailDialog', {
-        processInfo: {
-          processId: row.processId,
-          ...info,
-        },
-        schemeName: row.schemeName,
-      })
+    if (row.processId) {
+      const { status, info } = await getProcessDetailApi(row.processId)
+      if (status) {
+        eventbus.$emit('openBudgetApprovalDetailDialog', {
+          processInfo: {
+            processId: row.processId,
+            ...info,
+          },
+          schemeName: row.schemeName,
+        })
+        return
+      }
     }
+
+    // 无流程或接口失败：用模拟审批详情（对齐合同 demo 时间线）
+    ElMessage.info('暂无真实审批流程，已展示模拟审批详情')
+    const mockDetail = getMockBudgetProcessDetail({
+      schemeName: row.schemeName,
+      schemeJson: row.schemeJson,
+      projectId: row.projectId,
+      budgetTemplateId: (row as any).budgetTemplateId,
+      templateName: (row as any).templateName,
+      starterId: userStore.userInfo?.userId,
+      starterName: userStore.userInfo?.userId
+        ? userStore.idNicknameMap?.[userStore.userInfo.userId] || '当前用户'
+        : '当前用户',
+    })
+    eventbus.$emit('openBudgetApprovalDetailDialog', {
+      processInfo: {
+        processId: row.processId || 'demo-process',
+        ...mockDetail,
+      },
+      schemeName: row.schemeName,
+    })
   } catch (error) {
     console.error('获取审批详情失败:', error)
+    ElMessage.info('审批详情获取失败，已展示模拟数据')
+    const mockDetail = getMockBudgetProcessDetail({
+      schemeName: row.schemeName,
+      schemeJson: row.schemeJson,
+      projectId: row.projectId,
+      budgetTemplateId: (row as any).budgetTemplateId,
+      templateName: (row as any).templateName,
+    })
+    eventbus.$emit('openBudgetApprovalDetailDialog', {
+      processInfo: {
+        processId: row.processId || 'demo-process',
+        ...mockDetail,
+      },
+      schemeName: row.schemeName,
+    })
   } finally {
     row.approvalDetailLoading = false
   }
@@ -400,34 +433,24 @@ const configList = ref<any[]>([])
 const approvalInfoFormRef = ref()
 
 const getTemplateConfigData = async () => {
-  const { status, info } = await getTemplateConfigApi({
-    templateType: 5,
-    subTemplateType: 504,
-    groupKey: deleteRowData.value?.budgetType,
-    systemId: appStore.systemId,
-    loginId: userStore.userInfo!.userId,
-  })
-  if (status) {
-    configList.value = info.map((item: any) => {
-      const isMultiple =
-        item.nodeType === NodeType.APPROVER_MULTIPLE ||
-        item.nodeType === NodeType.CC_USER
-      const newItem = {
-        ...item,
-        value: isMultiple ? [] : '',
-      }
-      if (item.handleInfos.length > 0) {
-        const _handleInfos = item.handleInfos.map((e: any) => e.id)
-        newItem.value =
-          _handleInfos.length > 1
-            ? _handleInfos
-            : isMultiple
-              ? _handleInfos
-              : _handleInfos[0]
-      }
-      return newItem
+  try {
+    const { status, info } = await getTemplateConfigApi({
+      templateType: 5,
+      subTemplateType: 504,
+      // 部门预算已移除，审批模板统一走原项目预算分组
+      groupKey: 0,
+      systemId: appStore.systemId,
+      loginId: userStore.userInfo!.userId,
     })
+    if (status && Array.isArray(info) && info.length > 0) {
+      configList.value = mapTemplateConfigToFormList(info)
+      return
+    }
+  } catch (error) {
+    console.warn('获取预算审批配置失败，使用模拟数据:', error)
   }
+  ElMessage.info('当前未配置审批模板，已使用模拟审批信息')
+  configList.value = mapTemplateConfigToFormList(MOCK_BUDGET_APPROVAL_TEMPLATE)
 }
 
 const getValidator = (item: any) => {

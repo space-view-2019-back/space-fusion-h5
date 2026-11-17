@@ -24,13 +24,11 @@ export function getBudgetConfigListApi(data: QueryBudgetConfigDTO) {
 }
 
 export interface QueryBudgetConfigDTO {
-  budgetType: BudgetTypeEnum
+  /**
+   * 预算模板ID（必传）
+   */
+  budgetTemplateId: number | string
   [property: string]: any
-}
-
-export enum BudgetTypeEnum {
-  PROJECT = 0, // 项目
-  DEPARTMENT = 1, // 部门
 }
 
 /**
@@ -46,20 +44,20 @@ export function sortSwapBudgetConfigApi(swapId: string, topId?: string) {
 /**
  * 预览
  */
-export function previewBudgetConfigApi(budgetType: BudgetTypeEnum) {
+export function previewBudgetConfigApi(budgetTemplateId: number | string) {
   return request.postJson<BudgetConfigPreviewVO>(
     '/space-fusion-biz-ops/budgetConfig/preview',
     {
-      budgetType,
+      budgetTemplateId,
     }
   )
 }
 
 export interface SaveBudgetConfigDTO {
   /**
-   * 预算类型：0 项目  1部门
+   * 预算模板ID（新增必传；编辑时后端以库中模板为准）
    */
-  budgetType: BudgetTypeEnum
+  budgetTemplateId: number | string
   /**
    * 配置类型 0 常规 1 小计 2 合计 3 可输入
    */
@@ -175,3 +173,9 @@ export enum OperationTypeEnum {
   UPDATE = 2, // 编辑审批
   DELETE = 3, // 删除审批
 }
+
+/** 预算科目最大层级 */
+export const BUDGET_CONFIG_MAX_LEVEL = 4
+
+/** 预览金额列固定数量 */
+export const BUDGET_AMOUNT_COLUMN_COUNT = 4

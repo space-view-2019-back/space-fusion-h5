@@ -47,7 +47,13 @@
               </div>
               <div class="nodes-table-container">
                 <div class="nodes-header">
-                  <h5>合同节点</h5>
+                  <h5>
+                    {{
+                      row.contractNature === ContractNatureEnum.RECEIVABLE
+                        ? '收款节点'
+                        : '付款节点'
+                    }}
+                  </h5>
                   <Button
                     type="success"
                     plain
@@ -218,31 +224,21 @@
                           type="primary"
                           link
                           size="small"
-                          @click="
-                            openDingProcessDialog(node, row, '发票开具申请单')
-                          "
+                          @click="openInvoiceApplicationDialog(node, row)"
                         >
-                          <span>发票开具申请单</span>
-                          <span v-if="node.dingCountMap?.['发票开具申请单']">
-                            ({{ node.dingCountMap?.['发票开具申请单'] }})
-                          </span>
+                          发票开具申请单
                         </Button>
                         <Button
-                          v-else-if="
+                          v-if="
                             row.contractNature ===
                             ContractNatureEnum.EXPENDITURE
                           "
                           type="success"
                           link
                           size="small"
-                          @click="
-                            openDingProcessDialog(node, row, '合同经费拨款请示')
-                          "
+                          @click="openAppropriationRequestDialog(node, row)"
                         >
-                          <span>合同拨款请示</span>
-                          <span v-if="node.dingCountMap?.['合同经费拨款请示']">
-                            ({{ node.dingCountMap?.['合同经费拨款请示'] }})
-                          </span>
+                          合同拨款请示
                         </Button>
                         <!-- 通过row里边的某个状态变化 -->
                         <Button
@@ -250,7 +246,10 @@
                           link
                           size="small"
                           @click="openFundsResultDialog(node, row)"
-                          v-if="node.dingCountMap?.['合同经费拨款请示']"
+                          v-if="
+                            row.contractNature ===
+                            ContractNatureEnum.EXPENDITURE
+                          "
                         >
                           拨款结果填写
                         </Button>
@@ -258,17 +257,12 @@
                           type="primary"
                           link
                           size="small"
-                          @click="
-                            openDingProcessDialog(node, row, '到款通知单')
-                          "
+                          @click="openReceiptNoticeDialog(node, row)"
                           v-if="
                             row.contractNature === ContractNatureEnum.RECEIVABLE
                           "
                         >
-                          <span>到款通知单</span>
-                          <span v-if="node.dingCountMap?.['到款通知单']">
-                            ({{ node.dingCountMap?.['到款通知单'] }})
-                          </span>
+                          到款通知单
                         </Button>
                         <Button
                           type="primary"
@@ -406,6 +400,7 @@
     :mode="nodeDialogMode"
     :systemNode="systemNode"
     :projectId="projectId"
+    :contract-nature="currentContractNature"
     @success="handleNodeSuccess"
     :contract-id="currentContractId"
     :current-subject-id="currentSubjectId"
@@ -416,6 +411,27 @@
     v-model="fundsResultDialogVisible"
     :node-data="currentNodeData"
     @success="handleFundsResultSuccess"
+  />
+
+  <!-- 到款通知单弹窗 -->
+  <ReceiptNoticeDialog
+    v-model="receiptNoticeDialogVisible"
+    :context="receiptNoticeContext"
+    @success="handleReceiptNoticeSuccess"
+  />
+
+  <!-- 发票开具申请单弹窗 -->
+  <InvoiceApplicationDialog
+    v-model="invoiceApplicationDialogVisible"
+    :context="invoiceApplicationContext"
+    @success="handleInvoiceApplicationSuccess"
+  />
+
+  <!-- 合同经费拨款请示弹窗 -->
+  <AppropriationRequestDialog
+    v-model="appropriationRequestDialogVisible"
+    :context="appropriationRequestContext"
+    @success="handleAppropriationRequestSuccess"
   />
 </template>
 
@@ -443,8 +459,11 @@ import { Button, Pagination, Tag } from '@monorepo/ui'
 import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+import AppropriationRequestDialog from './AppropriationRequestDialog.vue'
 import ContractNodeDialog from './ContractNodeDialog.vue'
 import FundsResultDialog from './FundsResultDialog.vue'
+import InvoiceApplicationDialog from './InvoiceApplicationDialog.vue'
+import ReceiptNoticeDialog from './ReceiptNoticeDialog.vue'
 
 const userStore = useUserStore()
 const xTable = ref<VxeGridInstance>()
@@ -461,11 +480,45 @@ const nodeDialogMode = ref<'create' | 'edit'>('create')
 const currentContractId = ref<string>('')
 const currentNodeData = ref<ContractNode>()
 const currentSubjectId = ref<string>('') // 当前操作的标的ID
+const currentContractNature = ref<ContractNatureEnum>(
+  ContractNatureEnum.RECEIVABLE
+)
 
 const systemNode = ref(false)
 const projectId = ref('')
 // 拨款结果填写相关状态
 const fundsResultDialogVisible = ref(false)
+
+// 到款通知单相关状态
+const receiptNoticeDialogVisible = ref(false)
+const receiptNoticeContext = ref({
+  contractId: '',
+  contractNodeId: '',
+  contractName: '',
+  nodeName: '',
+  taxNodeAmount: 0,
+  counterpartyUnit: '',
+})
+
+// 发票开具申请单相关状态
+const invoiceApplicationDialogVisible = ref(false)
+const invoiceApplicationContext = ref({
+  contractId: '',
+  contractNodeId: '',
+  contractName: '',
+  nodeName: '',
+  taxNodeAmount: 0,
+})
+
+// 合同经费拨款请示相关状态
+const appropriationRequestDialogVisible = ref(false)
+const appropriationRequestContext = ref({
+  contractId: '',
+  contractNodeId: '',
+  contractName: '',
+  nodeName: '',
+  taxNodeAmount: 0,
+})
 
 onMounted(async () => {
   eventbus.$on('queryTable', async () => {
@@ -619,18 +672,18 @@ const getDepartmentNames = (deptIdList?: string[]) => {
 }
 
 /**
- * 获取合同性质名称
+ * 获取项目合同类型名称
  */
 const getContractNatureName = (nature: ContractNatureEnum) => {
   const natureMap: Record<ContractNatureEnum, string> = {
-    [ContractNatureEnum.RECEIVABLE]: '收款',
-    [ContractNatureEnum.EXPENDITURE]: '支出',
+    [ContractNatureEnum.RECEIVABLE]: '项目收款合同',
+    [ContractNatureEnum.EXPENDITURE]: '项目付款合同',
   }
   return natureMap[nature] || '未知'
 }
 
 /**
- * 获取合同性质标签类型
+ * 获取项目合同类型标签类型
  */
 const getContractNatureType = (
   nature: ContractNatureEnum
@@ -699,6 +752,8 @@ const getNodeRowClassName = ({ row }: { row: ContractNode }) => {
 const handleAddNode = (row: ContractListItem, subject?: any) => {
   currentContractId.value = row.id
   currentNodeData.value = undefined
+  currentContractNature.value =
+    row.contractNature || ContractNatureEnum.RECEIVABLE
   nodeDialogMode.value = 'create'
   nodeDialogVisible.value = true
   systemNode.value = row.systemNode || false
@@ -758,6 +813,8 @@ const handleEditNode = async (
   subject?: any
 ) => {
   currentContractId.value = row.id
+  currentContractNature.value =
+    row.contractNature || ContractNatureEnum.RECEIVABLE
   // 映射字段：将 taxNodeAmount 映射到 nodeAmountIncludingTax（兼容对话框）
   const nodeData = {
     ...node,
@@ -780,6 +837,70 @@ const openFundsResultDialog = (node: ContractNode, row: ContractListItem) => {
   currentContractId.value = row.id
   currentNodeData.value = node
   fundsResultDialogVisible.value = true
+}
+
+/**
+ * 到款通知单
+ */
+const openReceiptNoticeDialog = (node: ContractNode, row: ContractListItem) => {
+  if (!node.id) {
+    ElMessage.error('节点ID不能为空')
+    return
+  }
+  currentContractId.value = row.id
+  receiptNoticeContext.value = {
+    contractId: row.id,
+    contractNodeId: node.id,
+    contractName: row.contractName || '',
+    nodeName: node.nodeName || '',
+    taxNodeAmount: Number(node.taxNodeAmount ?? 0),
+    counterpartyUnit: row.counterpartyUnit || '',
+  }
+  receiptNoticeDialogVisible.value = true
+}
+
+/**
+ * 发票开具申请单
+ */
+const openInvoiceApplicationDialog = (
+  node: ContractNode,
+  row: ContractListItem
+) => {
+  if (!node.id) {
+    ElMessage.error('节点ID不能为空')
+    return
+  }
+  currentContractId.value = row.id
+  invoiceApplicationContext.value = {
+    contractId: row.id,
+    contractNodeId: node.id,
+    contractName: row.contractName || '',
+    nodeName: node.nodeName || '',
+    taxNodeAmount: Number(node.taxNodeAmount ?? 0),
+  }
+  invoiceApplicationDialogVisible.value = true
+}
+
+/**
+ * 合同经费拨款请示
+ */
+const openAppropriationRequestDialog = (
+  node: ContractNode,
+  row: ContractListItem
+) => {
+  if (!node.id) {
+    ElMessage.error('节点ID不能为空')
+    return
+  }
+  currentContractId.value = row.id
+  appropriationRequestContext.value = {
+    contractId: row.id,
+    contractNodeId: node.id,
+    contractName: row.contractName || '',
+    nodeName: node.nodeName || '',
+    taxNodeAmount: Number(node.taxNodeAmount ?? 0),
+  }
+  appropriationRequestDialogVisible.value = true
 }
 
 /**
@@ -851,6 +972,27 @@ const handleFundsResultSuccess = async () => {
 }
 
 /**
+ * 到款通知单成功回调
+ */
+const handleReceiptNoticeSuccess = async () => {
+  await refreshContractDetails()
+}
+
+/**
+ * 发票开具申请单成功回调
+ */
+const handleInvoiceApplicationSuccess = async () => {
+  await refreshContractDetails()
+}
+
+/**
+ * 合同经费拨款请示成功回调
+ */
+const handleAppropriationRequestSuccess = async () => {
+  await refreshContractDetails()
+}
+
+/**
  * Grid 配置选项
  */
 const gridOptions = computed<VxeGridProps>(() => ({
@@ -911,7 +1053,7 @@ const gridOptions = computed<VxeGridProps>(() => ({
 
     {
       field: 'contractNature',
-      title: '合同性质',
+      title: '项目合同类型',
       minWidth: 100,
       slots: { default: 'contractNature' },
     },

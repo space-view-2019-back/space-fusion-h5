@@ -91,10 +91,21 @@ const BACKEND_ENVIRONMENTS = {
   },
 }
 
+// AI助手配置 - 各项目线下/线上地址
+const AI_ASSISTANT_CONFIG = {
+  bizOps: {
+    name: '经营管理系统',
+    offline: 'http://10.67.206.150:5173/?token=',
+    online: 'http://10.67.206.150:5173/?token=',
+  },
+}
+
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
   environment: 'PH',
+  // AI助手使用线下或线上地址：'offline' | 'online'
+  aiAssistantMode: 'offline',
   outputFile: '.env.development',
   includeComments: true,
   includeOtherEnvironments: true,
@@ -103,5 +114,6 @@ const DEFAULT_CONFIG = {
 module.exports = {
   PLATFORM_CONFIG,
   BACKEND_ENVIRONMENTS,
+  AI_ASSISTANT_CONFIG,
   DEFAULT_CONFIG,
 }

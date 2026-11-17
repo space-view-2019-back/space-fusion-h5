@@ -9,11 +9,12 @@
     "preview": "vite preview",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "prettier-format": "prettier --write \"**/*.{js,cjs,mjs,ts,tsx,json,css,less,scss,vue,html,md,yaml,yml}\"",
-    "generate:api-basic": "openapi-generator-cli generate -i http://10.67.206.150:32101/sat-basic/v3/api-docs -g typescript-axios -o src/api/generated/sat-basic -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
-    "generate:api-telemetry": "openapi-generator-cli generate -i http://10.67.206.150:32101/sat-telemetry-statistics/v3/api-docs -g typescript-axios -o src/api/generated/sat-telemetry-statistics -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
-    "generate:api-space": "openapi-generator-cli generate -i http://10.67.206.150:32101/sat-space-dynamics/v3/api-docs -g typescript-axios -o src/api/generated/sat-space-dynamics -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
-    "generate:api-instruction": "openapi-generator-cli generate -i http://10.67.206.150:32101/sat-instruction/v3/api-docs -g typescript-axios -o src/api/generated/sat-instruction -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
-    "generate:api-information": "openapi-generator-cli generate -i http://10.67.206.150:32101/sat-information/v3/api-docs -g typescript-axios -o src/api/generated/sat-information -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
+    "generate:api-basic": "openapi-generator-cli generate -i http://10.67.206.11:32101/space-fusion-basic/v3/api-docs -g typescript-axios -o src/api/generated/sat-basic -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
+    "generate:api-biz-ops": "openapi-generator-cli generate -i http://10.67.206.11:32101/space-fusion-biz-ops/v3/api-docs -g typescript-axios -o src/api/generated/sat-biz-ops -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
+    "generate:api-telemetry": "openapi-generator-cli generate -i http://10.67.206.11:32101/sat-telemetry-statistics/v3/api-docs -g typescript-axios -o src/api/generated/sat-telemetry-statistics -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
+    "generate:api-space": "openapi-generator-cli generate -i http://10.67.206.11:32101/sat-space-dynamics/v3/api-docs -g typescript-axios -o src/api/generated/sat-space-dynamics -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
+    "generate:api-instruction": "openapi-generator-cli generate -i http://10.67.206.11:32101/sat-instruction/v3/api-docs -g typescript-axios -o src/api/generated/sat-instruction -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
+    "generate:api-information": "openapi-generator-cli generate -i http://10.67.206.11:32101/sat-information/v3/api-docs -g typescript-axios -o src/api/generated/sat-information -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
     "generate:api:all": "pnpm run generate:api-basic && pnpm run generate:api-telemetry && pnpm run generate:api-space && pnpm run generate:api-instruction && pnpm run generate:api-information"
   },
   "dependencies": {

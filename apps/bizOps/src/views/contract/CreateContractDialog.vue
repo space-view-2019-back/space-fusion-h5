@@ -68,10 +68,10 @@
               </FormItem>
             </div>
             <div class="form-col">
-              <FormItem label="合同性质" prop="contractNature">
+              <FormItem label="项目合同类型" prop="contractNature">
                 <SelectV2
                   v-model="form.contractNature"
-                  placeholder="请选择合同性质"
+                  placeholder="请选择项目合同类型"
                   style="width: 100%"
                   :options="options"
                 />
@@ -165,20 +165,6 @@
               />
             </div>
           </div>
-
-          <FormItem
-            label="是否读取科研生成计划"
-            prop="systemNode"
-            label-width="160px"
-          >
-            <Switch
-              v-model="form.systemNode"
-              :active-value="true"
-              :inactive-value="false"
-              :disabled="mode === 'edit'"
-              @change="handleIsReadScientificPlanChange"
-            />
-          </FormItem>
         </div>
         <!-- 合同标的列表 -->
         <div class="form-section">
@@ -356,7 +342,7 @@
               <!-- 合同节点表格 -->
               <div class="subject-nodes">
                 <div class="section-header">
-                  <h4>合同节点</h4>
+                  <h4>{{ nodeSectionTitle }}</h4>
                   <Button
                     type="info"
                     plain
@@ -457,7 +443,7 @@
                   <vxe-column field="confirmUserId">
                     <template #header>
                       <span class="mr-2 text-(--error-color)">*</span>
-                      <span>合同节点确认人</span>
+                      <span>{{ nodeConfirmUserLabel }}</span>
                     </template>
                     <template #default="{ row, rowIndex }">
                       <CustomFormItem
@@ -468,7 +454,7 @@
                         label=""
                         label-width="0"
                         inputFullWidth
-                        userDialogTitle="合同节点确认人"
+                        :userDialogTitle="nodeConfirmUserLabel"
                         prop="confirmUserId"
                         class="confirmUserId-form-item"
                         :options="userStore.userList"
@@ -541,21 +527,24 @@
         </div>
       </div>
     </template>
+
+    <NodeChangeApplyDialog
+      v-model="nodeChangeApplyVisible"
+      :contract-nature="form.contractNature"
+      :loading="loading"
+      @confirm="handleNodeChangeApplyConfirm"
+    />
   </Dialog>
 </template>
 
 <script lang="ts" setup>
 import {
-  batchDeleteContractDraftApi,
   ContractCreateRequest,
   ContractFormData,
   ContractNatureEnum,
   ContractNode,
   ContractSubject,
-  ContractUpdateRequest,
   createContractApi,
-  saveContractDraftApi,
-  updateContractApi,
 } from '@bizOps/api/contract'
 import { contractPlanListApi, VueSelectVO } from '@bizOps/api/model'
 import { getPlanSelectApi } from '@bizOps/api/project'
@@ -592,6 +581,12 @@ import {
 import { findNodeFromTreeByValue, recursiveTree } from '@monorepo/utils'
 
 import eventbus from '@/utils/eventbus'
+
+import NodeChangeApplyDialog from './NodeChangeApplyDialog.vue'
+import {
+  batchDeleteLocalContractDraft,
+  saveLocalContractDraft,
+} from './utils/contractDraftStorage'
 
 const mode = ref<'create' | 'edit'>('create')
 
@@ -650,7 +645,7 @@ const rules = reactive<FormRules>({
   contractNature: [
     {
       required: true,
-      message: '请选择合同性质',
+      message: '请选择项目合同类型',
       trigger: ['blur', 'change'],
     },
   ],
@@ -692,8 +687,8 @@ const rules = reactive<FormRules>({
 })
 
 const options = ref<any[]>([
-  { value: ContractNatureEnum.RECEIVABLE, label: '收款' },
-  { value: ContractNatureEnum.EXPENDITURE, label: '支出' },
+  { value: ContractNatureEnum.RECEIVABLE, label: '项目收款合同' },
+  { value: ContractNatureEnum.EXPENDITURE, label: '项目付款合同' },
 ])
 
 /**
@@ -755,6 +750,17 @@ const procurementMethodOptions = ref([
 ])
 
 const form = ref<ContractFormData>(cloneDeep(baseForm))
+
+/** 按项目合同类型展示节点文案：项目收款合同→收款节点，项目付款合同→付款节点 */
+const nodeSectionTitle = computed(() => {
+  return form.value.contractNature === ContractNatureEnum.RECEIVABLE
+    ? '收款节点'
+    : '付款节点'
+})
+
+const nodeConfirmUserLabel = computed(() => {
+  return `${nodeSectionTitle.value}确认人`
+})
 
 // 存储每个项目对应的计划级联数据
 const projectPlanCascaderMap = ref<Record<string, any[]>>({})
@@ -868,17 +874,17 @@ const loadProjectPlan = async (projectId: string) => {
   if (!projectId || projectPlanCascaderMap.value[projectId]) {
     return
   }
-  const { status, info } = await contractPlanListApi('CONTRACT', [projectId])
-  if (status && info && info[projectId]) {
-    const children = info[projectId]
-    projectPlanCascaderMap.value[projectId] = children.map((e: any) => ({
-      label: e.planContent,
-      value: e.id,
-      ...e,
-    }))
-  } else {
-    projectPlanCascaderMap.value[projectId] = []
-  }
+  // const { status, info } = await contractPlanListApi('CONTRACT', [projectId])
+  // if (status && info && info[projectId]) {
+  //   const children = info[projectId]
+  //   projectPlanCascaderMap.value[projectId] = children.map((e: any) => ({
+  //     label: e.planContent,
+  //     value: e.id,
+  //     ...e,
+  //   }))
+  // } else {
+  //   projectPlanCascaderMap.value[projectId] = []
+  // }
 }
 
 /**
@@ -985,7 +991,7 @@ const addContractNode = (subjectIndex: number) => {
 const removeContractNode = (subjectIndex: number, nodeIndex: number) => {
   const subject = form.value.subjectList[subjectIndex]
   if (subject.subjectNodeList.length <= 1) {
-    ElMessage.warning('至少需要保留一个合同节点')
+    ElMessage.warning(`至少需要保留一个${nodeSectionTitle.value}`)
     return
   }
   subject.subjectNodeList.splice(nodeIndex, 1)
@@ -1028,7 +1034,9 @@ const transformForm = (cloneForm: any) => {
 
     // 校验合同节点列表
     if (!subject.subjectNodeList || subject.subjectNodeList.length === 0) {
-      ElMessage.error(`合同标的【${subjectIndex + 1}】：请至少添加一个合同节点`)
+      ElMessage.error(
+        `合同标的【${subjectIndex + 1}】：请至少添加一个${nodeSectionTitle.value}`
+      )
       isSuccess = false
       return
     }
@@ -1077,10 +1085,10 @@ const transformForm = (cloneForm: any) => {
         return
       }
 
-      // 校验合同节点确认人
+      // 校验节点确认人
       if (!node.confirmUserId) {
         ElMessage.error(
-          `合同标的【${subjectIndex + 1}】节点【${nodeIndex + 1}】：请选择合同节点确认人`
+          `合同标的【${subjectIndex + 1}】节点【${nodeIndex + 1}】：请选择${nodeConfirmUserLabel.value}`
         )
         isSuccess = false
         return
@@ -1098,14 +1106,12 @@ const loading = ref(false)
 const draftLoading = ref(false)
 const currentDraftId = ref<string>()
 
-const deleteDraftAfterCreate = async () => {
+const deleteDraftAfterCreate = () => {
   const draftId = currentDraftId.value
   if (!draftId) return
 
-  const { status } = await batchDeleteContractDraftApi({ ids: [draftId] })
-  if (status) {
-    currentDraftId.value = undefined
-  }
+  batchDeleteLocalContractDraft([draftId])
+  currentDraftId.value = undefined
 }
 
 const handleSaveDraft = async () => {
@@ -1120,27 +1126,85 @@ const handleSaveDraft = async () => {
     return
   }
 
-  const draftPayload: {
-    contractName: string
-    contractData?: string
-  } = {
-    contractName,
-    contractData: JSON.stringify(form.value),
-  }
-
   draftLoading.value = true
   try {
-    const { status } = await saveContractDraftApi(draftPayload)
+    const draftId = saveLocalContractDraft({
+      id: currentDraftId.value,
+      contractName,
+      contractData: JSON.stringify(form.value),
+    })
+    currentDraftId.value = draftId
+    ElMessage.success('草稿保存成功')
+    dialogFormVisible.value = false
+  } catch (error) {
+    console.error('草稿保存失败:', error)
+    ElMessage.error('草稿保存失败')
+  } finally {
+    draftLoading.value = false
+  }
+}
+
+const nodeChangeApplyVisible = ref(false)
+/** 编辑保存时，待提交的表单快照（节点变更申请确认后使用） */
+const pendingSaveForm = ref<any>(null)
+/** 打开编辑时的节点快照，用于判断是否真的改过节点 */
+const originalNodesSnapshot = ref('')
+
+/** 仅对比计划时间：只有计划时间变更才触发节点变更申请弹窗 */
+const pickNodePlannedDateFields = (node: any) => ({
+  id: node?.id || '',
+  plannedDate: node?.plannedDate || '',
+})
+
+/** 生成当前合同下所有节点计划时间快照 */
+const buildNodesSnapshot = (subjectList: ContractSubject[] = []) => {
+  return JSON.stringify(
+    (subjectList || []).map((subject) =>
+      (subject.subjectNodeList || []).map(pickNodePlannedDateFields)
+    )
+  )
+}
+
+/** 节点计划时间是否发生变更 */
+const hasNodePlannedDateChanged = () => {
+  return (
+    buildNodesSnapshot(form.value.subjectList) !== originalNodesSnapshot.value
+  )
+}
+
+const submitContractSave = async (cloneForm: any) => {
+  loading.value = true
+  try {
+    const { status } = await createContractApi(
+      cloneForm as ContractCreateRequest
+    )
     if (status) {
-      ElMessage.success('草稿保存成功')
+      if (mode.value === 'create') {
+        try {
+          deleteDraftAfterCreate()
+        } catch (error) {
+          console.error('创建成功后删除草稿失败:', error)
+        }
+        ElMessage.success('创建成功')
+        form.value = cloneDeep(baseForm)
+      } else {
+        ElMessage.success('保存成功')
+      }
+      nodeChangeApplyVisible.value = false
+      pendingSaveForm.value = null
       dialogFormVisible.value = false
       eventbus.$emit('queryTable')
     }
   } catch (error) {
-    console.error('草稿保存失败:', error)
+    console.error('操作失败:', error)
   } finally {
-    draftLoading.value = false
+    loading.value = false
   }
+}
+
+const handleNodeChangeApplyConfirm = async () => {
+  if (!pendingSaveForm.value) return
+  await submitContractSave(pendingSaveForm.value)
 }
 
 const handleConfirm = async (formEl: FormInstance | undefined) => {
@@ -1160,39 +1224,14 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
         return
       }
 
-      loading.value = true
-      try {
-        if (mode.value === 'create') {
-          console.log(cloneForm, 'cloneForm')
-          const { status } = await createContractApi(
-            cloneForm as ContractCreateRequest
-          )
-          if (status) {
-            try {
-              await deleteDraftAfterCreate()
-            } catch (error) {
-              console.error('创建成功后删除草稿失败:', error)
-            }
-            ElMessage.success('创建成功')
-            form.value = cloneDeep(baseForm)
-            dialogFormVisible.value = false
-            eventbus.$emit('queryTable')
-          }
-        } else if (mode.value === 'edit') {
-          const { status } = await updateContractApi(
-            cloneForm as ContractUpdateRequest
-          )
-          if (status) {
-            ElMessage.success('保存成功')
-            dialogFormVisible.value = false
-            eventbus.$emit('queryTable')
-          }
-        }
-      } catch (error) {
-        console.error('操作失败:', error)
-      } finally {
-        loading.value = false
+      // 仅当节点计划时间变更时，才弹出节点变更申请
+      if (mode.value === 'edit' && hasNodePlannedDateChanged()) {
+        pendingSaveForm.value = cloneForm
+        nodeChangeApplyVisible.value = true
+        return
       }
+
+      await submitContractSave(cloneForm)
     } else {
       console.log('表单验证失败:', fields)
     }
@@ -1205,6 +1244,7 @@ onMounted(() => {
     currentDraftId.value = undefined
     await getProjectList()
 
+    originalNodesSnapshot.value = ''
     if (data.mode === 'create') {
       form.value = cloneDeep(baseForm)
       // 从草稿进入创建：回填草稿中的表单数据
@@ -1263,6 +1303,9 @@ onMounted(() => {
       if (form.value.subjectList.length === 0) {
         addContractSubject()
       }
+
+      // 初始化完成后记录节点快照（含自动补齐后的节点）
+      originalNodesSnapshot.value = buildNodesSnapshot(form.value.subjectList)
     }
 
     setTimeout(() => {
