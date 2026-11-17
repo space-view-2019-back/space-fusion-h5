@@ -438,46 +438,48 @@
       </div>
     </div>
 
-    <!-- 合同节点编辑弹窗 -->
-    <ContractNodeDialog
-      v-model="nodeDialogVisible"
-      :node-data="currentNodeData"
-      :mode="nodeDialogMode"
-      :systemNode="systemNode"
-      :projectId="projectId"
-      :contract-nature="currentContractNature"
-      @success="handleNodeSuccess"
-      :contract-id="currentContractId"
-      :current-subject-id="currentSubjectId"
-    />
+    <div class="dialog-host">
+      <!-- 合同节点编辑弹窗 -->
+      <ContractNodeDialog
+        v-model="nodeDialogVisible"
+        :node-data="currentNodeData"
+        :mode="nodeDialogMode"
+        :systemNode="systemNode"
+        :projectId="projectId"
+        :contract-nature="currentContractNature"
+        @success="handleNodeSuccess"
+        :contract-id="currentContractId"
+        :current-subject-id="currentSubjectId"
+      />
 
-    <!-- 拨款结果填写弹窗 -->
-    <FundsResultDialog
-      v-model="fundsResultDialogVisible"
-      :node-data="currentNodeData"
-      @success="handleFundsResultSuccess"
-    />
+      <!-- 拨款结果填写弹窗 -->
+      <FundsResultDialog
+        v-model="fundsResultDialogVisible"
+        :node-data="currentNodeData"
+        @success="handleFundsResultSuccess"
+      />
 
-    <!-- 到款通知单弹窗 -->
-    <ReceiptNoticeDialog
-      v-model="receiptNoticeDialogVisible"
-      :context="receiptNoticeContext"
-      @success="handleReceiptNoticeSuccess"
-    />
+      <!-- 到款通知单弹窗 -->
+      <ReceiptNoticeDialog
+        v-model="receiptNoticeDialogVisible"
+        :context="receiptNoticeContext"
+        @success="handleReceiptNoticeSuccess"
+      />
 
-    <!-- 发票开具申请单弹窗 -->
-    <InvoiceApplicationDialog
-      v-model="invoiceApplicationDialogVisible"
-      :context="invoiceApplicationContext"
-      @success="handleInvoiceApplicationSuccess"
-    />
+      <!-- 发票开具申请单弹窗 -->
+      <InvoiceApplicationDialog
+        v-model="invoiceApplicationDialogVisible"
+        :context="invoiceApplicationContext"
+        @success="handleInvoiceApplicationSuccess"
+      />
 
-    <!-- 合同经费拨款请示弹窗 -->
-    <AppropriationRequestDialog
-      v-model="appropriationRequestDialogVisible"
-      :context="appropriationRequestContext"
-      @success="handleAppropriationRequestSuccess"
-    />
+      <!-- 合同经费拨款请示弹窗 -->
+      <AppropriationRequestDialog
+        v-model="appropriationRequestDialogVisible"
+        :context="appropriationRequestContext"
+        @success="handleAppropriationRequestSuccess"
+      />
+    </div>
   </div>
 </template>
 
@@ -494,6 +496,7 @@ import {
   NodeStatusEnum,
   receiveInvoiceApi,
 } from '@bizOps/api/contract'
+import { useElementSize } from '@vueuse/core'
 import { VxeGridInstance, VxeGridProps } from 'vxe-table'
 
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -514,6 +517,10 @@ import ReceiptNoticeDialog from './ReceiptNoticeDialog.vue'
 const userStore = useUserStore()
 const xTable = ref<VxeGridInstance>()
 const tableContainer = ref<HTMLElement>()
+const { height: tableContainerHeight } = useElementSize(tableContainer)
+const gridHeight = computed(() =>
+  Math.max(Math.floor(tableContainerHeight.value || 0), 200)
+)
 
 const current = ref(1)
 const pageSize = ref(20)
@@ -1046,7 +1053,8 @@ const gridOptions = computed<VxeGridProps>(() => ({
   stripe: true,
   showOverflow: true,
   showHeaderOverflow: true,
-  height: '100%',
+  height: gridHeight.value,
+  autoResize: true,
   data: tableData.value,
   rowConfig: {
     isCurrent: true,
@@ -1161,10 +1169,12 @@ const gridOptions = computed<VxeGridProps>(() => ({
 <style lang="scss" scoped>
 .table-wrap {
   flex: 1;
+  width: 100%;
   height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  position: relative;
   overflow: hidden;
 }
 
@@ -1183,9 +1193,16 @@ const gridOptions = computed<VxeGridProps>(() => ({
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  height: 100%;
   padding: 2px 6px 0;
   background: transparent;
+}
+
+.dialog-host {
+  position: fixed;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  z-index: 2000;
 }
 
 .expand-seq {
@@ -1262,7 +1279,7 @@ const gridOptions = computed<VxeGridProps>(() => ({
 
 .pagination-container {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   flex-shrink: 0;
   padding: 8px 14px;
