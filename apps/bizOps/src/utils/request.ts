@@ -12,6 +12,7 @@ import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 import { isIPAddress } from '@monorepo/utils'
 
 import { useAppStore } from '@/store'
+import { isPreviewMode } from '@/utils/preview'
 
 // 创建 axios 实例
 const baseURL =
@@ -45,6 +46,10 @@ const centerUrl = import.meta.env.PROD
 service.interceptors.response.use(
   (response) => {
     const { code, msg } = response.data
+    if (isPreviewMode()) {
+      // 预览模式下后端数据不可用，不弹错误提示也不跳转认证中心
+      return response.data
+    }
     if (code === 404) {
       ElMessage.error('资源不存在')
     } else if (code === 403) {

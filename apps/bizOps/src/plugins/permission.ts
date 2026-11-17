@@ -11,6 +11,40 @@ import { NProgress } from '@monorepo/utils'
 
 import router from '@/router'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
+import { enablePreviewMode, isPreviewPath } from '@/utils/preview'
+
+let previewReady = false
+
+/**
+ * 开发环境预览：注册前端内置菜单的路由，并填入模拟用户信息
+ * @returns 本次是否新注册了路由
+ */
+function setupPreview() {
+  if (previewReady) return false
+  previewReady = true
+
+  const permissionStore = usePermissionStore()
+  permissionStore
+    .generateLocalRoutes()
+    .forEach((route: RouteRecordRaw) => router.addRoute(route))
+
+  // 预览模式下后端不可用，关闭待办轮询，避免错误提示干扰
+  useAppStore().setShowApplyCount(false)
+
+  useUserStore().setUserInfo({
+    username: '预览用户',
+    position: '经营管理系统',
+    avatar: '',
+    department: '经营管理部',
+    userId: 'preview',
+    superAdmin: false,
+    commonUser: true,
+    adminSystemSet: [],
+    commonSystemSet: [],
+    systems: [],
+  })
+  return true
+}
 
 export function setupPermission() {
   const appStore = useAppStore()
@@ -41,6 +75,19 @@ export function setupPermission() {
       // 使用replace模式并指定不带参数的目标路由
       next({ path: to.path, replace: true })
       return // 添加return避免继续执行后面的导航逻辑
+    }
+
+    if (isPreviewPath(to.path)) {
+      enablePreviewMode()
+      if (setupPreview()) {
+        // 路由刚刚注册，需要重新解析目标地址
+        next({ ...to, replace: true })
+      } else {
+        to.meta.title = to.name as string
+        document.title = to.name as string
+        next()
+      }
+      return
     }
 
     if (!isAuthenticated()) {
