@@ -57,29 +57,57 @@ export const enablePreviewMode = () => {
   enabled = true
 }
 
-/** 目标路径是否为可预览的页面 */
-export const isPreviewPath = (path: string) => path.startsWith(PREVIEW_PATH)
+/** 已实现页面的预览路由（其余菜单项仅作占位，点进去仍可能 404） */
+const previewPageRoutes = [
+  {
+    path: PREVIEW_PATH,
+    name: '公司经营总览',
+    component: () => import('@/views/overviewDashboard/index.vue'),
+  },
+  {
+    path: '/workbench',
+    name: '我的工作台',
+    component: () => import('@/views/workbench/myWorkbench/index.vue'),
+  },
+  {
+    path: '/ai-assistant',
+    name: 'AI智能助手',
+    component: () => import('@/views/workbench/aiAssistant/index.vue'),
+  },
+  {
+    path: '/approvals',
+    name: '审批中心',
+    component: () => import('@/views/workbench/approvalCenter/index.vue'),
+  },
+] as const
+
+const previewEntryPaths = new Set(previewPageRoutes.map((r) => r.path))
+
+/** 目标路径是否为可预览的页面（含已进入预览模式后的二次跳转） */
+export const isPreviewPath = (path: string) =>
+  enabled || previewEntryPaths.has(path) || path.startsWith(PREVIEW_PATH)
 
 /** 预览用路由（仅开发环境注册） */
 export const previewRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    children: [
-      {
-        path: PREVIEW_PATH,
-        name: '公司经营总览',
-        component: () => import('@/views/overviewDashboard/index.vue'),
-        meta: {
-          title: '公司经营总览',
-          systemType: SystemTypeEnum.SAT_MANGER,
-        },
+    children: previewPageRoutes.map((route) => ({
+      ...route,
+      meta: {
+        title: route.name,
+        systemType: SystemTypeEnum.SAT_MANGER,
       },
-    ],
+    })),
   },
 ]
 
-const makeResource = (id: string, name: string, path: string) => ({
+const makeResource = (
+  id: string,
+  name: string,
+  path: string,
+  component = 'overviewDashboard/index'
+) => ({
   id,
   name,
   type: 1,
@@ -87,7 +115,7 @@ const makeResource = (id: string, name: string, path: string) => ({
   relatedType: RelatedTypeEnum.UN_RELATE,
   icon: '',
   path,
-  component: 'overviewDashboard/index',
+  component,
   layoutType: LayoutTypeEnum.NORMAL_LAYOUT,
   buttons: {},
   pubFlag: false,
@@ -97,7 +125,7 @@ const makeResource = (id: string, name: string, path: string) => ({
 const makeMenu = (
   name: string,
   groupIcon: string,
-  children: { id: string; name: string; path: string }[]
+  children: { id: string; name: string; path: string; component?: string }[]
 ): AuthMenuItem => ({
   name,
   type: AuthMenueEnum.Menu,
@@ -107,20 +135,39 @@ const makeMenu = (
   layoutType: LayoutTypeEnum.NORMAL_LAYOUT,
   pubFlag: false,
   systemType: SystemTypeEnum.SAT_MANGER,
-  resources: children.map((c) => makeResource(c.id, c.name, c.path)),
+  resources: children.map((c) =>
+    makeResource(c.id, c.name, c.path, c.component)
+  ),
 })
 
 /** 预览用侧边栏菜单（仅开发环境注入） */
 export const previewMenus = (): AuthMenuItem[] => [
   makeMenu('我的工作台', boardIcon, [
-    { id: 'preview-workbench', name: '我的工作台', path: '/workbench' },
-    { id: 'preview-ai', name: 'AI智能助手', path: '/ai-assistant' },
+    {
+      id: 'preview-workbench',
+      name: '我的工作台',
+      path: '/workbench',
+      component: 'workbench/myWorkbench/index',
+    },
+    {
+      id: 'preview-ai',
+      name: 'AI智能助手',
+      path: '/ai-assistant',
+      component: 'workbench/aiAssistant/index',
+    },
+    {
+      id: 'preview-approvals',
+      name: '审批中心',
+      path: '/approvals',
+      component: 'workbench/approvalCenter/index',
+    },
   ]),
   makeMenu('经营看板', odometerIcon, [
     {
       id: 'preview-overview-dashboard',
       name: '公司经营总览',
       path: PREVIEW_PATH,
+      component: 'overviewDashboard/index',
     },
     { id: 'preview-cockpit', name: '项目看板驾驶舱', path: '/cockpit' },
   ]),

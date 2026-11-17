@@ -13,6 +13,7 @@ import router from '@/router'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 import {
   enablePreviewMode,
+  isPreviewMode,
   isPreviewPath,
   previewMenus,
   previewRoutes,
@@ -80,14 +81,14 @@ export function setupPermission() {
       return // 添加return避免继续执行后面的导航逻辑
     }
 
-    if (import.meta.env.DEV && isPreviewPath(to.path)) {
+    if (import.meta.env.DEV && (isPreviewPath(to.path) || isPreviewMode())) {
       enablePreviewMode()
       if (setupPreview()) {
         // 路由刚刚注册，需要重新解析目标地址
         next({ ...to, replace: true })
       } else {
-        to.meta.title = to.name as string
-        document.title = to.name as string
+        to.meta.title = (to.name as string) || (to.meta.title as string)
+        if (to.meta.title) document.title = String(to.meta.title)
         next()
       }
       return

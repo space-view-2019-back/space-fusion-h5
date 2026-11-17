@@ -52,7 +52,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ChatDotRound, Close } from '@element-plus/icons-vue'
 
-import { getToken } from '@monorepo/auth'
+import { useAiAssistant } from '@/hooks/useAiAssistant'
 
 const FAB_SIZE = 56
 const MARGIN = 16
@@ -77,33 +77,12 @@ const dragState = {
   originY: 0,
 }
 
-const assistantBaseUrl = computed(
-  () => import.meta.env.VITE_AI_ASSISTANT_BIZ_OPS_URL?.trim() || ''
-)
-
-const iframeSrc = computed(() => {
-  const base = assistantBaseUrl.value
-  if (!base) return ''
-
-  const token = getToken()
-  if (!token) return ''
-
-  if (/[?&]token=$/i.test(base)) {
-    return `${base}${encodeURIComponent(token)}`
-  }
-  if (/[?&]token=/i.test(base)) {
-    return base.replace(/([?&]token=)[^&]*/i, `$1${encodeURIComponent(token)}`)
-  }
-
-  const joiner = base.includes('?') ? '&' : '?'
-  return `${base}${joiner}token=${encodeURIComponent(token)}`
-})
+const { assistantBaseUrl, iframeSrc } = useAiAssistant()
 
 const wrapperStyle = computed(() => ({
   left: `${pos.value.x}px`,
   top: `${pos.value.y}px`,
 }))
-
 const clampPosition = (x: number, y: number) => {
   const maxX = Math.max(MARGIN, window.innerWidth - FAB_SIZE - MARGIN)
   const maxY = Math.max(MARGIN, window.innerHeight - FAB_SIZE - MARGIN)
