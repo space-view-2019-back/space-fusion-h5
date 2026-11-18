@@ -1,4 +1,4 @@
-import type { ProjectItem } from '../hooks/types'
+import type { ProjectItem } from '@/mock/projects'
 
 /** 预算执行率（%），未编制预算时返回 null */
 export const execRate = (p: ProjectItem): number | null => {

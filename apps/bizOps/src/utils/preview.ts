@@ -15,6 +15,9 @@ import { Layout } from '@/router'
 /** 预览页面路径 */
 const PREVIEW_PATH = '/business-dashboard'
 
+/** 项目看板驾驶舱路径 */
+const COCKPIT_PATH = '/cockpit'
+
 const odometerIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" d="M512 896a384 384 0 1 0 0-768 384 384 0 0 0 0 768m0 64a448 448 0 1 1 0-896 448 448 0 0 1 0 896m0-192a256 256 0 1 1 0-512 256 256 0 0 1 0 512m0 64a192 192 0 1 0 0-384 192 192 0 0 0 0 384m58-269a96 96 0 1 1 0-192 96 96 0 0 1 0 192m-16 152 188-104 32 58-188 104z"/></svg>`
 
 const icon = (d: string) =>
@@ -65,6 +68,11 @@ const previewPageRoutes = [
     component: () => import('@/views/overviewDashboard/index.vue'),
   },
   {
+    path: COCKPIT_PATH,
+    name: '项目看板驾驶舱',
+    component: () => import('@/views/projectCockpit/index.vue'),
+  },
+  {
     path: '/workbench',
     name: '我的工作台',
     component: () => import('@/views/workbench/myWorkbench/index.vue'),
@@ -81,7 +89,7 @@ const previewPageRoutes = [
   },
 ] as const
 
-const previewEntryPaths = new Set(previewPageRoutes.map((r) => r.path))
+const previewEntryPaths = new Set<string>(previewPageRoutes.map((r) => r.path))
 
 /** 目标路径是否为可预览的页面（含已进入预览模式后的二次跳转） */
 export const isPreviewPath = (path: string) =>
@@ -169,7 +177,12 @@ export const previewMenus = (): AuthMenuItem[] => [
       path: PREVIEW_PATH,
       component: 'overviewDashboard/index',
     },
-    { id: 'preview-cockpit', name: '项目看板驾驶舱', path: '/cockpit' },
+    {
+      id: 'preview-cockpit',
+      name: '项目看板驾驶舱',
+      path: COCKPIT_PATH,
+      component: 'projectCockpit/index',
+    },
   ]),
   makeMenu('项目与合同管理', docIcon, [
     { id: 'preview-projects', name: '项目管理', path: '/projects' },

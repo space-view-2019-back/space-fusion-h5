@@ -1,32 +1,5 @@
 /** 经营总览大屏领域类型 */
-
-export type ProjectType = '开拓' | '正式'
-
-export type ProjectStatus =
-  | '进行中'
-  | '运行中'
-  | '暂停'
-  | '终止'
-  | '完结'
-  | '已转化'
-  | '初步立项'
-
-export type WarnLevel = 'normal' | 'warn' | 'danger' | 'paused'
-
-export interface ProjectItem {
-  id: string
-  name: string
-  code: string
-  type: ProjectType
-  status: ProjectStatus
-  owner: string
-  budgetTotal: number | null
-  budgetUsed: number
-  contractAmount: number
-  receivedAmount: number
-  financeBalance: number
-  warn: WarnLevel
-}
+import type { ProjectStatus, ProjectType } from '@/mock/projects'
 
 export interface RiskItem {
   id: string

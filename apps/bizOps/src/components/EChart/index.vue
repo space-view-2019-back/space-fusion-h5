@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import * as echarts from 'echarts/core'
-import { BarChart, LineChart, PieChart } from 'echarts/charts'
+import { BarChart, GaugeChart, LineChart, PieChart } from 'echarts/charts'
 import {
   GridComponent,
   LegendComponent,
@@ -17,6 +17,7 @@ import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 
 echarts.use([
   BarChart,
+  GaugeChart,
   LineChart,
   PieChart,
   GridComponent,

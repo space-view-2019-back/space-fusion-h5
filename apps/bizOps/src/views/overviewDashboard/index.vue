@@ -234,11 +234,13 @@
 </template>
 
 <script setup lang="ts">
-import EChart from './components/EChart.vue'
+import EChart from '@/components/EChart/index.vue'
+
+import { execRate, receiveRate } from '@/utils/project'
+
 import MarqueePanel from './components/MarqueePanel.vue'
 import { useOverviewDashboard } from './hooks/useOverviewDashboard'
 import { exploreStats, formalStats, overviewKpi, risks } from './mock'
-import { execRate, receiveRate } from './utils'
 
 const {
   period,

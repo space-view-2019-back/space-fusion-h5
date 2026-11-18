@@ -1,5 +1,14 @@
 import { computed, ref } from 'vue'
 
+import type {
+  ProjectItem,
+  ProjectStatus,
+  ProjectType,
+  WarnLevel,
+} from '@/mock/projects'
+import { projects } from '@/mock/projects'
+import { execRate, formatWan, receiveRate } from '@/utils/project'
+
 import {
   contractPie,
   contracts,
@@ -10,20 +19,10 @@ import {
   formalStats,
   monthlyCashflow,
   overviewKpi,
-  projects,
   risks,
   yearReceiveParts,
 } from '../mock'
-import { execRate, formatWan, receiveRate } from '../utils'
-import type {
-  KpiItem,
-  ListTarget,
-  ProjectFilter,
-  ProjectItem,
-  ProjectStatus,
-  ProjectType,
-  WarnLevel,
-} from './types'
+import type { KpiItem, ListTarget, ProjectFilter } from './types'
 
 /** 预警级别对应的展示文案 */
 const warnText: Record<WarnLevel, string> = {
