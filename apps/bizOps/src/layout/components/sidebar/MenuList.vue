@@ -6,10 +6,8 @@ import { computed } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
 
-import { resolveMenuIcon } from '@/constants/menuIcons'
+import { normalizeMenuIconSvg, resolveMenuIcon } from '@/constants/menuIcons'
 import { useAppStore } from '@/store'
-
-defineProps<{ collapsed: boolean }>()
 
 const route = useRoute()
 const router = useRouter()
@@ -52,7 +50,7 @@ const resolveIcon = (label: string, svg: string) => {
   const iconComponent = resolveMenuIcon(label)
   return iconComponent
     ? { iconComponent, iconSvg: '' }
-    : { iconComponent: undefined, iconSvg: svg }
+    : { iconComponent: undefined, iconSvg: normalizeMenuIconSvg(svg) }
 }
 
 const groups = computed<NavGroup[]>(() => {
@@ -132,9 +130,9 @@ const go = (path: string) => {
 </script>
 
 <template>
-  <div class="menu-list" :class="{ collapsed }">
+  <div class="menu-list">
     <div v-for="group in groups" :key="group.key" class="nav-group">
-      <div v-if="group.title && !collapsed" class="group-title">
+      <div v-if="group.title" class="group-title">
         {{ group.title }}
       </div>
       <button
@@ -146,15 +144,17 @@ const go = (path: string) => {
         :title="item.label"
         @click="go(item.path)"
       >
-        <el-icon v-if="item.iconComponent" :size="16">
-          <component :is="item.iconComponent" />
-        </el-icon>
-        <span
-          v-else-if="item.iconSvg"
-          class="nav-icon"
-          v-html="item.iconSvg"
-        ></span>
-        <span v-if="!collapsed" class="label">{{ item.label }}</span>
+        <span class="nav-icon-box">
+          <el-icon v-if="item.iconComponent" :size="16">
+            <component :is="item.iconComponent" />
+          </el-icon>
+          <span
+            v-else-if="item.iconSvg"
+            class="nav-icon"
+            v-html="item.iconSvg"
+          ></span>
+        </span>
+        <span class="label">{{ item.label }}</span>
       </button>
     </div>
   </div>
@@ -164,7 +164,7 @@ const go = (path: string) => {
 .group-title {
   margin: 12px 10px 6px;
   font-size: 11px;
-  color: #9aa3af;
+  color: var(--text-placeholder);
   letter-spacing: 0.04em;
 }
 
@@ -177,25 +177,33 @@ const go = (path: string) => {
   gap: 8px;
   padding: 9px 10px;
   border-radius: 8px;
-  color: #374151;
+  color: var(--text-primary);
   cursor: pointer;
   margin-bottom: 2px;
 
   &:hover {
-    background: #f3f6fb;
+    background: var(--fill-light);
   }
 
   &.active {
-    background: #e8f0ff;
-    color: #2f6bff;
+    background: var(--primary-color-9);
+    color: var(--primary-color);
     font-weight: 600;
   }
+}
+
+.nav-icon-box {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .nav-icon {
   width: 16px;
   height: 16px;
-  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -214,10 +222,5 @@ const go = (path: string) => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.collapsed .nav-item {
-  justify-content: center;
-  padding: 9px 0;
 }
 </style>

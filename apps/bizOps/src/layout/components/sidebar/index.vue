@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useStorage } from '@vueuse/core'
-
 import { computed } from 'vue'
 
 import { useAppStore } from '@/store'
@@ -13,9 +11,6 @@ const appStore = useAppStore()
 const isMobile = computed(() => appStore.isMobile)
 const sideBarVisible = computed(() => appStore.sideBarVisible)
 
-/** 折叠状态（232px ↔ 68px），跨会话保留 */
-const collapsed = useStorage('bizOpsSidebarCollapsed', false)
-
 const hideSideBar = () => {
   appStore.sideBarVisible = false
 }
@@ -26,15 +21,14 @@ const hideSideBar = () => {
     <aside
       class="sidebar"
       :class="{
-        collapsed,
         mobile: isMobile,
         hidden: !sideBarVisible && !isMobile,
         'mobile-hidden': isMobile && !sideBarVisible,
       }"
     >
-      <Logo :collapsed="collapsed" @toggle="collapsed = !collapsed" />
+      <Logo />
       <nav class="nav">
-        <MenuList :collapsed="collapsed" />
+        <MenuList />
       </nav>
     </aside>
     <div
@@ -49,17 +43,13 @@ const hideSideBar = () => {
 .sidebar {
   width: 232px;
   flex-shrink: 0;
-  background: #fff;
-  border-right: 1px solid #e6eaf0;
+  background: var(--fill-dark);
+  border-right: 1px solid var(--border-dark);
   display: flex;
   flex-direction: column;
   transition: width 0.2s ease;
   overflow: hidden;
   position: relative;
-
-  &.collapsed {
-    width: 68px;
-  }
 
   &.hidden {
     width: 0 !important;
