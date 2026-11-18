@@ -164,7 +164,7 @@ const go = (path: string) => {
 .group-title {
   margin: 12px 10px 6px;
   font-size: 11px;
-  color: #9aa3af;
+  color: var(--text-placeholder);
   letter-spacing: 0.04em;
 }
 
@@ -177,17 +177,17 @@ const go = (path: string) => {
   gap: 8px;
   padding: 9px 10px;
   border-radius: 8px;
-  color: #374151;
+  color: var(--text-primary);
   cursor: pointer;
   margin-bottom: 2px;
 
   &:hover {
-    background: #f3f6fb;
+    background: var(--fill-light);
   }
 
   &.active {
-    background: #e8f0ff;
-    color: #2f6bff;
+    background: var(--primary-color-9);
+    color: var(--primary-color);
     font-weight: 600;
   }
 }

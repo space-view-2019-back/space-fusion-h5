@@ -16,7 +16,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  border-bottom: 1px solid #e6eaf0;
+  border-bottom: 1px solid var(--border-dark);
 }
 
 .logo {
@@ -39,14 +39,14 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
-  color: #1f2a37;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
 .brand-text .tag {
   margin-top: 2px;
   font-size: 11px;
-  color: #6b7280;
+  color: var(--text-regular);
   white-space: nowrap;
 }
 </style>

@@ -43,8 +43,8 @@ const hideSideBar = () => {
 .sidebar {
   width: 232px;
   flex-shrink: 0;
-  background: #fff;
-  border-right: 1px solid #e6eaf0;
+  background: var(--fill-dark);
+  border-right: 1px solid var(--border-dark);
   display: flex;
   flex-direction: column;
   transition: width 0.2s ease;
