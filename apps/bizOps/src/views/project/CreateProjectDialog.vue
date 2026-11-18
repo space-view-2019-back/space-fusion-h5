@@ -17,20 +17,20 @@
       >
         <div class="form-row">
           <div class="form-col">
-            <FormItem label="项目名称" prop="projectName">
+            <FormItem label="项目全称" prop="projectName">
               <Input
                 v-model="form.projectName"
-                placeholder="项目的全称"
+                placeholder="请输入项目全称"
                 clearable
                 maxlength="200"
               />
             </FormItem>
           </div>
           <div class="form-col">
-            <FormItem label="项目编号" prop="projectNumber">
+            <FormItem label="项目名称" prop="projectNumber">
               <Input
                 v-model="form.projectNumber"
-                placeholder="项目的唯一业务编号"
+                placeholder="请输入项目名称"
                 clearable
                 maxlength="100"
               />

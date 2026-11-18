@@ -1,7 +1,6 @@
 <template>
   <div class="page">
     <SearchBar @search="handleSearch" />
-
     <div class="table-area">
       <ContractTable />
     </div>
@@ -9,6 +8,7 @@
     <div class="dialog-host">
       <CreateContractDialog />
       <ContractDraftDialog />
+      <ImportContractDialog />
       <DingProcessDialog />
     </div>
   </div>
@@ -21,10 +21,11 @@ import { onMounted } from 'vue'
 
 import eventbus from '@/utils/eventbus'
 
-import ContractTable from './ContractTable.vue'
 import ContractDraftDialog from './ContractDraftDialog.vue'
+import ContractTable from './ContractTable.vue'
 import CreateContractDialog from './CreateContractDialog.vue'
 import DingProcessDialog from './DingProcessDialog.vue'
+import ImportContractDialog from './ImportContractDialog.vue'
 import SearchBar from './SearchBar.vue'
 
 const handleSearch = (searchParams: Record<string, any>) => {

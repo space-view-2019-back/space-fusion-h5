@@ -17,6 +17,7 @@
         <el-button type="primary" :icon="Plus" @click="createContract">
           创建合同
         </el-button>
+        <el-button @click="openImportDialog">导入</el-button>
       </div>
     </div>
 
@@ -120,6 +121,10 @@ const createContract = () => {
 
 const openDraftDialog = () => {
   eventbus.$emit('openContractDraftDialog')
+}
+
+const openImportDialog = () => {
+  eventbus.$emit('openImportContractDialog')
 }
 </script>
 

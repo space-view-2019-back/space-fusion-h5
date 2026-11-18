@@ -73,6 +73,17 @@ export function deleteContractApi(
 }
 
 /**
+ * 导入合同（上传 Excel/CSV）
+ */
+export function importContractApi(
+  file: File
+): Promise<ResponseData<boolean>> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.postFile('/space-fusion-biz-ops/contract/import', formData)
+}
+
+/**
  * 创建合同节点
  */
 export function createContractNodeApi(
