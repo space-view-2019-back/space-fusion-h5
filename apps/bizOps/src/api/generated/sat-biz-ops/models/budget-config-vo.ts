@@ -20,6 +20,9 @@ export interface BudgetConfigVO {
     'sort'?: number;
     'level'?: number;
     'configType'?: BudgetConfigVOConfigTypeEnum;
+    'code'?: string;
+    'allowDetail'?: number;
+    'matchAlias'?: string;
 }
 
 export const BudgetConfigVOConfigTypeEnum = {
@@ -29,6 +32,7 @@ export const BudgetConfigVOConfigTypeEnum = {
     INPUT: '3',
     COPY: '4',
     ADD: '5',
+    COMPUTED: '6',
 } as const;
 
 export type BudgetConfigVOConfigTypeEnum = typeof BudgetConfigVOConfigTypeEnum[keyof typeof BudgetConfigVOConfigTypeEnum];

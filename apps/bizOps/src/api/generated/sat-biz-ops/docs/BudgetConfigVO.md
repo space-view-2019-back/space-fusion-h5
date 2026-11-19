@@ -10,6 +10,9 @@ Name | Type | Description | Notes
 **sort** | **number** |  | [optional] [default to undefined]
 **level** | **number** |  | [optional] [default to undefined]
 **configType** | **string** |  | [optional] [default to undefined]
+**code** | **string** |  | [optional] [default to undefined]
+**allowDetail** | **number** |  | [optional] [default to undefined]
+**matchAlias** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -22,6 +25,9 @@ const instance: BudgetConfigVO = {
     sort,
     level,
     configType,
+    code,
+    allowDetail,
+    matchAlias,
 };
 ```
 

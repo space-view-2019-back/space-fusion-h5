@@ -5,7 +5,9 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**budgetType** | **string** |  | [default to undefined]
+**budgetTemplateId** | **string** |  | [default to undefined]
+**projectId** | **string** |  | [optional] [default to undefined]
+**budgetYear** | **number** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -13,7 +15,9 @@ Name | Type | Description | Notes
 import { QueryBudgetConfigDTO } from './api';
 
 const instance: QueryBudgetConfigDTO = {
-    budgetType,
+    budgetTemplateId,
+    projectId,
+    budgetYear,
 };
 ```
 

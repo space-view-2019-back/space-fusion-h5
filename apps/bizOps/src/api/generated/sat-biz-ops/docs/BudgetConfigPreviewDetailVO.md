@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **rowId** | **string** |  | [optional] [default to undefined]
 **columnId** | **string** |  | [optional] [default to undefined]
 **name** | **string** |  | [optional] [default to undefined]
+**groupName** | **string** |  | [optional] [default to undefined]
 **configType** | **string** |  | [optional] [default to undefined]
 **value** | **string** |  | [optional] [default to undefined]
 **operationType** | **string** |  | [optional] [default to undefined]
@@ -22,6 +23,7 @@ const instance: BudgetConfigPreviewDetailVO = {
     rowId,
     columnId,
     name,
+    groupName,
     configType,
     value,
     operationType,

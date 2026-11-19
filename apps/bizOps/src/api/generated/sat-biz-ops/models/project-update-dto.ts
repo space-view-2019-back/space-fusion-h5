@@ -26,11 +26,11 @@ export interface ProjectUpdateDTO {
      */
     'creationDate'?: string;
     /**
-     * 项目名称，必填，最长200字；项目全称，用于立项与合同对应
+     * 项目全称，必填，最长200字；项目全称，用于立项与合同对应
      */
     'projectName': string;
     /**
-     * 项目编号，必填，最长100字，全系统唯一
+     * 项目名称，必填，最长100字，全系统唯一
      */
     'projectNumber': string;
     /**

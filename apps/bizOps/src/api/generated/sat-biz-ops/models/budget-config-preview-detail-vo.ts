@@ -18,6 +18,7 @@ export interface BudgetConfigPreviewDetailVO {
     'rowId'?: string;
     'columnId'?: string;
     'name'?: string;
+    'groupName'?: string;
     'configType'?: BudgetConfigPreviewDetailVOConfigTypeEnum;
     'value'?: string;
     'operationType'?: BudgetConfigPreviewDetailVOOperationTypeEnum;
@@ -31,6 +32,7 @@ export const BudgetConfigPreviewDetailVOConfigTypeEnum = {
     INPUT: '3',
     COPY: '4',
     ADD: '5',
+    COMPUTED: '6',
 } as const;
 
 export type BudgetConfigPreviewDetailVOConfigTypeEnum = typeof BudgetConfigPreviewDetailVOConfigTypeEnum[keyof typeof BudgetConfigPreviewDetailVOConfigTypeEnum];

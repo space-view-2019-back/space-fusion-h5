@@ -1,5 +1,4 @@
 import {
-  BUDGET_CONFIG_MAX_LEVEL,
   ConfigTypeEnum,
   getBudgetConfigListApi,
   removeBudgetConfigApi,
@@ -21,6 +20,14 @@ export type OutlineNode = {
   parentId: string | number | null
   children: OutlineNode[]
   collapsed: boolean
+  /** 科目编码，模板内唯一 */
+  code?: string
+  /** 1=允许动态明细 */
+  allowDetail?: number
+  /** 导入匹配别名，| 分隔 */
+  matchAlias?: string
+  /** 本地有未提交变更，点统一「保存」后写入 */
+  dirty?: boolean
   removeLoading?: boolean
 }
 
@@ -44,6 +51,10 @@ const cloneTree = (nodes: any[], parentId: string | number | null = null): Outli
       parentId: parentId,
       children: [],
       collapsed: false,
+      code: item.code || '',
+      allowDetail: item.allowDetail ?? 0,
+      matchAlias: item.matchAlias || '',
+      dirty: false,
     }
     node.children = Array.isArray(item.children)
       ? cloneTree(item.children, id)
@@ -94,11 +105,6 @@ const findContext = (roots: OutlineNode[], key: string) => {
   return found
 }
 
-const updateLevels = (node: OutlineNode, level: number) => {
-  node.level = level
-  node.children.forEach((child) => updateLevels(child, level + 1))
-}
-
 const filterTree = (nodes: OutlineNode[], keyword: string): OutlineNode[] => {
   const kw = keyword.trim().toLowerCase()
   if (!kw) return nodes
@@ -140,12 +146,28 @@ export const useSubjectOutline = (
   searchText: Ref<string>
 ) => {
   const loading = ref(false)
+  const savingAll = ref(false)
   const roots = ref<OutlineNode[]>([])
   const focusKey = ref<string | null>(null)
   const savingKey = ref<string | null>(null)
 
   const displayRoots = computed(() => filterTree(roots.value, searchText.value))
   const flatNodes = computed(() => flattenVisible(displayRoots.value))
+
+  /** 待保存节点数（含新建、改动） */
+  const dirtyCount = computed(() => {
+    let count = 0
+    const loop = (list: OutlineNode[]) => {
+      list.forEach((n) => {
+        if (n.dirty || isTempId(n.id)) count += 1
+        if (n.children.length) loop(n.children)
+      })
+    }
+    loop(roots.value)
+    return count
+  })
+
+  const hasDirty = computed(() => dirtyCount.value > 0)
 
   const getTemplateId = () => budgetTemplateId.value
 
@@ -197,12 +219,29 @@ export const useSubjectOutline = (
       parentId: null,
       children: [],
       collapsed: false,
+      code: '',
+      allowDetail: 0,
+      matchAlias: '',
+      dirty: true,
       ...partial,
       _key: partial._key || key,
+      dirty: partial.dirty !== undefined ? partial.dirty : true,
     }
   }
 
-  const persist = async (node: OutlineNode, options?: { silent?: boolean }) => {
+  const markDirty = (node: OutlineNode) => {
+    node.dirty = true
+    roots.value = [...roots.value]
+  }
+
+  /**
+   * 持久化单个节点。
+   * skipReload：批量保存时不中途重载，避免冲掉其它本地改动。
+   */
+  const persist = async (
+    node: OutlineNode,
+    options?: { silent?: boolean; skipReload?: boolean }
+  ) => {
     const templateId = getTemplateId()
     if (templateId === undefined || templateId === null || templateId === '') {
       ElMessage.warning('请先选择预算模板')
@@ -210,7 +249,7 @@ export const useSubjectOutline = (
     }
     const name = (node.name || '').trim()
     if (!name || name.length < 2 || name.length > 20) {
-      if (!options?.silent) ElMessage.error('科目名称长度为 2-20')
+      if (!options?.silent) ElMessage.error(`「${name || '未命名'}」科目名称长度为 2-20`)
       return false
     }
 
@@ -221,6 +260,9 @@ export const useSubjectOutline = (
         level: node.level || 1,
         budgetTemplateId: templateId,
         configType: node.configType ?? ConfigTypeEnum.NORMAL,
+        code: (node.code || '').trim() || undefined,
+        allowDetail: node.allowDetail ? 1 : 0,
+        matchAlias: (node.matchAlias || '').trim() || undefined,
       }
       if (node.parentId != null && !isTempId(node.parentId)) {
         data.parentId = String(node.parentId)
@@ -232,38 +274,102 @@ export const useSubjectOutline = (
       const res: any = await saveBudgetConfigApi(data)
       if (!res?.status) return false
 
-      const keepKey = node._key
-      await getList()
-      // 优先按 id，其次按同名+层级尝试回焦
-      const savedId = res.info
-      let nextKey: string | null = null
-      if (savedId !== undefined && savedId !== null && savedId !== '') {
-        walk(roots.value, (n) => {
-          if (String(n.id) === String(savedId)) {
-            nextKey = n._key
-            return true
-          }
-        })
+      // 新建成功：回填真实 id，并同步子节点 parentId（保持 _key 稳定）
+      if (isTempId(node.id)) {
+        const newId =
+          res.info !== undefined && res.info !== null && res.info !== ''
+            ? res.info
+            : null
+        if (newId != null) {
+          node.id = newId
+          node.children.forEach((child) => {
+            child.parentId = newId
+          })
+        }
       }
-      if (!nextKey) {
-        walk(roots.value, (n) => {
-          if (
-            n.name === name &&
-            n.level === data.level &&
-            String(n.parentId || '') === String(data.parentId || '')
-          ) {
-            nextKey = n._key
-            return true
-          }
-        })
+      node.dirty = false
+
+      if (!options?.skipReload) {
+        const keepKey = node._key
+        await getList()
+        await focusNode(keepKey)
       }
-      await focusNode(nextKey || keepKey)
       return true
     } catch (error) {
       console.error('保存科目失败:', error)
       return false
     } finally {
       savingKey.value = null
+    }
+  }
+
+  /** 按父→子顺序收集待保存节点 */
+  const collectSaveQueue = (list: OutlineNode[]): OutlineNode[] => {
+    const out: OutlineNode[] = []
+    const loop = (nodes: OutlineNode[]) => {
+      nodes.forEach((n) => {
+        if (n.dirty || isTempId(n.id)) out.push(n)
+        if (n.children.length) loop(n.children)
+      })
+    }
+    loop(list)
+    return out
+  }
+
+  /** 统一保存：一次提交当前模板下全部本地变更 */
+  const saveAll = async () => {
+    if (savingAll.value) return false
+    const queue = collectSaveQueue(roots.value)
+    if (!queue.length) {
+      ElMessage.info('没有需要保存的变更')
+      return true
+    }
+
+    // 校验：名称合法
+    for (const node of queue) {
+      const name = (node.name || '').trim()
+      if (!name || name.length < 2 || name.length > 20) {
+        ElMessage.error(
+          `请完善科目名称（2-20 字）后再保存：当前「${name || '未命名'}」无效`
+        )
+        await focusNode(node._key)
+        return false
+      }
+    }
+
+    savingAll.value = true
+    try {
+      for (const node of queue) {
+        // 保存前按树结构同步 parentId / level
+        const ctx = findContext(roots.value, node._key)
+        if (ctx?.parent) {
+          if (isTempId(ctx.parent.id)) {
+            ElMessage.error(`请先保存上级「${ctx.parent.name || '未命名'}」`)
+            await focusNode(ctx.parent._key)
+            return false
+          }
+          node.parentId = ctx.parent.id
+          node.level = (ctx.parent.level || 1) + 1
+        } else {
+          node.parentId = null
+          node.level = 1
+        }
+
+        const ok = await persist(node, { skipReload: true })
+        if (!ok) {
+          ElMessage.error('保存中断，请检查后重试')
+          return false
+        }
+      }
+      ElMessage.success('保存成功')
+      await getList()
+      return true
+    } catch (error) {
+      console.error('批量保存失败:', error)
+      ElMessage.error('保存失败')
+      return false
+    } finally {
+      savingAll.value = false
     }
   }
 
@@ -276,138 +382,29 @@ export const useSubjectOutline = (
   const addSiblingAfter = async (key: string) => {
     const ctx = findContext(roots.value, key)
     if (!ctx) return
-    const snapshot = {
-      name: ctx.node.name,
+    // 仅本地改名，统一点「保存」再提交
+    if ((ctx.node.name || '').trim()) {
+      markDirty(ctx.node)
+    }
+    const newborn = createNode({
       level: ctx.node.level,
       parentId: ctx.node.parentId,
-    }
-    if ((ctx.node.name || '').trim().length >= 2) {
-      await persist(ctx.node, { silent: true })
-    }
-    const anchorKey = focusKey.value
-    let again = anchorKey ? findContext(roots.value, anchorKey) : null
-    if (!again) {
-      walk(roots.value, (n, parent, index, siblings) => {
-        if (
-          n.name === snapshot.name &&
-          n.level === snapshot.level &&
-          String(n.parentId || '') === String(snapshot.parentId || '')
-        ) {
-          again = { node: n, parent, index, siblings }
-          return true
-        }
-      })
-    }
-    if (!again) return
-    const newborn = createNode({
-      level: again.node.level,
-      parentId: again.node.parentId,
     })
-    again.siblings.splice(again.index + 1, 0, newborn)
+    ctx.siblings.splice(ctx.index + 1, 0, newborn)
     roots.value = [...roots.value]
     await focusNode(newborn._key)
   }
 
-  const addChild = async (key: string) => {
-    let ctx = findContext(roots.value, key)
-    if (!ctx) return
-    if ((ctx.node.level || 1) >= BUDGET_CONFIG_MAX_LEVEL) {
-      ElMessage.warning(`最多 ${BUDGET_CONFIG_MAX_LEVEL} 级`)
-      return
-    }
-
-    // 必须挂在「被点击的节点」下，不能用 focusKey（点「下级」时
-    // side 区 mousedown.prevent 不会切焦点，focus 常停在父级/兄弟上）
-    const snapshot = {
-      name: ctx.node.name,
-      level: ctx.node.level,
-      parentId: ctx.node.parentId,
-      id: ctx.node.id,
-    }
-
-    if (isTempId(ctx.node.id)) {
-      const ok = await persist(ctx.node)
-      if (!ok) return
-      // persist 会重载树并回焦，优先用回焦节点；否则按快照找回
-      ctx = focusKey.value ? findContext(roots.value, focusKey.value) : null
-      if (!ctx) {
-        walk(roots.value, (n, parent, index, siblings) => {
-          if (
-            n.name === snapshot.name &&
-            n.level === snapshot.level &&
-            String(n.parentId || '') === String(snapshot.parentId || '')
-          ) {
-            ctx = { node: n, parent, index, siblings }
-            return true
-          }
-        })
-      }
-      if (!ctx) return
-    }
-
-    const parent = ctx.node
-    if ((parent.level || 1) >= BUDGET_CONFIG_MAX_LEVEL) {
-      ElMessage.warning(`最多 ${BUDGET_CONFIG_MAX_LEVEL} 级`)
-      return
-    }
-    parent.collapsed = false
-    const child = createNode({
-      level: (parent.level || 1) + 1,
-      parentId: parent.id,
-    })
-    parent.children.push(child)
-    roots.value = [...roots.value]
-    await focusNode(child._key)
+  const addChild = async (_key: string) => {
+    ElMessage.warning('模板只维护一级科目，二级明细请在预算填报页添加')
   }
 
-  const getSubtreeDepth = (node: OutlineNode): number => {
-    if (!node.children.length) return 1
-    return 1 + Math.max(...node.children.map(getSubtreeDepth))
+  const indent = async (_key: string) => {
+    ElMessage.warning('模板只维护一级科目，不支持缩进为下级')
   }
 
-  const indent = async (key: string) => {
-    const ctx = findContext(roots.value, key)
-    if (!ctx) return
-    const { node, siblings, index } = ctx
-    if (index <= 0) return
-    const prev = siblings[index - 1]
-    const nextLevel = (prev.level || 1) + 1
-    if (nextLevel - 1 + getSubtreeDepth(node) > BUDGET_CONFIG_MAX_LEVEL) {
-      ElMessage.warning(`最多 ${BUDGET_CONFIG_MAX_LEVEL} 级`)
-      return
-    }
-    siblings.splice(index, 1)
-    prev.collapsed = false
-    node.parentId = prev.id
-    updateLevels(node, nextLevel)
-    prev.children.push(node)
-    roots.value = [...roots.value]
-    if (!isTempId(node.id)) {
-      await persist(node)
-    } else {
-      await focusNode(node._key)
-    }
-  }
-
-  const outdent = async (key: string) => {
-    const ctx = findContext(roots.value, key)
-    if (!ctx || !ctx.parent) return
-    const { node, parent, siblings, index } = ctx
-    if ((node.level || 1) <= 1) return
-
-    const parentCtx = findContext(roots.value, parent._key)
-    if (!parentCtx) return
-
-    siblings.splice(index, 1)
-    node.parentId = parent.parentId
-    updateLevels(node, (parent.level || 1))
-    parentCtx.siblings.splice(parentCtx.index + 1, 0, node)
-    roots.value = [...roots.value]
-    if (!isTempId(node.id)) {
-      await persist(node)
-    } else {
-      await focusNode(node._key)
-    }
+  const outdent = async (_key: string) => {
+    // 一级科目无需升格
   }
 
   const commitSiblingOrder = async (
@@ -512,10 +509,7 @@ export const useSubjectOutline = (
     const ctx = findContext(roots.value, key)
     if (!ctx) return
     ctx.node.configType = type
-    roots.value = [...roots.value]
-    if (!isTempId(ctx.node.id) && (ctx.node.name || '').trim().length >= 2) {
-      await persist(ctx.node)
-    }
+    markDirty(ctx.node)
   }
 
   const navigate = async (key: string, direction: -1 | 1) => {
@@ -529,14 +523,27 @@ export const useSubjectOutline = (
   const saveName = async (key: string, name: string) => {
     const ctx = findContext(roots.value, key)
     if (!ctx) return
+    if (ctx.node.name === name) return
     ctx.node.name = name
-    if ((name || '').trim().length >= 2) {
-      await persist(ctx.node)
-    }
+    markDirty(ctx.node)
+  }
+
+  /** 更新编码/允许明细/别名（本地，统一保存时提交） */
+  const saveExtra = async (
+    key: string,
+    patch: Partial<Pick<OutlineNode, 'code' | 'allowDetail' | 'matchAlias'>>
+  ) => {
+    const ctx = findContext(roots.value, key)
+    if (!ctx) return
+    Object.assign(ctx.node, patch)
+    markDirty(ctx.node)
   }
 
   return {
     loading,
+    savingAll,
+    hasDirty,
+    dirtyCount,
     roots,
     displayRoots,
     flatNodes,
@@ -556,6 +563,8 @@ export const useSubjectOutline = (
     changeType,
     navigate,
     saveName,
+    saveExtra,
+    saveAll,
     persist,
   }
 }

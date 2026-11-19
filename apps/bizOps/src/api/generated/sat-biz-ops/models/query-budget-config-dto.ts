@@ -15,14 +15,8 @@
 
 
 export interface QueryBudgetConfigDTO {
-    'budgetType': QueryBudgetConfigDTOBudgetTypeEnum;
+    'budgetTemplateId': string;
+    'projectId'?: string;
+    'budgetYear'?: number;
 }
-
-export const QueryBudgetConfigDTOBudgetTypeEnum = {
-    PROJECT: '0',
-    DEPARTMENT: '1',
-} as const;
-
-export type QueryBudgetConfigDTOBudgetTypeEnum = typeof QueryBudgetConfigDTOBudgetTypeEnum[keyof typeof QueryBudgetConfigDTOBudgetTypeEnum];
-
 

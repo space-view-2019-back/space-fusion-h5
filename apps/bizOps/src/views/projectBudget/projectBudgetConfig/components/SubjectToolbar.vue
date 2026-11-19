@@ -27,34 +27,56 @@
         预览编制效果
       </Button>
       <Button
-        type="primary"
         :icon="Plus"
         :disabled="!hasTemplate"
         @click="emit('add')"
       >
-        <span class="ml-[4px]">新增一级科目</span>
+        <span class="ml-[4px]">新增科目</span>
+      </Button>
+      <Button :icon="Upload" @click="emit('import')">
+        <span class="ml-[4px]">导入</span>
+      </Button>
+      <Button
+        type="primary"
+        :loading="saving"
+        :disabled="!hasTemplate || !hasDirty"
+        @click="emit('save')"
+      >
+        保存{{ dirtyCount > 0 ? `（${dirtyCount}）` : '' }}
       </Button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Upload } from '@element-plus/icons-vue'
 
 import { computed } from 'vue'
 
 import { Button, FormLabel, Input } from '@monorepo/ui'
 
-const props = defineProps<{
-  searchText: string
-  templateName?: string
-  hasTemplate: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    searchText: string
+    templateName?: string
+    hasTemplate: boolean
+    hasDirty?: boolean
+    dirtyCount?: number
+    saving?: boolean
+  }>(),
+  {
+    hasDirty: false,
+    dirtyCount: 0,
+    saving: false,
+  }
+)
 
 const emit = defineEmits<{
   (e: 'update:searchText', value: string): void
   (e: 'add'): void
   (e: 'preview'): void
+  (e: 'import'): void
+  (e: 'save'): void
 }>()
 
 const searchText = computed({

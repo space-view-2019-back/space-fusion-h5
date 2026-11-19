@@ -26,6 +26,21 @@
           style="width: 100%"
         />
       </FormLabel>
+      <FormLabel
+        label="预算年度"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px] !w-[200px] inline-block"
+      >
+        <InputNumber
+          v-model="searchForm.budgetYear"
+          :min="2000"
+          :max="2100"
+          :controls="false"
+          clearable
+          placeholder="年度"
+          style="width: 100%"
+        />
+      </FormLabel>
     </div>
     <Button type="primary" :icon="Plus" @click="createBudgetReporting">
       创建预算计划
@@ -42,18 +57,20 @@ import { Plus } from '@element-plus/icons-vue'
 
 import { onMounted, reactive, ref, watch } from 'vue'
 
-import { Button, FormLabel, Input, SelectV2 } from '@monorepo/ui'
+import { Button, FormLabel, Input, InputNumber, SelectV2 } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
 
 interface SearchForm {
   schemeName?: string
   budgetTemplateId?: number | string | null
+  budgetYear?: number | null
 }
 
 const searchForm = reactive<SearchForm>({
   schemeName: '',
   budgetTemplateId: null,
+  budgetYear: null,
 })
 
 const templateOptions = ref<BudgetTemplateOption[]>([])
@@ -81,6 +98,9 @@ const handleSearch = () => {
     searchForm.budgetTemplateId !== ''
   ) {
     params.budgetTemplateId = searchForm.budgetTemplateId
+  }
+  if (searchForm.budgetYear != null && searchForm.budgetYear !== ('' as any)) {
+    params.budgetYear = searchForm.budgetYear
   }
   eventbus.$emit('searchBudgetReporting', params)
 }

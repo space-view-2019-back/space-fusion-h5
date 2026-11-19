@@ -28,6 +28,11 @@
           {{ projectMap[row.projectId!] }}
         </template>
       </vxe-column>
+      <vxe-column field="budgetYear" title="预算年度" min-width="100">
+        <template #default="{ row }">
+          {{ row.budgetYear || '-' }}
+        </template>
+      </vxe-column>
       <!-- <vxe-column field="processStatus" title="流程状态" min-width="100">
         <template #default="{ row }">
           <Tag :type="getStatusType(row.processStatus)">

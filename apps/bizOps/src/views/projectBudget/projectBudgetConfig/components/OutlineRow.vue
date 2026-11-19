@@ -7,6 +7,7 @@
         {
           'is-focused': focused,
           'is-saving': saving,
+          'is-dirty': isDirty,
           'is-sub': node.configType === ConfigTypeEnum.SUBTOTAL,
           'is-sum': node.configType === ConfigTypeEnum.TOTAL,
           'is-addable': node.configType === ConfigTypeEnum.ADD,
@@ -15,11 +16,7 @@
       ]"
       :style="{ '--depth': Math.max((node.level || 1) - 1, 0) }"
     >
-      <button
-        type="button"
-        class="outline-row__handle"
-        title="拖拽同级排序"
-      >
+      <button type="button" class="outline-row__handle" title="拖拽同级排序">
         ⠿
       </button>
 
@@ -30,9 +27,9 @@
         :aria-expanded="!node.collapsed"
         @click.stop="emit('toggle', node._key)"
       >
-        <span :class="{ 'is-open': !node.collapsed }" />
+        <span :class="{ 'is-open': !node.collapsed }"></span>
       </button>
-      <span v-else class="outline-row__toggle is-ghost" />
+      <span v-else class="outline-row__toggle is-ghost"></span>
 
       <span v-if="(node.level || 1) === 1" class="outline-row__ord">
         {{ String(ordinal || 1).padStart(2, '0') }}
@@ -45,7 +42,7 @@
           class="outline-row__input"
           :value="draft"
           maxlength="20"
-          placeholder="科目名称 · Enter 同级 · Tab 缩进"
+          placeholder="一级科目名称 · Enter 新增同级"
           @input="onInput"
           @focus="emit('focus-row', node._key)"
           @blur="onBlur"
@@ -61,27 +58,22 @@
             @change="onTypeChange"
           />
           <div class="outline-row__ops">
-            <button
-              v-if="(node.level || 1) < maxLevel"
-              type="button"
-              title="添加下级 (Ctrl+Enter)"
-              @click="emit('add-child', node._key)"
-            >
-              下级
-            </button>
             <Popconfirm
               v-if="!hasChildren"
-              :title="`删除「${node.name || '未命名'}」？`"
-              width="220"
+              :title="`确认删除「${node.name || '未命名'}」？删除后不可恢复。`"
+              width="260"
+              confirm-button-text="确认删除"
+              cancel-button-text="取消"
               @confirm="emit('remove', node._key)"
             >
               <template #reference>
                 <button
                   type="button"
                   class="is-danger"
+                  title="删除科目"
                   :disabled="node.removeLoading"
                 >
-                  删
+                  删除
                 </button>
               </template>
             </Popconfirm>
@@ -89,6 +81,13 @@
         </div>
       </div>
     </div>
+
+    <!-- 一级科目：编码 / 允许明细 / 匹配别名 -->
+    <SubjectExtraRow
+      v-if="(node.level || 1) === 1"
+      :node="node"
+      @save-extra="(p) => emit('save-extra', node._key, p)"
+    />
 
     <div v-if="hasChildren && !node.collapsed" class="outline-row__kids">
       <OutlineRow
@@ -104,14 +103,11 @@
         @toggle="(k) => emit('toggle', k)"
         @save-name="(k, name) => emit('save-name', k, name)"
         @change-type="(k, t) => emit('change-type', k, t)"
-        @add-child="(k) => emit('add-child', k)"
+        @save-extra="(k, p) => emit('save-extra', k, p)"
         @remove="(k) => emit('remove', k)"
         @enter="(k) => emit('enter', k)"
-        @indent="(k) => emit('indent', k)"
-        @outdent="(k) => emit('outdent', k)"
         @move="(k, d) => emit('move', k, d)"
         @navigate="(k, d) => emit('navigate', k, d)"
-        @backspace-empty="(k) => emit('backspace-empty', k)"
       />
     </div>
   </div>
@@ -125,6 +121,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { Popconfirm, SelectV2 } from '@monorepo/ui'
 
 import type { OutlineNode } from '../hooks/useSubjectOutline'
+import SubjectExtraRow from './SubjectExtraRow.vue'
 
 const props = defineProps<{
   node: OutlineNode
@@ -140,14 +137,15 @@ const emit = defineEmits<{
   (e: 'toggle', key: string): void
   (e: 'save-name', key: string, name: string): void
   (e: 'change-type', key: string, type: number): void
-  (e: 'add-child', key: string): void
+  (
+    e: 'save-extra',
+    key: string,
+    patch: Partial<Pick<OutlineNode, 'code' | 'allowDetail' | 'matchAlias'>>
+  ): void
   (e: 'remove', key: string): void
   (e: 'enter', key: string): void
-  (e: 'indent', key: string): void
-  (e: 'outdent', key: string): void
   (e: 'move', key: string, direction: -1 | 1): void
   (e: 'navigate', key: string, direction: -1 | 1): void
-  (e: 'backspace-empty', key: string): void
 }>()
 
 const inputRef = ref<HTMLInputElement>()
@@ -156,6 +154,17 @@ const draft = ref(props.node.name || '')
 const hasChildren = computed(() => props.node.children.length > 0)
 const focused = computed(() => props.focusedKey === props.node._key)
 const saving = computed(() => props.savingKey === props.node._key)
+const isDirty = computed(() => {
+  const id = props.node.id
+  const isTemp =
+    id === null ||
+    id === undefined ||
+    id === '' ||
+    String(id).includes('row') ||
+    String(id).includes('_temp') ||
+    String(id).startsWith('temp-')
+  return !!(props.node.dirty || isTemp)
+})
 
 watch(
   () => props.node.name,
@@ -186,20 +195,15 @@ const onTypeChange = (val: number) => {
 }
 
 const onKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault()
-    emit('add-child', props.node._key)
-    return
-  }
+  // 模板只维护一级科目，不再支持 Ctrl+Enter / Tab 建下级
   if (e.key === 'Enter') {
     e.preventDefault()
     emit('enter', props.node._key)
     return
   }
   if (e.key === 'Tab') {
+    // 拦截 Tab，避免误操作缩进成多级
     e.preventDefault()
-    if (e.shiftKey) emit('outdent', props.node._key)
-    else emit('indent', props.node._key)
     return
   }
   if (e.key === 'ArrowUp' && e.altKey) {
@@ -220,11 +224,6 @@ const onKeydown = (e: KeyboardEvent) => {
   if (e.key === 'ArrowDown') {
     e.preventDefault()
     emit('navigate', props.node._key, 1)
-    return
-  }
-  if (e.key === 'Backspace' && !draft.value) {
-    e.preventDefault()
-    emit('backspace-empty', props.node._key)
   }
 }
 </script>
@@ -256,6 +255,21 @@ const onKeydown = (e: KeyboardEvent) => {
 
   &.is-saving {
     opacity: 0.72;
+  }
+
+  &.is-dirty .outline-row__input {
+    border-color: color-mix(in oklab, var(--el-color-warning) 45%, transparent);
+  }
+
+  &.is-dirty .outline-row__ord::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: var(--el-color-warning);
+    vertical-align: middle;
   }
 
   &.is-l1 {

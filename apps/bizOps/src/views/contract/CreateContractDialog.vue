@@ -55,16 +55,22 @@
           <div class="form-row">
             <div class="form-col">
               <FormItem label="所属项目" prop="projectId">
-                <SelectV2
-                  :model-value="form.projectId"
-                  placeholder="请选择项目"
-                  clearable
-                  filterable
-                  multiple
-                  style="width: 100%"
-                  :options="projectList"
-                  disabled
-                />
+                <div class="project-tags">
+                  <Tag
+                    v-for="item in selectedProjectLabels"
+                    :key="item.value"
+                    type="primary"
+                    effect="plain"
+                  >
+                    {{ item.label }}
+                  </Tag>
+                  <span
+                    v-if="!selectedProjectLabels.length"
+                    class="project-tags__empty"
+                  >
+                    由合同标的自动汇总
+                  </span>
+                </div>
               </FormItem>
             </div>
             <div class="form-col">
@@ -577,6 +583,7 @@ import {
   InputNumber,
   SelectV2,
   Switch,
+  Tag,
 } from '@monorepo/ui'
 import { findNodeFromTreeByValue, recursiveTree } from '@monorepo/utils'
 
@@ -1014,6 +1021,19 @@ const getProjectList = async () => {
   }
 }
 
+/** 所属项目只读展示：根据汇总后的 projectId 映射项目名称 */
+const selectedProjectLabels = computed(() => {
+  const ids = form.value.projectId || []
+  if (!ids.length) return []
+  const map = new Map(
+    projectList.value.map((item) => [String(item.value), item.label || ''])
+  )
+  return ids.map((id) => ({
+    value: id,
+    label: map.get(String(id)) || id,
+  }))
+})
+
 const transformForm = (cloneForm: any) => {
   let isSuccess = true
 
@@ -1357,6 +1377,19 @@ onBeforeUnmount(() => {
 
     .form-col {
       flex: 1;
+    }
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+
+    &__empty {
+      color: var(--text-placeholder);
+      font-size: 14px;
     }
   }
 

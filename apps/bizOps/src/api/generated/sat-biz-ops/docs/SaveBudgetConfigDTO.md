@@ -8,8 +8,11 @@ Name | Type | Description | Notes
 **id** | **string** | 数据ID，新增时不传，修改时必填 | [optional] [default to undefined]
 **parentId** | **string** |  | [optional] [default to undefined]
 **name** | **string** |  | [default to undefined]
-**budgetType** | **string** |  | [default to undefined]
+**budgetTemplateId** | **string** |  | [default to undefined]
 **configType** | **string** |  | [default to undefined]
+**code** | **string** |  | [optional] [default to undefined]
+**allowDetail** | **number** |  | [optional] [default to undefined]
+**matchAlias** | **string** |  | [optional] [default to undefined]
 **add** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
@@ -21,8 +24,11 @@ const instance: SaveBudgetConfigDTO = {
     id,
     parentId,
     name,
-    budgetType,
+    budgetTemplateId,
     configType,
+    code,
+    allowDetail,
+    matchAlias,
     add,
 };
 ```

@@ -7,8 +7,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **creationDate** | **string** | 日期，非必填，不传默认当天；填报日期，用于检索与归集口径 | [optional] [default to undefined]
-**projectName** | **string** | 项目名称，必填，最长200字；项目全称，用于立项与合同对应 | [default to undefined]
-**projectNumber** | **string** | 项目编号，必填，最长100字，全系统唯一 | [default to undefined]
+**projectName** | **string** | 项目全称，必填，最长200字；项目全称，用于立项与合同对应 | [default to undefined]
+**projectNumber** | **string** | 项目名称，必填，最长100字，全系统唯一 | [default to undefined]
 **businessType** | **string** | 业务类型，必填；按公司业务分类归口，传字典值 | [default to undefined]
 **projectTypeAttr** | **string** | 项目类型属性，必填；传字典值 | [default to undefined]
 **establishmentBasis** | **string** | 立项依据，必填，最长500字；项目立项所依据的合同、批复或任务书，可关联附件 | [default to undefined]

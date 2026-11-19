@@ -52,11 +52,15 @@ export interface SchemeCreateDTO {
   /**
    * 审批信息
    */
-  nodeVos: any[]
+  nodeVos?: any[]
   /**
    * 项目ID
    */
   projectId?: string
+  /**
+   * 预算年度（不传默认当前年）；同项目同年只允许一张单
+   */
+  budgetYear?: number
   /**
    * 预览JSON回传
    */
@@ -157,6 +161,14 @@ export interface BudgetScheme {
    * 项目ID
    */
   projectId?: string
+  /**
+   * 预算年度
+   */
+  budgetYear?: number
+  /**
+   * 数据口径
+   */
+  dataScope?: number | string
   /**
    * 最后更新时间
    */

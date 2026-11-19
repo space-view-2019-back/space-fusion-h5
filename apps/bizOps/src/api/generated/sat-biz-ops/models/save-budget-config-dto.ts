@@ -21,17 +21,14 @@ export interface SaveBudgetConfigDTO {
     'id'?: string;
     'parentId'?: string;
     'name': string;
-    'budgetType': SaveBudgetConfigDTOBudgetTypeEnum;
+    'budgetTemplateId': string;
     'configType': SaveBudgetConfigDTOConfigTypeEnum;
+    'code'?: string;
+    'allowDetail'?: number;
+    'matchAlias'?: string;
     'add'?: boolean;
 }
 
-export const SaveBudgetConfigDTOBudgetTypeEnum = {
-    PROJECT: '0',
-    DEPARTMENT: '1',
-} as const;
-
-export type SaveBudgetConfigDTOBudgetTypeEnum = typeof SaveBudgetConfigDTOBudgetTypeEnum[keyof typeof SaveBudgetConfigDTOBudgetTypeEnum];
 export const SaveBudgetConfigDTOConfigTypeEnum = {
     NORMAL: '0',
     SUBTOTAL: '1',
@@ -39,6 +36,7 @@ export const SaveBudgetConfigDTOConfigTypeEnum = {
     INPUT: '3',
     COPY: '4',
     ADD: '5',
+    COMPUTED: '6',
 } as const;
 
 export type SaveBudgetConfigDTOConfigTypeEnum = typeof SaveBudgetConfigDTOConfigTypeEnum[keyof typeof SaveBudgetConfigDTOConfigTypeEnum];
