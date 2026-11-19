@@ -5,18 +5,16 @@ withDefaults(
     duration?: number
     /** down: 内容向下；up: 内容向上 */
     direction?: 'down' | 'up'
-    height?: string
   }>(),
   {
     duration: 28,
     direction: 'down',
-    height: '280px',
   }
 )
 </script>
 
 <template>
-  <div class="marquee" :style="{ height }" title="悬停暂停滚动">
+  <div class="marquee" title="悬停暂停滚动">
     <div
       class="marquee-track"
       :class="direction"
@@ -34,6 +32,8 @@ withDefaults(
 
 <style scoped>
 .marquee {
+  flex: 1 1 0;
+  min-height: 0;
   overflow: hidden;
   position: relative;
   mask-image: linear-gradient(

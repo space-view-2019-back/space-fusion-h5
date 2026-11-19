@@ -6,16 +6,22 @@
         <h1>公司经营总览</h1>
         <p class="sub">
           管线健康 · 合同到款 · 财经支出 · 风险待决 ·
-          数据口径：费用以财经为准，工时不计价
+          数据口径：费用以财经为准，工时不计价 · 统计口径：流水按{{
+            periodLabel
+          }}区间累计，存量为区间内新立项项目
         </p>
       </div>
       <div class="head-actions">
         <el-radio-group v-model="period" size="small">
-          <el-radio-button value="month">本月</el-radio-button>
-          <el-radio-button value="quarter">本季</el-radio-button>
-          <el-radio-button value="year">本年</el-radio-button>
+          <el-radio-button
+            v-for="option in periodOptions"
+            :key="option.value"
+            :value="option.value"
+          >
+            {{ option.label }}
+          </el-radio-button>
         </el-radio-group>
-        <div class="sync">财经同步 {{ overviewKpi.syncTime }}</div>
+        <div class="sync">财经同步 {{ financeSyncTime }}</div>
       </div>
     </div>
 
@@ -46,23 +52,23 @@
             <div class="stat-h">市场开拓</div>
             <div class="stat-grid">
               <button @click="openList(projectTarget('开拓'))">
-                <b>{{ exploreStats.total }}</b>
+                <b>{{ periodStats.explore.total }}</b>
                 <i>总数</i>
               </button>
               <button @click="openList(projectTarget('开拓', '已转化'))">
-                <b>{{ exploreStats.converted }}</b>
+                <b>{{ periodStats.explore.converted }}</b>
                 <i>转正式</i>
               </button>
               <button @click="openList(projectTarget('开拓', '运行中'))">
-                <b>{{ exploreStats.running }}</b>
+                <b>{{ periodStats.explore.running }}</b>
                 <i>运行中</i>
               </button>
               <button @click="openList(projectTarget('开拓', '暂停'))">
-                <b>{{ exploreStats.paused }}</b>
+                <b>{{ periodStats.explore.paused }}</b>
                 <i>暂停</i>
               </button>
               <button @click="openList(projectTarget('开拓', '终止'))">
-                <b>{{ exploreStats.terminated }}</b>
+                <b>{{ periodStats.explore.terminated }}</b>
                 <i>终止</i>
               </button>
             </div>
@@ -71,31 +77,31 @@
             <div class="rate-num">{{ conversionRate }}%</div>
             <div class="rate-label">开拓→正式转换率</div>
             <div class="rate-sub">
-              转正式 {{ exploreStats.converted }} / 开拓总数
-              {{ exploreStats.total }}
+              转正式 {{ periodStats.explore.converted }} / 开拓总数
+              {{ periodStats.explore.total }}
             </div>
           </div>
           <div class="stat-box">
             <div class="stat-h">正式立项</div>
             <div class="stat-grid">
               <button @click="openList(projectTarget('正式'))">
-                <b>{{ formalStats.total }}</b>
+                <b>{{ periodStats.formal.total }}</b>
                 <i>总数</i>
               </button>
               <button @click="openList(projectTarget('正式', '进行中'))">
-                <b>{{ formalStats.active }}</b>
+                <b>{{ periodStats.formal.active }}</b>
                 <i>进行中</i>
               </button>
               <button @click="openList(projectTarget('正式', '暂停'))">
-                <b>{{ formalStats.paused }}</b>
+                <b>{{ periodStats.formal.paused }}</b>
                 <i>暂停</i>
               </button>
               <button @click="openList(projectTarget('正式', '终止'))">
-                <b>{{ formalStats.terminated }}</b>
+                <b>{{ periodStats.formal.terminated }}</b>
                 <i>终止</i>
               </button>
               <button @click="openList(projectTarget('正式', '完结'))">
-                <b>{{ formalStats.finished }}</b>
+                <b>{{ periodStats.formal.finished }}</b>
                 <i>完结</i>
               </button>
             </div>
@@ -104,11 +110,11 @@
         <div class="category-pies">
           <div class="cat-pie" @click="openList(projectTarget('开拓'))">
             <div class="mini-title">开拓项目</div>
-            <EChart class="chart cat-chart" :option="exploreCategoryOption" />
+            <EChart :option="exploreCategoryOption" />
           </div>
           <div class="cat-pie" @click="openList(projectTarget('正式'))">
             <div class="mini-title">正式项目</div>
-            <EChart class="chart cat-chart" :option="formalCategoryOption" />
+            <EChart :option="formalCategoryOption" />
           </div>
         </div>
       </section>
@@ -121,14 +127,14 @@
         <div class="money-top">
           <div class="mini-chart">
             <div class="mini-title">合同总额 vs 已到款</div>
-            <EChart class="chart" :option="pieOption" />
+            <EChart :option="pieOption" />
           </div>
           <div class="mini-chart">
-            <div class="mini-title">年度预计到款构成</div>
-            <EChart class="chart" :option="yearPieOption" />
+            <div class="mini-title">预计到款构成</div>
+            <EChart :option="yearPieOption" />
           </div>
         </div>
-        <EChart class="chart cash" :option="cashOption" />
+        <EChart class="cash" :option="cashOption" />
       </section>
 
       <section class="panel side">
@@ -136,10 +142,10 @@
           <span>风险雷达</span>
           <button class="link" @click="openList(riskTarget())">全部</button>
         </div>
-        <MarqueePanel direction="down" :duration="32" height="420px">
+        <MarqueePanel direction="down" :duration="32">
           <div class="risk-list">
             <button
-              v-for="r in risks"
+              v-for="r in periodRisks"
               :key="r.id"
               class="risk-item"
               :class="r.level"
@@ -176,7 +182,7 @@
           <span class="c-recv">到款率</span>
           <span class="c-owner">负责人</span>
         </div>
-        <MarqueePanel direction="down" :duration="36" height="260px">
+        <MarqueePanel direction="down" :duration="36">
           <div class="project-body">
             <button
               v-for="row in focusProjects"
@@ -240,12 +246,16 @@ import { execRate, receiveRate } from '@/utils/project'
 
 import MarqueePanel from './components/MarqueePanel.vue'
 import { useOverviewDashboard } from './hooks/useOverviewDashboard'
-import { exploreStats, formalStats, overviewKpi, risks } from './mock'
 
 const {
   period,
+  periodOptions,
+  periodLabel,
+  financeSyncTime,
   warnText,
   conversionRate,
+  periodStats,
+  periodRisks,
   kpis,
   pieOption,
   yearPieOption,
@@ -273,8 +283,11 @@ const {
   height: 100%;
   /* 抵消 AppMain 的 8px 内边距，让大屏满铺内容区 */
   margin: -8px;
-  overflow: auto;
-  padding: 18px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  overflow: hidden;
   background:
     radial-gradient(
       1200px 500px at 10% -10%,
@@ -291,11 +304,11 @@ const {
 }
 
 .cockpit-head {
+  flex: none;
   display: flex;
   justify-content: space-between;
   gap: 16px;
   align-items: flex-end;
-  margin-bottom: 14px;
 }
 
 .eyebrow {
@@ -334,10 +347,10 @@ h1 {
 }
 
 .kpi-row {
+  flex: none;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 12px;
 }
 
 .kpi {
@@ -387,13 +400,18 @@ h1 {
 }
 
 .grid-mid {
+  flex: 1.5 1 0;
+  min-height: 240px;
   display: grid;
   grid-template-columns: 1.25fr 1.15fr 0.9fr;
+  grid-template-rows: 1fr;
   gap: 12px;
-  margin-bottom: 12px;
 }
 
 .panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border: 1px solid var(--cockpit-border);
   background: var(--cockpit-panel);
   border-radius: 12px;
@@ -401,6 +419,7 @@ h1 {
 }
 
 .panel-title {
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -418,6 +437,7 @@ h1 {
 }
 
 .stat-pair {
+  flex: none;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 10px;
@@ -496,11 +516,9 @@ h1 {
   margin-top: 4px;
 }
 
-.chart {
-  width: 100%;
-}
-
 .category-pies {
+  flex: 1 1 auto;
+  min-height: 0;
   margin-top: 10px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -508,6 +526,9 @@ h1 {
 }
 
 .cat-pie {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border: 1px solid rgba(61, 139, 255, 0.25);
   border-radius: 10px;
   padding: 8px 6px 4px;
@@ -519,11 +540,15 @@ h1 {
   border-color: rgba(34, 211, 238, 0.55);
 }
 
-.cat-chart {
-  height: 210px;
+.cat-pie :deep(.e-chart) {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
 }
 
 .money-top {
+  flex: 1 1 42%;
+  min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -535,12 +560,22 @@ h1 {
   margin-bottom: 2px;
 }
 
-.mini-chart .chart {
-  height: 150px;
+.mini-chart {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.cash {
-  height: 190px;
+.mini-chart :deep(.e-chart) {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+.money > :deep(.e-chart.cash) {
+  flex: 1 1 58%;
+  min-height: 0;
+  height: auto;
   margin-top: 4px;
 }
 
@@ -588,6 +623,10 @@ h1 {
 }
 
 .project-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border: 1px solid rgba(61, 139, 255, 0.18);
   border-radius: 8px;
   overflow: hidden;
@@ -605,6 +644,7 @@ h1 {
 }
 
 .project-head {
+  flex: none;
   height: 40px;
   background: rgba(15, 40, 72, 0.9);
   color: #93c5fd;
@@ -666,6 +706,8 @@ h1 {
 }
 
 .table-panel {
+  flex: 1 1 0;
+  min-height: 160px;
   overflow: hidden;
 }
 
@@ -711,13 +753,60 @@ h1 {
   --el-border-color: rgba(61, 139, 255, 0.35);
 }
 
-@media (max-width: 1400px) {
+@media (max-width: 1399.98px) {
+  .cockpit {
+    overflow: auto;
+  }
+
   .kpi-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .grid-mid {
+    flex: none;
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .category-pies {
+    flex: none;
+  }
+
+  .cat-pie :deep(.e-chart) {
+    flex: none;
+    height: 210px;
+  }
+
+  .money-top {
+    flex: none;
+  }
+
+  .mini-chart :deep(.e-chart) {
+    flex: none;
+    height: 150px;
+  }
+
+  .money > :deep(.e-chart.cash) {
+    flex: none;
+    height: 190px;
+  }
+
+  .side :deep(.marquee) {
+    flex: none;
+    height: 420px;
+  }
+
+  .table-panel {
+    flex: none;
+  }
+
+  .project-board {
+    flex: none;
+  }
+
+  .project-board :deep(.marquee) {
+    flex: none;
+    height: 260px;
   }
 }
 </style>
