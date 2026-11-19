@@ -198,7 +198,7 @@ defineExpose({
   min-height: 0;
   overflow: hidden;
   border-radius: 8px;
-  background: var(--fill-base, #fff);
+  background: var(--fill-dark);
 }
 
 .subject-outline__tree {
@@ -230,7 +230,7 @@ defineExpose({
   font-size: 13px !important;
   font-weight: 400 !important;
   line-height: 1.5;
-  color: var(--text-secondary) !important;
+  color: var(--text-regular) !important;
   text-align: center;
 }
 
@@ -239,17 +239,18 @@ defineExpose({
   flex-wrap: wrap;
   gap: 10px 14px;
   padding: 8px 12px;
-  border-top: 1px solid color-mix(in oklab, var(--text-primary) 8%, transparent);
-  background: var(--fill-dark);
-  color: var(--text-secondary);
+  border-top: 1px solid var(--border-dark);
+  background: var(--fill-base);
+  color: var(--text-regular);
   font-size: 12px;
 
   kbd {
     display: inline-block;
     padding: 0 5px;
-    border: 1px solid color-mix(in oklab, var(--text-primary) 14%, transparent);
+    border: 1px solid var(--border-dark);
     border-radius: 3px;
-    background: var(--fill-base, #fff);
+    background: var(--fill-light);
+    color: var(--text-primary);
     font-family: inherit;
     font-size: 11px;
     line-height: 18px;

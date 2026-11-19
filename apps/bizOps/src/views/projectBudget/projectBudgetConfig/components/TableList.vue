@@ -341,8 +341,8 @@ defineExpose({
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--fill-dark);
-  color: var(--text-secondary);
+  background: var(--fill-light);
+  color: var(--text-regular);
   font-size: 10px;
   cursor: help;
 }

@@ -1011,8 +1011,9 @@ defineExpose({
   flex-direction: column;
   min-height: 360px;
   overflow: hidden;
-  background: var(--fill-base);
-  box-shadow: 0 1px 2px rgba(32, 45, 64, 0.04);
+  background: var(--fill-dark);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--text-primary) 6%, transparent);
 
   :deep(.el-table__body-wrapper) {
     scrollbar-width: thin !important;
@@ -1032,8 +1033,12 @@ defineExpose({
 
 /* —— 主表：简约大气；二级挂同一套列，无独立表头 —— */
 .budget-main-table {
-  --budget-line: #dfdfdf;
+  --budget-line: var(--border-dark);
   --el-table-border-color: var(--budget-line);
+  --el-table-bg-color: var(--fill-dark);
+  --el-table-tr-bg-color: var(--fill-dark);
+  --el-table-header-bg-color: var(--fill-base);
+  --el-table-row-hover-bg-color: var(--fill-light);
 
   :deep(.budget-main-header) {
     color: var(--text-primary) !important;
@@ -1042,6 +1047,7 @@ defineExpose({
     letter-spacing: 0;
     line-height: 1.3;
     -webkit-font-smoothing: antialiased;
+    background: var(--fill-base) !important;
   }
 
   :deep(.el-table__inner-wrapper::before) {
@@ -1050,6 +1056,7 @@ defineExpose({
 
   :deep(.el-table__header th) {
     height: 46px;
+    background: var(--fill-base) !important;
   }
 
   :deep(.el-table__header tr:not(:last-child) th) {
@@ -1069,6 +1076,8 @@ defineExpose({
   :deep(.el-table__body td) {
     height: 52px;
     border-bottom: 1px solid var(--budget-line) !important;
+    background: var(--fill-dark);
+    color: var(--text-primary);
   }
 
   /* 原生树展开图标隐藏，改用科目列内「展开/收起明细」文字按钮 */
@@ -1078,7 +1087,7 @@ defineExpose({
 
   :deep(tr.is-has-detail > td),
   :deep(tr.is-plain-subject > td) {
-    background: #fafbfd;
+    background: var(--fill-base);
     font-weight: 600;
   }
 
@@ -1091,19 +1100,27 @@ defineExpose({
     font-weight: 600;
   }
 
-  /* 二级明细行：浅蓝底 + 左侧色条，与一级拉开层次 */
+  /* 二级明细行：主题色浅底 + 左侧色条，与一级拉开层次 */
   :deep(tr.is-detail-row > td) {
     height: 46px;
-    background: #e8f3fb !important;
+    background: color-mix(
+      in oklab,
+      var(--el-color-primary) 12%,
+      var(--fill-dark)
+    ) !important;
     font-weight: 400;
   }
 
   :deep(tr.is-detail-row > td:first-child) {
-    box-shadow: inset 3px 0 0 var(--el-color-primary, #0c8ce9);
+    box-shadow: inset 3px 0 0 var(--el-color-primary);
   }
 
   :deep(tr.is-detail-row:hover > td) {
-    background: #dcecf8 !important;
+    background: color-mix(
+      in oklab,
+      var(--el-color-primary) 18%,
+      var(--fill-dark)
+    ) !important;
   }
 
   /*
@@ -1140,7 +1157,7 @@ defineExpose({
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--text-primary, #303133);
+  color: var(--text-primary);
   font-size: 22px;
   font-weight: 500;
   line-height: 1;
@@ -1172,7 +1189,7 @@ defineExpose({
 
 .subject-count {
   margin-left: 2px;
-  color: var(--text-secondary, #909399);
+  color: var(--text-placeholder);
   font-weight: 500;
   font-size: 12px;
   letter-spacing: 0;
@@ -1194,21 +1211,16 @@ defineExpose({
   min-width: 24px;
   height: 22px;
   padding: 0 5px;
-  border: 1px solid rgba(32, 45, 64, 0.08);
+  border: 1px solid var(--border-dark);
   border-radius: 6px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.9) 0%,
-    rgba(32, 45, 64, 0.04) 100%
-  );
-  color: var(--text-regular, #606266);
+  background: var(--fill-light);
+  color: var(--text-regular);
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
   letter-spacing: 0.04em;
   line-height: 1;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .detail-cell__input {

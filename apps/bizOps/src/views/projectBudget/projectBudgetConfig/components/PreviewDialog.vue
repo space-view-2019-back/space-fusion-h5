@@ -73,12 +73,15 @@ defineExpose({ open })
   gap: 12px;
   height: calc(100vh - 120px);
   min-height: 0;
+  color: var(--text-primary);
+  background: var(--bg-page);
 }
 
 :deep(.el-dialog__body) {
   height: calc(100vh - 120px);
   overflow: hidden;
   padding: 16px 20px;
+  background: var(--bg-page);
 }
 
 .preview-toolbar {
@@ -95,7 +98,7 @@ defineExpose({ open })
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-regular);
 }
 
 .preview-year {
@@ -112,7 +115,7 @@ defineExpose({ open })
   flex: 1;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--text-regular);
 }
 
 .preview-table {

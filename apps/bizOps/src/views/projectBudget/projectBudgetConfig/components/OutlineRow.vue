@@ -278,16 +278,16 @@ const onKeydown = (e: KeyboardEvent) => {
   }
 
   &.is-sub {
-    background: color-mix(in oklab, #d97706 7%, transparent);
+    background: color-mix(in oklab, var(--el-color-warning) 10%, transparent);
   }
   &.is-sum {
-    background: color-mix(in oklab, #b91c1c 6%, transparent);
+    background: color-mix(in oklab, var(--el-color-danger) 10%, transparent);
   }
   &.is-addable {
-    background: color-mix(in oklab, #0f766e 6%, transparent);
+    background: color-mix(in oklab, var(--el-color-success) 10%, transparent);
   }
   &.is-input {
-    background: color-mix(in oklab, #2563eb 5%, transparent);
+    background: color-mix(in oklab, var(--el-color-primary) 8%, transparent);
   }
 }
 
@@ -298,7 +298,7 @@ const onKeydown = (e: KeyboardEvent) => {
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-regular);
   cursor: grab;
   opacity: 0.45;
   font-size: 14px;
@@ -330,8 +330,8 @@ const onKeydown = (e: KeyboardEvent) => {
   span {
     width: 6px;
     height: 6px;
-    border-right: 1.5px solid var(--text-secondary);
-    border-bottom: 1.5px solid var(--text-secondary);
+    border-right: 1.5px solid var(--text-regular);
+    border-bottom: 1.5px solid var(--text-regular);
     transform: rotate(-45deg);
     transition: transform 0.12s ease;
 
@@ -356,7 +356,7 @@ const onKeydown = (e: KeyboardEvent) => {
   color: color-mix(
     in oklab,
     var(--el-color-primary) 55%,
-    var(--text-secondary)
+    var(--text-regular)
   );
 }
 
@@ -386,10 +386,15 @@ const onKeydown = (e: KeyboardEvent) => {
   color: var(--text-primary);
   font-size: 13px;
   outline: none;
+  caret-color: var(--el-color-primary);
+
+  &::placeholder {
+    color: var(--text-placeholder);
+  }
 
   &:focus {
     border-color: var(--el-color-primary);
-    background: var(--fill-base, #fff);
+    background: var(--fill-base);
   }
 }
 
@@ -433,13 +438,13 @@ const onKeydown = (e: KeyboardEvent) => {
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: var(--text-secondary);
+    color: var(--text-regular);
     font-size: 12px;
     cursor: pointer;
 
     &:hover {
-      background: var(--text-primary);
-      color: var(--fill-base, #fff);
+      background: var(--fill-light);
+      color: var(--text-primary);
     }
 
     &.is-danger:hover {

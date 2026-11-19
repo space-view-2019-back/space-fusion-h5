@@ -305,14 +305,14 @@ defineExpose({ open })
 
 .import-body__right {
   padding-left: 16px;
-  border-left: 1px solid #d1d5db;
+  border-left: 1px solid var(--border-dark);
 }
 
 .tip-text {
   margin: 0 0 12px;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-regular);
 }
 
 .upload-form {
@@ -329,7 +329,7 @@ defineExpose({ open })
 .preview-empty {
   padding: 24px 12px;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--text-regular);
   text-align: center;
 }
 
@@ -351,7 +351,7 @@ defineExpose({ open })
 
 .stat-item__label {
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--text-regular);
 }
 
 .stat-item__value {
@@ -364,10 +364,11 @@ defineExpose({ open })
   margin-top: 8px;
   padding: 10px 12px;
   border-radius: 6px;
-  background: color-mix(in oklab, #d97706 10%, transparent);
+  background: color-mix(in oklab, var(--warning-color) 12%, transparent);
+  color: var(--text-primary);
 
   &.is-error {
-    background: color-mix(in oklab, #b91c1c 10%, transparent);
+    background: color-mix(in oklab, var(--error-color) 12%, transparent);
   }
 }
 
@@ -375,6 +376,11 @@ defineExpose({ open })
   margin-bottom: 4px;
   font-size: 13px;
   font-weight: 600;
+  color: var(--warning-color);
+
+  .is-error & {
+    color: var(--error-color);
+  }
 }
 
 .warn-block__list,

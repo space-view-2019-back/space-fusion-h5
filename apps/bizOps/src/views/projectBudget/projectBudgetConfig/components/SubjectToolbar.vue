@@ -10,7 +10,7 @@
 
       <FormLabel
         label="科目名称"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelTextClass="w-[70px]"
         pickerLabelClass="!w-[240px] inline-block"
       >
         <Input
@@ -116,7 +116,7 @@ const searchText = computed({
 .subject-toolbar__label {
   flex-shrink: 0;
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--text-regular);
 }
 
 .subject-toolbar__name {

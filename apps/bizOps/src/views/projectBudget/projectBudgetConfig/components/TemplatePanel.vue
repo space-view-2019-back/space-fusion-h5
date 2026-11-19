@@ -147,7 +147,7 @@ const handleSearch = () => {
 .template-panel__empty {
   padding: 24px 12px;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--text-regular);
   text-align: center;
 }
 
@@ -167,7 +167,7 @@ const handleSearch = () => {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    background: var(--fill-base, #fff);
+    background: var(--fill-light);
 
     .template-item__ops {
       opacity: 1;
@@ -176,7 +176,7 @@ const handleSearch = () => {
 
   &.is-active {
     border-color: var(--el-color-primary);
-    background: var(--fill-base, #fff);
+    background: var(--primary-color-9);
   }
 }
 
@@ -217,7 +217,7 @@ const handleSearch = () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: #909399;
+  color: var(--text-placeholder);
 }
 
 .template-item__ops {

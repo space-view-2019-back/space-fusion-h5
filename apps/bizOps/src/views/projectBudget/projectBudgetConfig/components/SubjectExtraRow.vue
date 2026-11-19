@@ -119,7 +119,7 @@ const onAllowDetailChange = (val: boolean | string | number) => {
   gap: 6px;
   flex-shrink: 0;
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--text-regular);
   cursor: pointer;
   user-select: none;
 }

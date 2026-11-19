@@ -213,11 +213,12 @@ const handleSave = () => {
   gap: 8px;
   min-height: 44px;
   padding: 4px 12px 4px calc(12px + var(--pad));
-  border-bottom: 1px solid color-mix(in oklab, #1c1917 7%, transparent);
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--text-primary) 6%, transparent);
   transition: background-color 0.15s ease;
 
   &:hover {
-    background: color-mix(in oklab, #c2410c 5%, transparent);
+    background: color-mix(in oklab, var(--el-color-primary) 6%, transparent);
 
     .node__ops {
       opacity: 1;
@@ -226,7 +227,7 @@ const handleSave = () => {
 }
 
 .node.is-edit > .node__row {
-  background: color-mix(in oklab, #c2410c 8%, transparent);
+  background: color-mix(in oklab, var(--el-color-primary) 8%, transparent);
 }
 
 .node.is-l1 > .node__row {
@@ -234,7 +235,7 @@ const handleSave = () => {
   min-height: 64px;
   margin-top: 8px;
   border-bottom-width: 2px;
-  border-bottom-color: color-mix(in oklab, #1c1917 16%, transparent);
+  border-bottom-color: color-mix(in oklab, var(--text-primary) 14%, transparent);
   background: transparent;
 }
 
@@ -249,13 +250,13 @@ const handleSave = () => {
 }
 
 .node.is-sub > .node__row {
-  background: color-mix(in oklab, #d97706 7%, transparent);
+  background: color-mix(in oklab, var(--el-color-warning) 10%, transparent);
 }
 .node.is-sum > .node__row {
-  background: color-mix(in oklab, #b91c1c 6%, transparent);
+  background: color-mix(in oklab, var(--el-color-danger) 10%, transparent);
 }
 .node.is-addable > .node__row {
-  background: color-mix(in oklab, #0f766e 6%, transparent);
+  background: color-mix(in oklab, var(--el-color-success) 10%, transparent);
 }
 
 .node__toggle {
@@ -271,8 +272,8 @@ const handleSave = () => {
   span {
     width: 7px;
     height: 7px;
-    border-right: 1.5px solid #a8a29e;
-    border-bottom: 1.5px solid #a8a29e;
+    border-right: 1.5px solid var(--text-regular);
+    border-bottom: 1.5px solid var(--text-regular);
     transform: rotate(-45deg);
     transition: transform 0.15s ease;
   }
@@ -285,7 +286,7 @@ const handleSave = () => {
 
 .node.is-open > .node__row .node__toggle span {
   transform: rotate(45deg);
-  border-color: #c2410c;
+  border-color: var(--el-color-primary);
 }
 
 .node__ord {
@@ -294,7 +295,11 @@ const handleSave = () => {
   font-weight: 200;
   letter-spacing: -0.06em;
   line-height: 1;
-  color: color-mix(in oklab, #c2410c 55%, #a8a29e);
+  color: color-mix(
+    in oklab,
+    var(--el-color-primary) 55%,
+    var(--text-regular)
+  );
 
   &.is-empty {
     width: 0;
@@ -327,7 +332,7 @@ const handleSave = () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
-  color: #1c1917;
+  color: var(--text-primary);
 }
 
 .node.is-l1 > .node__row .node__name {
@@ -344,7 +349,7 @@ const handleSave = () => {
 .node.is-l3 > .node__row .node__name,
 .node.is-l4 > .node__row .node__name {
   font-weight: 450;
-  color: #57534e;
+  color: var(--text-regular);
 }
 
 .node__mark,
@@ -357,24 +362,24 @@ const handleSave = () => {
 .node__mark {
   padding-bottom: 1px;
   border-bottom: 1px solid currentColor;
-  color: #78716c;
+  color: var(--text-regular);
 
   &.is-sub {
-    color: #b45309;
+    color: var(--el-color-warning);
   }
   &.is-sum {
-    color: #b91c1c;
+    color: var(--el-color-danger);
   }
   &.is-input {
-    color: #1d4ed8;
+    color: var(--el-color-primary);
   }
   &.is-add {
-    color: #0f766e;
+    color: var(--el-color-success);
   }
 }
 
 .node__count {
-  color: #a8a29e;
+  color: var(--text-placeholder);
 }
 
 .node__input {
@@ -405,17 +410,18 @@ const handleSave = () => {
     border: none;
     border-radius: 2px;
     background: transparent;
-    color: #78716c;
+    color: var(--text-regular);
     font-size: 12px;
     cursor: pointer;
 
     &:hover {
-      background: #1c1917;
-      color: #fffaf5;
+      background: var(--fill-light);
+      color: var(--text-primary);
     }
 
     &.is-danger:hover {
-      background: #b91c1c;
+      background: var(--el-color-danger);
+      color: var(--text-white);
     }
   }
 }
@@ -435,7 +441,11 @@ const handleSave = () => {
     bottom: 8px;
     left: 34px;
     width: 1px;
-    background: color-mix(in oklab, #c2410c 22%, #e7e5e4);
+    background: color-mix(
+      in oklab,
+      var(--el-color-primary) 28%,
+      var(--border-dark)
+    );
   }
 }
 

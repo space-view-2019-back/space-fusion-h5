@@ -288,6 +288,6 @@ onMounted(() => {
   margin: 0 0 8px;
   font-size: 13px;
   line-height: 1.6;
-  color: var(--text-secondary);
+  color: var(--text-regular);
 }
 </style>

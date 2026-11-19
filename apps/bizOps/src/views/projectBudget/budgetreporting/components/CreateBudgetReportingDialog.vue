@@ -450,14 +450,16 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 16px;
   height: 100%;
+  color: var(--text-primary);
+  background: var(--bg-page);
 }
 
 .budget-meta {
   flex-shrink: 0;
   padding: 16px 20px 8px;
-  border: 1px solid var(--border-lighter);
+  border: 1px solid var(--border-dark);
   border-radius: 12px;
-  background: linear-gradient(180deg, #fbfcfe 0%, #ffffff 100%);
+  background: var(--fill-dark);
 }
 
 .budget-meta__head {
