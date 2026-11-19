@@ -21,6 +21,8 @@ export interface ProjectItem {
   status: ProjectStatus
   owner: string
   dept: string
+  /** 立项日期 */
+  startDate: string
   budgetTotal: number | null
   budgetUsed: number
   contractAmount: number
@@ -43,6 +45,7 @@ export const projects: ProjectItem[] = [
     status: '进行中',
     owner: '李明',
     dept: '科研质量部',
+    startDate: '2026-02-18',
     budgetTotal: 860,
     budgetUsed: 742,
     contractAmount: 980,
@@ -60,6 +63,7 @@ export const projects: ProjectItem[] = [
     status: '进行中',
     owner: '王芳',
     dept: '市场部',
+    startDate: '2026-04-09',
     budgetTotal: 520,
     budgetUsed: 498,
     contractAmount: 600,
@@ -77,6 +81,7 @@ export const projects: ProjectItem[] = [
     status: '进行中',
     owner: '赵强',
     dept: '科研质量部',
+    startDate: '2025-07-15',
     budgetTotal: 340,
     budgetUsed: 210,
     contractAmount: 380,
@@ -94,6 +99,7 @@ export const projects: ProjectItem[] = [
     status: '进行中',
     owner: '陈静',
     dept: '市场部',
+    startDate: '2026-06-20',
     budgetTotal: null,
     budgetUsed: 86,
     contractAmount: 0,
@@ -106,11 +112,12 @@ export const projects: ProjectItem[] = [
   {
     id: 'P005',
     name: '轨道交通信号仿真系统',
-    code: 'XM-2024-021',
+    code: 'XM-2025-021',
     type: '正式',
     status: '完结',
     owner: '刘洋',
     dept: '科研质量部',
+    startDate: '2025-05-14',
     budgetTotal: 1200,
     budgetUsed: 1180,
     contractAmount: 1350,
@@ -128,6 +135,7 @@ export const projects: ProjectItem[] = [
     status: '运行中',
     owner: '周婷',
     dept: '市场部',
+    startDate: '2026-08-05',
     budgetTotal: null,
     budgetUsed: 0,
     contractAmount: 0,
@@ -145,6 +153,7 @@ export const projects: ProjectItem[] = [
     status: '运行中',
     owner: '孙磊',
     dept: '市场部',
+    startDate: '2026-11-06',
     budgetTotal: null,
     budgetUsed: 0,
     contractAmount: 0,
@@ -162,6 +171,7 @@ export const projects: ProjectItem[] = [
     status: '已转化',
     owner: '李明',
     dept: '市场部',
+    startDate: '2025-11-12',
     budgetTotal: null,
     budgetUsed: 0,
     contractAmount: 0,
@@ -179,6 +189,7 @@ export const projects: ProjectItem[] = [
     status: '暂停',
     owner: '吴浩',
     dept: '科研质量部',
+    startDate: '2026-03-25',
     budgetTotal: 450,
     budgetUsed: 180,
     contractAmount: 500,
@@ -196,6 +207,7 @@ export const projects: ProjectItem[] = [
     status: '进行中',
     owner: '郑薇',
     dept: '科研质量部',
+    startDate: '2026-05-30',
     budgetTotal: 680,
     budgetUsed: 560,
     contractAmount: 720,
@@ -213,6 +225,7 @@ export const projects: ProjectItem[] = [
     status: '初步立项',
     owner: '周婷',
     dept: '市场部',
+    startDate: '2026-07-08',
     budgetTotal: null,
     budgetUsed: 0,
     contractAmount: 0,
@@ -230,6 +243,7 @@ export const projects: ProjectItem[] = [
     status: '进行中',
     owner: '赵强',
     dept: '科研质量部',
+    startDate: '2026-10-16',
     budgetTotal: 390,
     budgetUsed: 120,
     contractAmount: 420,
