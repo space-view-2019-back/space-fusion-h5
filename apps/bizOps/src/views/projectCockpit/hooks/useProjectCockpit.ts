@@ -102,8 +102,8 @@ export const useProjectCockpit = () => {
   )
   const payNodes = computed(() => nodes.value.filter((n) => n.side === '付款'))
 
-  /** 中部分析区切换：预算与支出 / 合同收付款节点执行 */
-  const detailTab = ref<'budget' | 'contract'>('budget')
+  /** 明细区切换：科目执行 / 合同收付款 / ERP 采购 */
+  const detailTab = ref<'budget' | 'contract' | 'erp'>('budget')
 
   /** 开拓项目：项目费用支出构成（预支出的实际费用） */
   const costBreakdownOption = computed(() => {
@@ -116,7 +116,7 @@ export const useProjectCockpit = () => {
         text: `${Math.round(total * 10) / 10}`,
         subtext: '实际费用(万)',
         left: 'center',
-        top: '36%',
+        top: '2%',
         textStyle: { color: '#e8f1ff', fontSize: 20, fontWeight: 700 },
         subtextStyle: { color: '#93c5fd', fontSize: 11 },
       },
@@ -134,8 +134,8 @@ export const useProjectCockpit = () => {
       series: [
         {
           type: 'pie',
-          radius: ['42%', '64%'],
-          center: ['50%', '44%'],
+          radius: ['38%', '58%'],
+          center: ['50%', '56%'],
           itemStyle: { borderColor: '#0a1f3a', borderWidth: 2 },
           label: { show: false },
           labelLine: { show: false },
@@ -315,15 +315,17 @@ export const useProjectCockpit = () => {
       series: [
         {
           type: 'pie',
-          radius: ['42%', '64%'],
+          radius: ['40%', '62%'],
           center: ['50%', '50%'],
+          avoidLabelOverlap: true,
           itemStyle: { borderColor: '#0a1f3a', borderWidth: 2 },
-          label: { color: '#cfe3ff', formatter: '{b}\n{c}万', fontSize: 11 },
-          labelLine: {
-            length: 10,
-            length2: 0,
-            lineStyle: { color: 'rgba(148,180,220,0.55)' },
+          label: {
+            color: '#0a1f3a',
+            formatter: '{b}\n{c}万',
+            fontSize: 11,
+            position: 'inner',
           },
+          labelLine: { show: false },
           data: [
             { name: '期初', value: p.financeOpening || 0 },
             { name: '本期发生', value: p.financePeriod || 0 },
@@ -533,7 +535,6 @@ export const useProjectCockpit = () => {
     isExplore,
     isFormal,
     subjects,
-    nodes,
     receiveNodes,
     payNodes,
     erpRows,
