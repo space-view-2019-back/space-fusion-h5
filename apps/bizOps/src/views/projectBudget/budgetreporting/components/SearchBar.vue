@@ -42,9 +42,16 @@
         />
       </FormLabel>
     </div>
-    <Button type="primary" :icon="Plus" @click="createBudgetReporting">
-      创建预算计划
-    </Button>
+    <div class="flex shrink-0 items-center gap-[8px]">
+      <Button type="primary" :icon="Plus" @click="createBudgetReporting">
+        创建预算计划
+      </Button>
+
+      <Button :icon="Upload" @click="openImportDialog">
+        <span class="ml-[4px]">导入</span>
+      </Button>
+    </div>
+    <ImportDialog ref="importDialogRef" @success="handleImportSuccess" />
   </div>
 </template>
 
@@ -53,13 +60,15 @@ import {
   BudgetTemplateOption,
   getBudgetTemplateOptionsApi,
 } from '@bizOps/api/budget-template'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Upload } from '@element-plus/icons-vue'
 
 import { onMounted, reactive, ref, watch } from 'vue'
 
 import { Button, FormLabel, Input, InputNumber, SelectV2 } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
+
+import ImportDialog from './ImportDialog.vue'
 
 interface SearchForm {
   schemeName?: string
@@ -117,6 +126,16 @@ watch(
 
 const createBudgetReporting = () => {
   eventbus.$emit('openCreateBudgetReportingDialog', { mode: 'create' })
+}
+
+const importDialogRef = ref<InstanceType<typeof ImportDialog>>()
+
+const openImportDialog = () => {
+  importDialogRef.value?.open()
+}
+
+const handleImportSuccess = () => {
+  eventbus.$emit('searchBudgetReporting')
 }
 
 onMounted(() => {

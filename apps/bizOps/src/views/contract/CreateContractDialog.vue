@@ -55,22 +55,19 @@
           <div class="form-row">
             <div class="form-col">
               <FormItem label="所属项目" prop="projectId">
-                <div class="project-tags">
-                  <Tag
-                    v-for="item in selectedProjectLabels"
-                    :key="item.value"
-                    type="primary"
-                    effect="plain"
-                  >
-                    {{ item.label }}
-                  </Tag>
-                  <span
-                    v-if="!selectedProjectLabels.length"
-                    class="project-tags__empty"
-                  >
-                    由合同标的自动汇总
-                  </span>
-                </div>
+                <SelectV2
+                  v-model="form.projectId"
+                  placeholder="请选择所属项目"
+                  clearable
+                  filterable
+                  multiple
+                  collapse-tags
+                  collapse-tags-tooltip
+                  :max-collapse-tags="3"
+                  style="width: 100%"
+                  :options="projectList"
+                  @change="handleBasicProjectChange"
+                />
               </FormItem>
             </div>
             <div class="form-col">
@@ -348,7 +345,15 @@
               <!-- 合同节点表格 -->
               <div class="subject-nodes">
                 <div class="section-header">
-                  <h4>{{ nodeSectionTitle }}</h4>
+                  <div class="section-header__left">
+                    <h4>{{ nodeSectionTitle }}</h4>
+                    <span class="node-amount-sum">
+                      节点含税金额合计：￥{{
+                        getSubjectNodeTaxAmountSum(subject)
+                      }}
+                      万
+                    </span>
+                  </div>
                   <Button
                     type="info"
                     plain
@@ -583,7 +588,6 @@ import {
   InputNumber,
   SelectV2,
   Switch,
-  Tag,
 } from '@monorepo/ui'
 import { findNodeFromTreeByValue, recursiveTree } from '@monorepo/utils'
 
@@ -769,11 +773,38 @@ const nodeConfirmUserLabel = computed(() => {
   return `${nodeSectionTitle.value}确认人`
 })
 
+/** 单个合同标的内所有节点的含税金额合计（万） */
+const getSubjectNodeTaxAmountSum = (subject: ContractSubject) => {
+  const total = (subject.subjectNodeList || []).reduce(
+    (sum, node) => sum + (Number(node.taxNodeAmount) || 0),
+    0
+  )
+  return Number(total.toFixed(6))
+}
+
 // 存储每个项目对应的计划级联数据
 const projectPlanCascaderMap = ref<Record<string, any[]>>({})
 
+/** 按合同标的所属项目并集，同步到基本信息「所属项目」 */
+const syncBasicProjectIdsFromSubjects = () => {
+  const projectIds = new Set<string>()
+  form.value.subjectList.forEach((subject) => {
+    if (subject.projectId) {
+      projectIds.add(String(subject.projectId))
+    }
+  })
+  const nextIds = Array.from(projectIds)
+  const currentIds = (form.value.projectId || []).map(String)
+  const same =
+    nextIds.length === currentIds.length &&
+    nextIds.every((id) => currentIds.includes(id))
+  if (!same) {
+    form.value.projectId = nextIds
+  }
+}
+
 /**
- * 监听合同标的列表变化，自动计算总含税金额和所属项目
+ * 监听合同标的列表变化，自动计算总含税金额、税率，并汇总所属项目
  */
 watch(
   () => form.value.subjectList,
@@ -789,14 +820,8 @@ watch(
     })
     form.value.totalAmountIncludingTax = Number(total.toFixed(6))
 
-    // 计算所属项目（所有合同标的的项目并集）
-    const projectIds = new Set<string>()
-    subjects.forEach((subject) => {
-      if (subject.projectId) {
-        projectIds.add(subject.projectId)
-      }
-    })
-    form.value.projectId = Array.from(projectIds)
+    // 汇总所属项目（所有合同标的的项目并集）
+    syncBasicProjectIdsFromSubjects()
 
     // 计算税率显示值（所有合同标的的税率，用分号隔开，如果都一样则只显示一个）
     const taxRates: number[] = []
@@ -925,6 +950,51 @@ const handleSubjectProjectChange = async (
   }
 }
 
+/** 基本信息仅选 1 个项目时的唯一项目 ID */
+const getSingleBasicProjectId = () => {
+  const ids = form.value.projectId || []
+  return ids.length === 1 ? ids[0] : ''
+}
+
+/**
+ * 新增标的时的所属项目默认值：
+ * - 基本信息仅 1 个项目 → 用该项目
+ * - 基本信息有多个项目 → 参考上一个标的的所属项目
+ */
+const getDefaultSubjectProjectId = () => {
+  const singleId = getSingleBasicProjectId()
+  if (singleId) return singleId
+
+  const subjects = form.value.subjectList
+  if (subjects.length > 0) {
+    return subjects[subjects.length - 1].projectId || ''
+  }
+  return ''
+}
+
+/** 将唯一所属项目回填到所有合同标的 */
+const applySingleProjectToSubjects = async () => {
+  const defaultId = getSingleBasicProjectId()
+  if (!defaultId) return
+
+  for (let i = 0; i < form.value.subjectList.length; i++) {
+    const subject = form.value.subjectList[i]
+    if (subject.projectId === defaultId) continue
+    subject.projectId = defaultId
+    await handleSubjectProjectChange(defaultId, i)
+  }
+}
+
+/**
+ * 基本信息所属项目变化：仅选 1 个项目时，默认回填到现有标的
+ */
+const handleBasicProjectChange = async (projectIds: string[] = []) => {
+  form.value.projectId = projectIds || []
+  if (form.value.projectId.length === 1) {
+    await applySingleProjectToSubjects()
+  }
+}
+
 const handlePlanChange = (event: any, row: any, projectId?: string) => {
   if (event && projectId) {
     const cascader = getPlanCascaderForSubject(projectId)
@@ -941,18 +1011,23 @@ const handlePlanChange = (event: any, row: any, projectId?: string) => {
  * 添加合同标的
  */
 const addContractSubject = () => {
+  const defaultProjectId = getDefaultSubjectProjectId()
   const newSubject: ContractSubject = {
     subjectContent: '',
     quantity: 0,
     taxRate: 0,
     taxAmount: 0, // 含税单价
     // contractSubjectBudgetSubjectId: '', // 预算科目
-    projectId: '',
+    projectId: defaultProjectId,
     subjectNodeList: [],
   }
   form.value.subjectList.push(newSubject)
+  const subjectIndex = form.value.subjectList.length - 1
   // 为新合同标的添加一个节点
-  addContractNodeToSubject(form.value.subjectList.length - 1)
+  addContractNodeToSubject(subjectIndex)
+  if (defaultProjectId) {
+    handleSubjectProjectChange(defaultProjectId, subjectIndex)
+  }
 }
 
 /**
@@ -1020,19 +1095,6 @@ const getProjectList = async () => {
     projectList.value = info
   }
 }
-
-/** 所属项目只读展示：根据汇总后的 projectId 映射项目名称 */
-const selectedProjectLabels = computed(() => {
-  const ids = form.value.projectId || []
-  if (!ids.length) return []
-  const map = new Map(
-    projectList.value.map((item) => [String(item.value), item.label || ''])
-  )
-  return ids.map((id) => ({
-    value: id,
-    label: map.get(String(id)) || id,
-  }))
-})
 
 const transformForm = (cloneForm: any) => {
   let isSuccess = true
@@ -1292,6 +1354,10 @@ onMounted(() => {
       if (form.value.subjectList.length === 0) {
         addContractSubject()
       }
+      syncBasicProjectIdsFromSubjects()
+      if (form.value.projectId?.length === 1) {
+        await applySingleProjectToSubjects()
+      }
     } else {
       // 编辑模式，加载完整的合同详情
       form.value = data.row
@@ -1325,6 +1391,8 @@ onMounted(() => {
       if (form.value.subjectList.length === 0) {
         addContractSubject()
       }
+
+      syncBasicProjectIdsFromSubjects()
 
       // 初始化完成后记录节点快照（含自动补齐后的节点）
       originalNodesSnapshot.value = buildNodesSnapshot(form.value.subjectList)
@@ -1382,19 +1450,6 @@ onBeforeUnmount(() => {
     }
   }
 
-  .project-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    min-height: 32px;
-
-    &__empty {
-      color: var(--text-placeholder);
-      font-size: 14px;
-    }
-  }
-
   .contract-subject-item {
     margin: 0 16px 12px;
     padding: 16px;
@@ -1426,11 +1481,24 @@ onBeforeUnmount(() => {
         .section-header {
           margin-bottom: 12px;
 
+          &__left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+          }
+
           h4 {
             margin: 0;
             font-size: 14px;
             font-weight: 600;
             color: var(--text-primary);
+          }
+
+          .node-amount-sum {
+            font-size: 13px;
+            color: var(--primary-color);
+            font-weight: 500;
           }
         }
       }

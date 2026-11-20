@@ -82,14 +82,6 @@ export const todoSummaries: TodoSummaryItem[] = [
     tone: 'orange',
     path: '/contracts',
   },
-  {
-    key: 'timesheet',
-    label: '工时待确认',
-    count: 1,
-    tip: '办公室 · 2026-10',
-    tone: 'info',
-    path: '/approvals',
-  },
 ]
 
 export const followProjects: FollowProjectItem[] = [

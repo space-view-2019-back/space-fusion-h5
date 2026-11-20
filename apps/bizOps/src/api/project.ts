@@ -58,6 +58,17 @@ export function deleteProjectApi(data: {
 }
 
 /**
+ * 开拓转立项（转订单研制）
+ */
+export function applyEstablishedProjectApi(
+  projectId: string | number
+): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/project/applyEstablished', {
+    projectId: String(projectId),
+  })
+}
+
+/**
  * 上传项目附件，返回文件 URL（用于 attachmentList）
  */
 export function addProjectRemoteFileApi(

@@ -337,7 +337,7 @@ const isProgressWarn = (text: string) => text === '逾期' || text === '未报'
 
 .todo-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   align-items: stretch;
 }
@@ -716,7 +716,7 @@ const isProgressWarn = (text: string) => text === '逾期' || text === '未报'
 
 @media (max-width: 1200px) {
   .todo-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .project-grid {

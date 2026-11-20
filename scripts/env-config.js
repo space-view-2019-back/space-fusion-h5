@@ -95,8 +95,10 @@ const BACKEND_ENVIRONMENTS = {
 const AI_ASSISTANT_CONFIG = {
   bizOps: {
     name: '经营管理系统',
-    offline: 'https://fusion.qxsjcloud.com:9988/biz-ops-agent/?token=',
-    online: 'https://fusion.qxsjcloud.com:9988/biz-ops-agent/?token=',
+    // offline: 'https://fusion.qxsjcloud.com:9988/biz-ops-agent/?token=',
+    // online: 'https://fusion.qxsjcloud.com:9988/biz-ops-agent/?token=',
+    offline: 'http://10.67.206.150:3985/?token=',
+    online: 'http://10.67.206.150:3985/?token=',
   },
 }
 

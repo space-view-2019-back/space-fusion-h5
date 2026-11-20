@@ -365,7 +365,7 @@ export interface ContractFormData {
   contractNature: ContractNatureEnum
   signingDate: string
   procurementMethod: string
-  projectId: string[] // 所属项目（只读，自动计算）
+  projectId: string[] // 所属项目（多选）
   contractHandlerId: string
   systemNode?: boolean
   [key: string]: any

@@ -51,6 +51,41 @@ import type { RemoveProcessDTO } from '../models';
 export const ProjectControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
+         * @summary 开拓转立项申请
+         * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectControllerApplyEstablished: async (projectDetailRequestDTO: ProjectDetailRequestDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectDetailRequestDTO' is not null or undefined
+            assertParamExists('projectControllerApplyEstablished', 'projectDetailRequestDTO', projectDetailRequestDTO)
+            const localVarPath = `/project/applyEstablished`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(projectDetailRequestDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 根据项目创建信息新增项目
          * @summary 创建项目
          * @param {ProjectCreateDTO} projectCreateDTO 
@@ -303,6 +338,19 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ProjectControllerApiAxiosParamCreator(configuration)
     return {
         /**
+         * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
+         * @summary 开拓转立项申请
+         * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async projectControllerApplyEstablished(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseBoolean>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerApplyEstablished(projectDetailRequestDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProjectControllerApi.projectControllerApplyEstablished']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 根据项目创建信息新增项目
          * @summary 创建项目
          * @param {ProjectCreateDTO} projectCreateDTO 
@@ -403,6 +451,16 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
     const localVarFp = ProjectControllerApiFp(configuration)
     return {
         /**
+         * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
+         * @summary 开拓转立项申请
+         * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectControllerApplyEstablished(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean> {
+            return localVarFp.projectControllerApplyEstablished(projectDetailRequestDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 根据项目创建信息新增项目
          * @summary 创建项目
          * @param {ProjectCreateDTO} projectCreateDTO 
@@ -480,6 +538,15 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
  */
 export interface ProjectControllerApiInterface {
     /**
+     * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
+     * @summary 开拓转立项申请
+     * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    projectControllerApplyEstablished(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
+
+    /**
      * 根据项目创建信息新增项目
      * @summary 创建项目
      * @param {ProjectCreateDTO} projectCreateDTO 
@@ -548,6 +615,17 @@ export interface ProjectControllerApiInterface {
  * ProjectControllerApi - object-oriented interface
  */
 export class ProjectControllerApi extends BaseAPI implements ProjectControllerApiInterface {
+    /**
+     * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
+     * @summary 开拓转立项申请
+     * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public projectControllerApplyEstablished(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig) {
+        return ProjectControllerApiFp(this.configuration).projectControllerApplyEstablished(projectDetailRequestDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 根据项目创建信息新增项目
      * @summary 创建项目

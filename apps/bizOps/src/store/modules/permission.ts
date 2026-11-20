@@ -124,12 +124,15 @@ export const usePermissionStore = defineStore('permission', () => {
             localStorage.getItem(ROUTES_KEY) || '[]'
           )
 
-          const menus = cloneDeep(routes).map((e) => {
-            return {
-              ...e,
-              collapse: true,
-            }
-          })
+          // 经营管理系统不展示「用户档案」（来自其他系统的共享菜单）
+          const menus = cloneDeep(routes)
+            .filter((e) => e.name !== '用户档案')
+            .map((e) => {
+              return {
+                ...e,
+                collapse: true,
+              }
+            })
           appStore.menus = menus
 
           const transformRoutes = transformToRoutes(collectResources(menus))

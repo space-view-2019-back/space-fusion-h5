@@ -93,7 +93,7 @@
           <vxe-column field="creationDate" title="创建日期" min-width="120" />
           <vxe-column field="versionId" title="版本号" min-width="180" />
           <vxe-column field="updatedAt" title="更新时间" min-width="180" />
-          <vxe-column title="操作" width="180" fixed="right" align="center">
+          <vxe-column title="操作" width="230" fixed="right" align="center">
             <template #default="{ row }">
               <el-button
                 type="success"
@@ -113,6 +113,15 @@
                 :loading="row.versionDetailLoading"
               >
                 版本列表
+              </el-button>
+              <el-button
+                v-if="isMarketExpansionProject(row)"
+                type="warning"
+                link
+                size="small"
+                @click="handleConvertToOrder(row)"
+              >
+                转订单
               </el-button>
               <el-button
                 type="primary"
@@ -206,6 +215,7 @@ import {
 } from '@bizOps/api/data-version'
 import { getProcessDetailApi } from '@bizOps/api/process'
 import {
+  applyEstablishedProjectApi,
   deleteProjectApi,
   getProjectListApi,
   ProjectListItem,
@@ -366,6 +376,37 @@ const handleVersionList = async (
     console.error('获取版本详情失败:', error)
   } finally {
     row.versionDetailLoading = false
+  }
+}
+
+/** 项目类型 label 为「市场开拓」时展示转订单 */
+const isMarketExpansionProject = (row: ProjectListItem) => {
+  return formatProjectType(row.projectType) === '市场开拓'
+}
+
+/**
+ * 转订单研制
+ */
+const handleConvertToOrder = async (row: ProjectListItem) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定将项目【${row.projectName}】转为订单研制吗？`,
+      '提示',
+      {
+        type: 'warning',
+        confirmButtonText: '同意',
+        cancelButtonText: '取消',
+      }
+    )
+    const { status } = await applyEstablishedProjectApi(row.id)
+    if (status) {
+      ElMessage.success('转订单成功')
+      await updateTable()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('转订单失败:', error)
+    }
   }
 }
 

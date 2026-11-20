@@ -20,7 +20,6 @@
         :saving="outlineSaving"
         @add="handleAdd"
         @preview="handlePreview"
-        @import="handleImport"
         @save="handleSave"
       />
 
@@ -46,7 +45,6 @@
 
     <TemplateFormDialog ref="templateFormRef" @success="handleTemplateSuccess" />
     <PreviewDialog ref="previewDialogRef" />
-    <ImportDialog ref="importDialogRef" />
   </div>
 </template>
 
@@ -64,7 +62,6 @@ import { ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
 
-import ImportDialog from './components/ImportDialog.vue'
 import PreviewDialog from './components/PreviewDialog.vue'
 import SubjectOutline from './components/SubjectOutline.vue'
 import SubjectToolbar from './components/SubjectToolbar.vue'
@@ -79,7 +76,6 @@ const templateLoading = ref(false)
 const outlineRef = ref<InstanceType<typeof SubjectOutline>>()
 const templateFormRef = ref<InstanceType<typeof TemplateFormDialog>>()
 const previewDialogRef = ref<InstanceType<typeof PreviewDialog>>()
-const importDialogRef = ref<InstanceType<typeof ImportDialog>>()
 
 const outlineDirty = ref(false)
 const outlineDirtyCount = ref(0)
@@ -210,10 +206,6 @@ const handlePreview = () => {
     return
   }
   previewDialogRef.value?.open(budgetTemplateId.value!)
-}
-
-const handleImport = () => {
-  importDialogRef.value?.open()
 }
 
 /**

@@ -8,11 +8,11 @@
         <span>项目数</span>
       </div>
       <div class="s-item">
-        <b>{{ summary.budget }}</b>
+        <b>{{ formatMoney(summary.budget) }}</b>
         <span>经费概算合计(万)</span>
       </div>
       <div class="s-item">
-        <b>{{ summary.cost }}</b>
+        <b>{{ formatMoney(summary.cost) }}</b>
         <span>预计总成本合计(万)</span>
       </div>
     </div>
@@ -49,6 +49,16 @@ const summary = reactive({
   budget: 0,
   cost: 0,
 })
+
+/** 金额千分位展示，如 1,234.5；整数不带小数 */
+const formatMoney = (val: number) => {
+  const num = Number(val || 0)
+  const hasDecimal = !Number.isInteger(num)
+  return num.toLocaleString('zh-CN', {
+    minimumFractionDigits: hasDecimal ? 1 : 0,
+    maximumFractionDigits: 1,
+  })
+}
 
 const onSummary = (val: Partial<typeof summary>) => {
   Object.assign(summary, val)

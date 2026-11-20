@@ -33,9 +33,6 @@
       >
         <span class="ml-[4px]">新增科目</span>
       </Button>
-      <Button :icon="Upload" @click="emit('import')">
-        <span class="ml-[4px]">导入</span>
-      </Button>
       <Button
         type="primary"
         :loading="saving"
@@ -49,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, Upload } from '@element-plus/icons-vue'
+import { Plus } from '@element-plus/icons-vue'
 
 import { computed } from 'vue'
 
@@ -75,7 +72,6 @@ const emit = defineEmits<{
   (e: 'update:searchText', value: string): void
   (e: 'add'): void
   (e: 'preview'): void
-  (e: 'import'): void
   (e: 'save'): void
 }>()
 
