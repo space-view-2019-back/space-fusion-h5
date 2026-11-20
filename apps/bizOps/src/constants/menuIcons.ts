@@ -38,7 +38,7 @@ const menuIcons: Record<string, Component> = {
   AI智能助手: ChatDotRound,
   审批中心: Checked,
   总览: Odometer,
-  驾驶舱: DataLine,
+  项目运行概览: DataLine,
   收入计划与执行跟踪: Tickets,
   收入计划: Tickets,
   执行跟踪: Aim,
