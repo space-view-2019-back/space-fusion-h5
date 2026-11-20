@@ -2,8 +2,7 @@
   <div class="brand">
     <div class="logo">生</div>
     <div class="brand-text">
-      <div class="name">生产经营管理系统</div>
-      <div class="tag">工时·预算·经费</div>
+      <div class="name">企业经营管理系统</div>
     </div>
   </div>
 </template>
