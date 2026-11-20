@@ -3,10 +3,15 @@
  * Source: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
  */
 
+/** 草稿来源：手动创建 / 文件导入 */
+export type ContractDraftSourceType = 'manual' | 'import'
+
 export interface LocalContractDraft {
   id: string
   contractName: string
   contractData: string
+  /** 未标注的历史草稿视为手动 */
+  sourceType?: ContractDraftSourceType
   createdAt: string
   updatedAt: string
 }
@@ -57,6 +62,7 @@ export const saveLocalContractDraft = (payload: {
   id?: string
   contractName: string
   contractData?: string
+  sourceType?: ContractDraftSourceType
 }): string => {
   const list = readAll()
   const now = formatNow()
@@ -70,6 +76,7 @@ export const saveLocalContractDraft = (payload: {
       ...prev,
       contractName: payload.contractName,
       contractData: payload.contractData ?? prev.contractData,
+      sourceType: payload.sourceType ?? prev.sourceType ?? 'manual',
       updatedAt: now,
     }
     writeAll(list)
@@ -81,11 +88,19 @@ export const saveLocalContractDraft = (payload: {
     id,
     contractName: payload.contractName,
     contractData: payload.contractData || '',
+    sourceType: payload.sourceType ?? 'manual',
     createdAt: now,
     updatedAt: now,
   })
   writeAll(list)
   return id
+}
+
+/** 草稿来源展示文案 */
+export const getContractDraftSourceLabel = (
+  sourceType?: ContractDraftSourceType
+) => {
+  return sourceType === 'import' ? '导入' : '手动'
 }
 
 /** 分页查询本地草稿（按更新时间倒序） */

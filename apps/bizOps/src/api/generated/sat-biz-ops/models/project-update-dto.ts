@@ -94,10 +94,6 @@ export interface ProjectUpdateDTO {
      */
     'startTime'?: string;
     /**
-     * 项目类别，必填；传字典值
-     */
-    'projectCategory': string;
-    /**
      * 进度安排，非必填，最长1000字；关键交付节点与质量保障约定
      */
     'schedulePlan'?: string;

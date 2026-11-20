@@ -1152,6 +1152,8 @@ const handleSaveDraft = async () => {
       id: currentDraftId.value,
       contractName,
       contractData: JSON.stringify(form.value),
+      // 新建草稿标为手动；已有草稿（含导入）保留原 sourceType
+      sourceType: currentDraftId.value ? undefined : 'manual',
     })
     currentDraftId.value = draftId
     ElMessage.success('草稿保存成功')

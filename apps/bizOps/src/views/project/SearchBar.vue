@@ -71,13 +71,20 @@
       </div>
       <div class="actions">
         <el-button @click="reset">重置</el-button>
+        <el-button @click="openDraftDialog">
+          <el-icon class="btn-icon"><Document /></el-icon>
+          草稿
+        </el-button>
         <el-button type="primary" @click="createProject">新增</el-button>
+        <el-button @click="openImportDialog">导入</el-button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Document } from '@element-plus/icons-vue'
+
 import { computed, reactive, ref, watch } from 'vue'
 
 import { useCustomDictStore, useUserStore } from '@/store'
@@ -198,6 +205,14 @@ const createProject = () => {
   eventbus.$emit('openCreateProjectDialog', { mode: 'create' })
 }
 
+const openDraftDialog = () => {
+  eventbus.$emit('openProjectDraftDialog')
+}
+
+const openImportDialog = () => {
+  eventbus.$emit('openImportProjectDialog')
+}
+
 watch(
   () => ({ ...searchForm }),
   () => {
@@ -240,5 +255,9 @@ watch(
   gap: 8px;
   margin-left: auto;
   flex-shrink: 0;
+}
+
+.btn-icon {
+  margin-right: 4px;
 }
 </style>

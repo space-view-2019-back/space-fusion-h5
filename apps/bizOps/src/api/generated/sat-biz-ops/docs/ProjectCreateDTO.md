@@ -24,7 +24,6 @@ Name | Type | Description | Notes
 **devDurationDays** | **number** | 时长（天），非必填；不传时按「研制结束时间 − 研制开始时间」自动计算，允许人工修正 | [optional] [default to undefined]
 **deliverables** | **string** | 交付物，必填，最长500字；需向委托方交付的成果或服务 | [default to undefined]
 **startTime** | **string** | 项目启动时间，非必填，不传时默认取研制开始时间 | [optional] [default to undefined]
-**projectCategory** | **string** | 项目类别，必填；传字典值 | [default to undefined]
 **schedulePlan** | **string** | 进度安排，非必填，最长1000字；关键交付节点与质量保障约定 | [optional] [default to undefined]
 **otherNotes** | **string** | 其他需要说明的事项，非必填，最长1000字；特殊约定、风险提示等补充说明 | [optional] [default to undefined]
 **attachmentList** | [**Array&lt;AttachmentDTO&gt;**](AttachmentDTO.md) | 附件明细，非必填；支持多附件上传，保存时与项目编号关联留痕 | [optional] [default to undefined]
@@ -54,7 +53,6 @@ const instance: ProjectCreateDTO = {
     devDurationDays,
     deliverables,
     startTime,
-    projectCategory,
     schedulePlan,
     otherNotes,
     attachmentList,

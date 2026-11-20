@@ -73,11 +73,27 @@ export function deleteContractApi(
 }
 
 /**
- * 导入合同（上传 Excel/CSV）
+ * 合同导入解析行（与后端 ContractImportRowVO 对齐）
+ * 解析模板按行返回字段，前端写入草稿；不落库。合同标的/节点不参与导入。
+ */
+export interface ContractImportRowVO {
+  rowNum?: number
+  contractName?: string
+  contractNumber?: string
+  counterpartyUnit?: string
+  contractNature?: ContractNatureEnum
+  procurementMethod?: string
+  signingDate?: string
+  /** 合同经办人姓名（Excel 原文），需前端匹配为用户 ID */
+  contractHandlerName?: string
+}
+
+/**
+ * 导入合同（上传 Excel/CSV），返回解析行列表用于填充草稿
  */
 export function importContractApi(
   file: File
-): Promise<ResponseData<boolean>> {
+): Promise<ResponseData<ContractImportRowVO[]>> {
   const formData = new FormData()
   formData.append('file', file)
   return request.postFile('/space-fusion-biz-ops/contract/import', formData)

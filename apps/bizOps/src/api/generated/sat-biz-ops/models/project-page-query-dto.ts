@@ -54,10 +54,6 @@ export interface ProjectPageQueryDTO {
      */
     'projectTypeAttr'?: string;
     /**
-     * 项目类别，非必填；字典值，精确匹配
-     */
-    'projectCategory'?: string;
-    /**
      * 经费渠道，非必填；精确匹配
      */
     'fundingChannel'?: string;

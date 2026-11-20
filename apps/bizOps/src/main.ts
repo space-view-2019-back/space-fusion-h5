@@ -1,22 +1,26 @@
+import { exposeAppVersion } from '@common/utils/exposeAppVersion'
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
 import 'virtual:svg-icons-register'
+import 'vxe-pc-ui/es/style.css'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
-import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
-
-import { exposeAppVersion } from '@common/utils/exposeAppVersion'
 
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import setupPlugins from '@/plugins'
+import '@/styles/index.scss'
 
 import App from './App.vue'
+import './styles/index.scss'
+
+// 声明支持卫星主题（须在主题 store 初始化前设置）
+document.documentElement.dataset.supportSatelliteTheme = 'true'
 
 exposeAppVersion()
 

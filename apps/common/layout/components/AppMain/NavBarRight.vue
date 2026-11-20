@@ -30,7 +30,7 @@
       <Download :size="14" color="var(--icon-primary)" />
     </Button>
 
-    <!-- 按钮：切换主题（深色/浅色） -->
+    <!-- 按钮：切换主题（白天 / 黑夜 / 卫星） -->
     <Button
       circle
       id="themeButton"
@@ -39,7 +39,7 @@
       @click="changeTheme"
     >
       <svg-icon
-        :icon-class="isDark ? 'moon' : 'sun'"
+        :icon-class="themeIconClass"
         color="var(--icon-primary)"
         size="16"
       />
@@ -201,7 +201,12 @@ import { Button, Dialog, Popover } from '@monorepo/ui'
 
 import { handApplyCountApi } from '../../../api/space-cloud-office-platform/documentManage'
 import { ThemeEnum } from '../../../enums/ThemeEnum'
-import { useAppStore, useThemeStore, useUserStore } from '../../../store'
+import {
+  isSatelliteThemeSupported,
+  useAppStore,
+  useThemeStore,
+  useUserStore,
+} from '../../../store'
 import ApprovalCenter from '../../../views/approvalCenter/index.vue'
 import Bus from '../../../utils/eventbus'
 import DownloadQueueDialog from './DownloadQueueDialog.vue'
@@ -211,9 +216,33 @@ const themeStore = useThemeStore()
 const appStore = useAppStore()
 const { isFullscreen, toggle } = useFullscreen()
 const showApplyCount = computed(() => appStore.showApplyCount)
-const isDark = computed(() => themeStore.theme === ThemeEnum.DARK)
+/** 支持卫星主题的应用：白天 → 黑夜 → 卫星 → 白天 */
+const supportSatelliteTheme = isSatelliteThemeSupported()
+const THEME_CYCLE = [
+  ThemeEnum.LIGHT,
+  ThemeEnum.DARK,
+  ThemeEnum.SATELLITE,
+] as const
+
+const themeIconClass = computed(() => {
+  const current = themeStore.theme
+  if (current === ThemeEnum.SATELLITE) return 'satellite-related'
+  if (current === ThemeEnum.DARK) return 'moon'
+  return 'sun'
+})
+
 const changeTheme = () => {
-  themeStore.changeTheme(isDark.value ? ThemeEnum.LIGHT : ThemeEnum.DARK)
+  if (supportSatelliteTheme) {
+    const idx = THEME_CYCLE.indexOf(
+      themeStore.theme as (typeof THEME_CYCLE)[number]
+    )
+    const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length]
+    themeStore.changeTheme(next)
+    return
+  }
+  themeStore.changeTheme(
+    themeStore.theme === ThemeEnum.DARK ? ThemeEnum.LIGHT : ThemeEnum.DARK
+  )
 }
 
 /**
@@ -234,7 +263,6 @@ onMounted(() => {
     '--font-size',
     currenFontSize.value
   )
-
   setTimeout(() => {
     getHandApplyCount()
   }, 2000)

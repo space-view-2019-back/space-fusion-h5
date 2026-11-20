@@ -24,6 +24,8 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { CommonResponseBoolean } from '../models';
 // @ts-ignore
+import type { CommonResponseListProjectImportRowVO } from '../models';
+// @ts-ignore
 import type { CommonResponseListVueSelectVO } from '../models';
 // @ts-ignore
 import type { CommonResponseLong } from '../models';
@@ -31,6 +33,8 @@ import type { CommonResponseLong } from '../models';
 import type { CommonResponsePageProjectPageVO } from '../models';
 // @ts-ignore
 import type { CommonResponseProjectVO } from '../models';
+// @ts-ignore
+import type { ProjectControllerImportProjectsRequest } from '../models';
 // @ts-ignore
 import type { ProjectCreateDTO } from '../models';
 // @ts-ignore
@@ -187,6 +191,39 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
+         * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+         * @summary 项目导入解析
+         * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectControllerImportProjects: async (projectControllerImportProjectsRequest?: ProjectControllerImportProjectsRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/project/import`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(projectControllerImportProjectsRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 按查询条件分页查询项目列表
          * @summary 分页查询项目列表
          * @param {ProjectPageQueryDTO} projectPageQueryDTO 
@@ -318,6 +355,19 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+         * @summary 项目导入解析
+         * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async projectControllerImportProjects(projectControllerImportProjectsRequest?: ProjectControllerImportProjectsRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListProjectImportRowVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerImportProjects(projectControllerImportProjectsRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProjectControllerApi.projectControllerImportProjects']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 按查询条件分页查询项目列表
          * @summary 分页查询项目列表
          * @param {ProjectPageQueryDTO} projectPageQueryDTO 
@@ -393,6 +443,16 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
             return localVarFp.projectControllerGetPlanSelect(local, options).then((request) => request(axios, basePath));
         },
         /**
+         * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+         * @summary 项目导入解析
+         * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectControllerImportProjects(projectControllerImportProjectsRequest?: ProjectControllerImportProjectsRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListProjectImportRowVO> {
+            return localVarFp.projectControllerImportProjects(projectControllerImportProjectsRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 按查询条件分页查询项目列表
          * @summary 分页查询项目列表
          * @param {ProjectPageQueryDTO} projectPageQueryDTO 
@@ -454,6 +514,15 @@ export interface ProjectControllerApiInterface {
      * @throws {RequiredError}
      */
     projectControllerGetPlanSelect(local?: boolean, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
+
+    /**
+     * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+     * @summary 项目导入解析
+     * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    projectControllerImportProjects(projectControllerImportProjectsRequest?: ProjectControllerImportProjectsRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListProjectImportRowVO>;
 
     /**
      * 按查询条件分页查询项目列表
@@ -521,6 +590,17 @@ export class ProjectControllerApi extends BaseAPI implements ProjectControllerAp
      */
     public projectControllerGetPlanSelect(local?: boolean, options?: RawAxiosRequestConfig) {
         return ProjectControllerApiFp(this.configuration).projectControllerGetPlanSelect(local, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+     * @summary 项目导入解析
+     * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public projectControllerImportProjects(projectControllerImportProjectsRequest?: ProjectControllerImportProjectsRequest, options?: RawAxiosRequestConfig) {
+        return ProjectControllerApiFp(this.configuration).projectControllerImportProjects(projectControllerImportProjectsRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

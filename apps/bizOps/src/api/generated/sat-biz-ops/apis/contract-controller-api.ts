@@ -28,6 +28,8 @@ import type { CommonResponseContractSubjectNodeVO } from '../models';
 // @ts-ignore
 import type { CommonResponseContractVO } from '../models';
 // @ts-ignore
+import type { CommonResponseListContractImportRowVO } from '../models';
+// @ts-ignore
 import type { CommonResponseListContractNodeChangeRecordVO } from '../models';
 // @ts-ignore
 import type { CommonResponseListVueSelectVO } from '../models';
@@ -37,6 +39,8 @@ import type { CommonResponseLong } from '../models';
 import type { CommonResponsePageContractNodeChangeRecordVO } from '../models';
 // @ts-ignore
 import type { CommonResponsePageContractVO } from '../models';
+// @ts-ignore
+import type { ContractControllerImportContractsRequest } from '../models';
 // @ts-ignore
 import type { ContractCreateDTO } from '../models';
 // @ts-ignore
@@ -342,6 +346,39 @@ export const ContractControllerApiAxiosParamCreator = function (configuration?: 
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(contractPageQueryDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 解析合同导入模板，按行返回驼峰字段数据，前端用于填充合同草稿；不落库。合同标的、合同标的节点不参与导入；合同经办人返回 Excel 填写的人名
+         * @summary 合同导入解析
+         * @param {ContractControllerImportContractsRequest} [contractControllerImportContractsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        contractControllerImportContracts: async (contractControllerImportContractsRequest?: ContractControllerImportContractsRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/contract/import`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(contractControllerImportContractsRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -741,6 +778,19 @@ export const ContractControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 解析合同导入模板，按行返回驼峰字段数据，前端用于填充合同草稿；不落库。合同标的、合同标的节点不参与导入；合同经办人返回 Excel 填写的人名
+         * @summary 合同导入解析
+         * @param {ContractControllerImportContractsRequest} [contractControllerImportContractsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async contractControllerImportContracts(contractControllerImportContractsRequest?: ContractControllerImportContractsRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListContractImportRowVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.contractControllerImportContracts(contractControllerImportContractsRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ContractControllerApi.contractControllerImportContracts']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 按合同节点ID查询该节点的全部变更记录，按变更时间倒序
          * @summary 合同节点变更记录查询
          * @param {string} contractNodeId 
@@ -935,6 +985,16 @@ export const ContractControllerApiFactory = function (configuration?: Configurat
             return localVarFp.contractControllerGetContractPage(contractPageQueryDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 解析合同导入模板，按行返回驼峰字段数据，前端用于填充合同草稿；不落库。合同标的、合同标的节点不参与导入；合同经办人返回 Excel 填写的人名
+         * @summary 合同导入解析
+         * @param {ContractControllerImportContractsRequest} [contractControllerImportContractsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        contractControllerImportContracts(contractControllerImportContractsRequest?: ContractControllerImportContractsRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListContractImportRowVO> {
+            return localVarFp.contractControllerImportContracts(contractControllerImportContractsRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 按合同节点ID查询该节点的全部变更记录，按变更时间倒序
          * @summary 合同节点变更记录查询
          * @param {string} contractNodeId 
@@ -1093,6 +1153,15 @@ export interface ContractControllerApiInterface {
      * @throws {RequiredError}
      */
     contractControllerGetContractPage(contractPageQueryDTO: ContractPageQueryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageContractVO>;
+
+    /**
+     * 解析合同导入模板，按行返回驼峰字段数据，前端用于填充合同草稿；不落库。合同标的、合同标的节点不参与导入；合同经办人返回 Excel 填写的人名
+     * @summary 合同导入解析
+     * @param {ContractControllerImportContractsRequest} [contractControllerImportContractsRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    contractControllerImportContracts(contractControllerImportContractsRequest?: ContractControllerImportContractsRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListContractImportRowVO>;
 
     /**
      * 按合同节点ID查询该节点的全部变更记录，按变更时间倒序
@@ -1259,6 +1328,17 @@ export class ContractControllerApi extends BaseAPI implements ContractController
      */
     public contractControllerGetContractPage(contractPageQueryDTO: ContractPageQueryDTO, options?: RawAxiosRequestConfig) {
         return ContractControllerApiFp(this.configuration).contractControllerGetContractPage(contractPageQueryDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 解析合同导入模板，按行返回驼峰字段数据，前端用于填充合同草稿；不落库。合同标的、合同标的节点不参与导入；合同经办人返回 Excel 填写的人名
+     * @summary 合同导入解析
+     * @param {ContractControllerImportContractsRequest} [contractControllerImportContractsRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public contractControllerImportContracts(contractControllerImportContractsRequest?: ContractControllerImportContractsRequest, options?: RawAxiosRequestConfig) {
+        return ContractControllerApiFp(this.configuration).contractControllerImportContracts(contractControllerImportContractsRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -25,7 +25,6 @@ Name | Type | Description | Notes
 **devDurationDaysCalc** | **number** |  | [optional] [default to undefined]
 **deliverables** | **string** |  | [optional] [default to undefined]
 **startTime** | **string** |  | [optional] [default to undefined]
-**projectCategory** | **string** |  | [optional] [default to undefined]
 **schedulePlan** | **string** |  | [optional] [default to undefined]
 **otherNotes** | **string** |  | [optional] [default to undefined]
 **projectType** | **string** |  | [optional] [default to undefined]
@@ -65,7 +64,6 @@ const instance: BProjects = {
     devDurationDaysCalc,
     deliverables,
     startTime,
-    projectCategory,
     schedulePlan,
     otherNotes,
     projectType,
