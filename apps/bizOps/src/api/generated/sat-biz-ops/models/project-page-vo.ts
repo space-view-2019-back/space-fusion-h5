@@ -87,10 +87,6 @@ export interface ProjectPageVO {
      */
     'startTime'?: string;
     /**
-     * 项目类别，必填；字典值
-     */
-    'projectCategory'?: string;
-    /**
      * 项目类型，必填；枚举：1-开拓项目，2-立项项目
      */
     'projectType'?: ProjectPageVOProjectTypeEnum;

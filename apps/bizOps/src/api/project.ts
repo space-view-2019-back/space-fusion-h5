@@ -71,6 +71,50 @@ export function addProjectRemoteFileApi(
   )
 }
 
+/**
+ * 项目导入解析行（与后端 ProjectImportRowVO 对齐）
+ * 解析模板按行返回字段，前端写入草稿；不落库。
+ */
+export interface ProjectImportRowVO {
+  rowNum?: number
+  creationDate?: string
+  projectName?: string
+  projectNumber?: string
+  /** 业务类型，中文原文 */
+  businessType?: string
+  /** 项目类型属性，中文原文 */
+  projectTypeAttr?: string
+  establishmentBasis?: string
+  taskSourceList?: string[]
+  undertakingUnit?: string
+  /** 项目负责人姓名原文，需前端匹配为用户 ID */
+  projectLeaderName?: string
+  fundingChannel?: string
+  budgetEstimate?: number
+  estimatedTotalCost?: number
+  reservedCost?: number
+  devStartDate?: string
+  devEndDate?: string
+  devDurationDays?: number
+  deliverables?: string
+  startTime?: string
+  schedulePlan?: string
+  otherNotes?: string
+  /** 项目类型：1-开拓项目，2-立项项目 */
+  projectType?: string | number
+}
+
+/**
+ * 导入项目（上传 Excel/CSV），返回解析行列表用于填充草稿
+ */
+export function importProjectApi(
+  file: File
+): Promise<ResponseData<ProjectImportRowVO[]>> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.postFile('/space-fusion-biz-ops/project/import', formData)
+}
+
 // 分页结果类型
 export interface PageResult<T> {
   records: T[]

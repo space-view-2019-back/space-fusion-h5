@@ -23,7 +23,6 @@ Name | Type | Description | Notes
 **devEndDate** | **string** | 研制结束时间，必填；须 ≥ 研制开始时间 | [optional] [default to undefined]
 **devDurationDays** | **number** | 时长（天），必填；研制周期自然天数 | [optional] [default to undefined]
 **startTime** | **string** | 项目启动时间，非必填；默认取研制开始时间 | [optional] [default to undefined]
-**projectCategory** | **string** | 项目类别，必填；字典值 | [optional] [default to undefined]
 **projectType** | **string** | 项目类型，必填；枚举：1-开拓项目，2-立项项目 | [optional] [default to undefined]
 **createdAt** | **string** | 创建时间 | [optional] [default to undefined]
 **updatedAt** | **string** | 更新时间 | [optional] [default to undefined]
@@ -56,7 +55,6 @@ const instance: ProjectPageVO = {
     devEndDate,
     devDurationDays,
     startTime,
-    projectCategory,
     projectType,
     createdAt,
     updatedAt,

@@ -390,21 +390,36 @@
     </div>
 
     <template #footer v-if="mode !== 'view'">
-      <Button
-        @click="dialogFormVisible = false"
-        type="primary"
-        link
-        style="margin-left: auto"
-      >
-        取消
-      </Button>
-      <Button
-        type="primary"
-        :loading="loading"
-        @click="handleConfirm(ruleFormRef)"
-      >
-        {{ mode === 'create' ? '创建' : '保存' }}
-      </Button>
+      <div class="flex w-full justify-between">
+        <div>
+          <Button
+            v-if="mode === 'create'"
+            @click="handleSaveDraft"
+            :loading="draftLoading"
+            type="warning"
+            link
+          >
+            存为草稿
+          </Button>
+        </div>
+        <div>
+          <Button
+            @click="dialogFormVisible = false"
+            type="primary"
+            link
+            style="margin-left: auto"
+          >
+            取消
+          </Button>
+          <Button
+            type="primary"
+            :loading="loading"
+            @click="handleConfirm(ruleFormRef)"
+          >
+            {{ mode === 'create' ? '创建' : '保存' }}
+          </Button>
+        </div>
+      </div>
     </template>
 
     <template #footer v-else>
@@ -482,7 +497,12 @@ import {
   ProjectFormData,
   updateProjectApi,
 } from '@bizOps/api/project'
-import { PROJECT_DICT_LABELS } from '@bizOps/constants/projectEnums'
+import {
+  BUSINESS_TYPE_OPTIONS,
+  PROJECT_DICT_LABELS,
+  PROJECT_TYPE_ATTR_OPTIONS,
+  PROJECT_TYPE_OPTIONS,
+} from '@bizOps/constants/projectEnums'
 // import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { useUserStore } from '@common/store'
 // import { NodeType } from '@oa/views/H5/enum'
@@ -515,7 +535,14 @@ import {
 import { useCustomDictStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+import {
+  batchDeleteLocalProjectDraft,
+  saveLocalProjectDraft,
+} from './utils/projectDraftStorage'
+
 const mode = ref<'create' | 'edit' | 'view'>('create')
+const draftLoading = ref(false)
+const currentDraftId = ref<string>()
 
 // const appStore = useAppStore()
 const userStore = useUserStore()
@@ -1021,6 +1048,45 @@ const buildSubmitPayload = () => {
   return payload
 }
 
+const deleteDraftAfterCreate = () => {
+  const draftId = currentDraftId.value
+  if (!draftId) return
+  batchDeleteLocalProjectDraft([draftId])
+  currentDraftId.value = undefined
+}
+
+const handleSaveDraft = async () => {
+  const projectName = (form.value.projectName || '').trim()
+  if (!projectName) {
+    ElMessage.warning('请先填写项目全称')
+    return
+  }
+
+  if (projectName.length > 200) {
+    ElMessage.warning('项目全称不能超过200个字符')
+    return
+  }
+
+  draftLoading.value = true
+  try {
+    const draftId = saveLocalProjectDraft({
+      id: currentDraftId.value,
+      projectName,
+      projectData: JSON.stringify(form.value),
+      // 新建草稿标为手动；已有草稿（含导入）保留原 sourceType
+      sourceType: currentDraftId.value ? undefined : 'manual',
+    })
+    currentDraftId.value = draftId
+    ElMessage.success('草稿保存成功')
+    dialogFormVisible.value = false
+  } catch (error) {
+    console.error('草稿保存失败:', error)
+    ElMessage.error('草稿保存失败')
+  } finally {
+    draftLoading.value = false
+  }
+}
+
 /** 表单校验通过后直接创建/保存（跳过审批信息弹窗） */
 const handleConfirm = async (formEl: FormInstance | undefined) => {
   if (!formEl) return
@@ -1038,6 +1104,13 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
           ? await createProjectApi(cloneForm)
           : await updateProjectApi(cloneForm)
       if (status) {
+        if (mode.value === 'create') {
+          try {
+            deleteDraftAfterCreate()
+          } catch (error) {
+            console.error('创建成功后删除草稿失败:', error)
+          }
+        }
         ElMessage.success(mode.value === 'create' ? '创建成功' : '保存成功')
         form.value = cloneDeep(baseForm)
         dialogFormVisible.value = false
@@ -1097,10 +1170,43 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
 //   })
 // }
 
+/** 中文 label / 字符串数字 → 字典数字 value，保证下拉能回显 */
+const normalizeDictFieldValue = (
+  dictLabel: string,
+  raw: unknown,
+  fallbackOptions: { label: string; value: number }[]
+): number | undefined => {
+  if (raw === undefined || raw === null || raw === '') return undefined
+  return customDictStore.getDictValueByLabel(
+    dictLabel,
+    raw as string | number,
+    fallbackOptions
+  )
+}
+
 const fillFormFromDetail = (detail: ProjectFormData) => {
+  const businessType = normalizeDictFieldValue(
+    'businessType',
+    detail.businessType,
+    BUSINESS_TYPE_OPTIONS
+  )
+  const projectTypeAttr = normalizeDictFieldValue(
+    'projectTypeAttr',
+    detail.projectTypeAttr,
+    PROJECT_TYPE_ATTR_OPTIONS
+  )
+  const projectType = normalizeDictFieldValue(
+    'projectType',
+    detail.projectType,
+    PROJECT_TYPE_OPTIONS
+  )
+
   form.value = {
     ...cloneDeep(baseForm),
     ...detail,
+    businessType: (businessType ?? detail.businessType) as number,
+    projectTypeAttr: (projectTypeAttr ?? detail.projectTypeAttr) as number,
+    projectType: (projectType ?? detail.projectType) as number,
     taskSourceList:
       detail.taskSourceList?.length > 0 ? [...detail.taskSourceList] : [''],
     attachmentList: detail.attachmentList ? [...detail.attachmentList] : [],
@@ -1123,11 +1229,24 @@ onMounted(() => {
 
   eventbus.$on('openCreateProjectDialog', async (data: any) => {
     mode.value = data.mode
+    currentDraftId.value = undefined
     reservedCostManual.value = false
     durationManual.value = false
 
+    // 草稿/导入回填前确保字典就绪，便于中文 label → value
+    await customDictStore.loadCustomDictList(PROJECT_DICT_LABELS)
+
     if (data.mode === 'create') {
-      form.value = cloneDeep(baseForm)
+      // 从草稿进入创建：回填草稿中的表单数据
+      if (data.row) {
+        fillFormFromDetail(data.row)
+        delete (form.value as any).id
+        if (data.draftId) {
+          currentDraftId.value = data.draftId
+        }
+      } else {
+        form.value = cloneDeep(baseForm)
+      }
     } else if (data.row?.id) {
       try {
         const { status, info } = await getProjectDetailApi(data.row.id)

@@ -1,0 +1,23 @@
+/**
+ * bizOps 卫星主题配色
+ * 仅在 html.satellite 时生效（主题三选一：light / dark / satellite）
+ */
+:root.satellite {
+  --el-color-primary: #a9dfd8;
+  --primary-color: #a9dfd8;
+  --primary-color-8: #0b2a2e;
+  --primary-color-9: #142428;
+  --icon-primary: #fdfeff;
+  --icon-regular: #a7a8aa;
+  --text-primary: #fdfeff;
+  --text-regular: #a7a8aa;
+  --bg-page: #0b1214;
+  --fill-base: #121a1c;
+  --fill-dark: #0e1416;
+  --fill-blank: #0b1214;
+  --fill-light: #1a2426;
+  --fill-darker: #2a3538;
+  --reply-color: #1a2a2c;
+  --vxe-body-row: #101618;
+  --border-dark: #1e2a2c;
+}

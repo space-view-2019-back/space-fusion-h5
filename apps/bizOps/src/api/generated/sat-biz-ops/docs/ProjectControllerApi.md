@@ -8,6 +8,7 @@ All URIs are relative to *http://10.67.206.11:32101/space-fusion-biz-ops*
 |[**projectControllerDeleteProject**](#projectcontrollerdeleteproject) | **POST** /project/delete | 删除项目|
 |[**projectControllerDetail**](#projectcontrollerdetail) | **POST** /project/detail | 查询项目详情|
 |[**projectControllerGetPlanSelect**](#projectcontrollergetplanselect) | **POST** /project/getPlanSelect | 项目下拉列表（计划）|
+|[**projectControllerImportProjects**](#projectcontrollerimportprojects) | **POST** /project/import | 项目导入解析|
 |[**projectControllerPageQuery**](#projectcontrollerpagequery) | **POST** /project/pageQuery | 分页查询项目列表|
 |[**projectControllerUpdateProject**](#projectcontrollerupdateproject) | **POST** /project/update | 更新项目|
 
@@ -208,6 +209,58 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **projectControllerImportProjects**
+> CommonResponseListProjectImportRowVO projectControllerImportProjects()
+
+解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+
+### Example
+
+```typescript
+import {
+    ProjectControllerApi,
+    Configuration,
+    ProjectControllerImportProjectsRequest
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ProjectControllerApi(configuration);
+
+let projectControllerImportProjectsRequest: ProjectControllerImportProjectsRequest; // (optional)
+
+const { status, data } = await apiInstance.projectControllerImportProjects(
+    projectControllerImportProjectsRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **projectControllerImportProjectsRequest** | **ProjectControllerImportProjectsRequest**|  | |
+
+
+### Return type
+
+**CommonResponseListProjectImportRowVO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: */*
 
 

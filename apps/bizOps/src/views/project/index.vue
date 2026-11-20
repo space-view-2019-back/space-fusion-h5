@@ -21,6 +21,8 @@
       <ProjectTable />
     </div>
     <CreateProjectDialog />
+    <ProjectDraftDialog />
+    <ImportProjectDialog />
   </div>
 </template>
 
@@ -34,6 +36,8 @@ import { useCustomDictStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import CreateProjectDialog from './CreateProjectDialog.vue'
+import ImportProjectDialog from './ImportProjectDialog.vue'
+import ProjectDraftDialog from './ProjectDraftDialog.vue'
 import ProjectTable from './ProjectTable.vue'
 import SearchBar from './SearchBar.vue'
 

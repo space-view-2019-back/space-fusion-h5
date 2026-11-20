@@ -41,9 +41,19 @@
         >
           <vxe-column type="checkbox" width="56" />
           <vxe-column type="seq" title="序号" width="70" />
-          <vxe-column field="contractName" title="合同名称" min-width="260" />
-          <vxe-column field="createdAt" title="创建时间" min-width="180" />
-          <vxe-column field="updatedAt" title="更新时间" min-width="180" />
+          <vxe-column field="contractName" title="合同名称" min-width="220" />
+          <vxe-column title="类型" width="90">
+            <template #default="{ row }">
+              <Tag
+                size="small"
+                :type="row.sourceType === 'import' ? 'warning' : 'info'"
+              >
+                {{ getContractDraftSourceLabel(row.sourceType) }}
+              </Tag>
+            </template>
+          </vxe-column>
+          <vxe-column field="createdAt" title="创建时间" min-width="170" />
+          <vxe-column field="updatedAt" title="更新时间" min-width="170" />
           <vxe-column title="操作" width="140" fixed="right">
             <template #default="{ row }">
               <Button type="primary" link @click="handleEdit(row)">编辑</Button>
@@ -71,6 +81,7 @@
 <script setup lang="ts">
 import {
   batchDeleteLocalContractDraft,
+  getContractDraftSourceLabel,
   getLocalContractDraftPage,
   LocalContractDraft,
 } from './utils/contractDraftStorage'
@@ -79,7 +90,7 @@ import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-import { Button, Dialog, Input, Pagination } from '@monorepo/ui'
+import { Button, Dialog, Input, Pagination, Tag } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
 

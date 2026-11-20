@@ -12,6 +12,7 @@ All URIs are relative to *http://10.67.206.11:32101/space-fusion-biz-ops*
 |[**contractControllerGetContractDetail**](#contractcontrollergetcontractdetail) | **POST** /contract/detail | 获取合同详情|
 |[**contractControllerGetContractNodeDetail**](#contractcontrollergetcontractnodedetail) | **POST** /contract/node/detail | 获取合同节点详情|
 |[**contractControllerGetContractPage**](#contractcontrollergetcontractpage) | **POST** /contract/page | 分页查询合同列表|
+|[**contractControllerImportContracts**](#contractcontrollerimportcontracts) | **POST** /contract/import | 合同导入解析|
 |[**contractControllerListNodeChangeRecord**](#contractcontrollerlistnodechangerecord) | **POST** /contract/node/changeRecord/list | 合同节点变更记录查询|
 |[**contractControllerNodeJoinDing**](#contractcontrollernodejoinding) | **POST** /contract/node/joinDing | 合同节点关联钉钉实例|
 |[**contractControllerPageNodeChangeRecord**](#contractcontrollerpagenodechangerecord) | **POST** /contract/node/changeRecord/page | 合同节点变更记录分页查询|
@@ -419,6 +420,58 @@ const { status, data } = await apiInstance.contractControllerGetContractPage(
 ### Return type
 
 **CommonResponsePageContractVO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **contractControllerImportContracts**
+> CommonResponseListContractImportRowVO contractControllerImportContracts()
+
+解析合同导入模板，按行返回驼峰字段数据，前端用于填充合同草稿；不落库。合同标的、合同标的节点不参与导入；合同经办人返回 Excel 填写的人名
+
+### Example
+
+```typescript
+import {
+    ContractControllerApi,
+    Configuration,
+    ContractControllerImportContractsRequest
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ContractControllerApi(configuration);
+
+let contractControllerImportContractsRequest: ContractControllerImportContractsRequest; // (optional)
+
+const { status, data } = await apiInstance.contractControllerImportContracts(
+    contractControllerImportContractsRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **contractControllerImportContractsRequest** | **ContractControllerImportContractsRequest**|  | |
+
+
+### Return type
+
+**CommonResponseListContractImportRowVO**
 
 ### Authorization
 

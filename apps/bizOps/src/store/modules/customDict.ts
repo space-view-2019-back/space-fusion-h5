@@ -120,6 +120,9 @@ export const useCustomDictStore = defineStore('customDict', () => {
     dictList.value = Array.from(merged.values())
   }
 
+  /** 进行中的加载 Promise，避免并发调用提前 return 导致字典未就绪 */
+  let loadPromise: Promise<void> | null = null
+
   /**
    * 拉取字典列表
    * @param force 是否强制重新请求（默认已加载则复用缓存）
@@ -129,7 +132,10 @@ export const useCustomDictStore = defineStore('customDict', () => {
     labelList: string[] = [],
     force: boolean = false
   ) {
-    if (loading.value) return
+    // 等待进行中的请求结束后再判断是否还需补拉
+    if (loadPromise) {
+      await loadPromise
+    }
 
     const targetLabels = Array.from(
       new Set(labelList.filter((label) => !!label))
@@ -139,34 +145,38 @@ export const useCustomDictStore = defineStore('customDict', () => {
     if (requestLabels && requestLabels.length === 0) return
 
     loading.value = true
-    try {
-      const res: any = await listCustomDictByLabelListApi(requestLabels ?? [])
-      const payload = res?.info ?? res?.data ?? res
-      const list: CustomDictVO[] = normalizeDictList(payload)
-      mergeDictList(list)
-      loaded.value = true
-      if (requestLabels === null) {
-        // 全量加载
-        loadedAll.value = true
-        loadedLabels.value = list
-          .map((item) => item?.label)
-          .filter((label): label is string => !!label)
-      } else {
-        loadedLabels.value = Array.from(
-          new Set([
-            ...loadedLabels.value,
-            ...requestLabels,
-            ...list
-              .map((item) => item?.label)
-              .filter((label): label is string => !!label),
-          ])
-        )
+    loadPromise = (async () => {
+      try {
+        const res: any = await listCustomDictByLabelListApi(requestLabels ?? [])
+        const payload = res?.info ?? res?.data ?? res
+        const list: CustomDictVO[] = normalizeDictList(payload)
+        mergeDictList(list)
+        loaded.value = true
+        if (requestLabels === null) {
+          // 全量加载
+          loadedAll.value = true
+          loadedLabels.value = list
+            .map((item) => item?.label)
+            .filter((label): label is string => !!label)
+        } else {
+          loadedLabels.value = Array.from(
+            new Set([
+              ...loadedLabels.value,
+              ...requestLabels,
+              ...list
+                .map((item) => item?.label)
+                .filter((label): label is string => !!label),
+            ])
+          )
+        }
+      } catch (error) {
+        console.error('加载自定义字典失败:', error)
+      } finally {
+        loading.value = false
+        loadPromise = null
       }
-    } catch (error) {
-      console.error('加载自定义字典失败:', error)
-    } finally {
-      loading.value = false
-    }
+    })()
+    await loadPromise
   }
 
   /**
@@ -216,6 +226,67 @@ export const useCustomDictStore = defineStore('customDict', () => {
     return matched?.label ?? ''
   }
 
+  const normalizeOptionText = (text: string) =>
+    text.trim().replace(/\s+/g, '').replace(/　/g, '')
+
+  /**
+   * 按选项中文 label 反查字典 value（导入场景：Excel 填中文，表单存数字）
+   * @param dictLabel 字典标签，如 businessType
+   * @param optionLabelOrValue Excel/用户输入的中文文案，或已是数字 value
+   * @param fallbackOptions 字典未命中时的静态枚举兜底
+   */
+  function getDictValueByLabel(
+    dictLabel?: string | null,
+    optionLabelOrValue?: string | number | null,
+    fallbackOptions: { label: string; value: number }[] = []
+  ): number | undefined {
+    if (
+      optionLabelOrValue === undefined ||
+      optionLabelOrValue === null ||
+      optionLabelOrValue === ''
+    ) {
+      return undefined
+    }
+
+    const dictOptions = getDictSelectOptions(dictLabel)
+    const options = [
+      ...dictOptions,
+      ...fallbackOptions.filter(
+        (fb) => !dictOptions.some((opt) => opt.value === fb.value)
+      ),
+    ]
+
+    // 已是数字 value：直接校验或透传
+    if (
+      typeof optionLabelOrValue === 'number' ||
+      /^\d+$/.test(String(optionLabelOrValue).trim())
+    ) {
+      const num = Number(optionLabelOrValue)
+      if (!Number.isNaN(num)) {
+        const byValue = options.find((opt) => opt.value === num)
+        return byValue ? byValue.value : num
+      }
+    }
+
+    const text = String(optionLabelOrValue).trim()
+    const exact = options.find((opt) => opt.label === text)
+    if (exact) return exact.value
+
+    const norm = normalizeOptionText(text)
+    const byNorm = options.find(
+      (opt) => normalizeOptionText(opt.label) === norm
+    )
+    if (byNorm) return byNorm.value
+
+    // 唯一包含关系兜底（避免多选项互相包含时误匹配）
+    const includesHits = options.filter(
+      (opt) => opt.label.includes(text) || text.includes(opt.label)
+    )
+    if (includesHits.length === 1) return includesHits[0].value
+
+    return undefined
+  }
+
   return {
     dictList,
     dictMap,
@@ -228,5 +299,6 @@ export const useCustomDictStore = defineStore('customDict', () => {
     getDictOptions,
     getDictSelectOptions,
     getDictLabel,
+    getDictValueByLabel,
   }
 })

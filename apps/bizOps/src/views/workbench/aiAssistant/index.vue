@@ -57,7 +57,7 @@ const reloadChat = () => {
   flex-direction: column;
   gap: 12px;
   height: 100%;
-  min-height: 520px;
+  min-height: 0;
   overflow: hidden;
   color: var(--text-primary);
   font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -121,7 +121,7 @@ const reloadChat = () => {
 
 .chat {
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -140,7 +140,6 @@ const reloadChat = () => {
   align-items: center;
   justify-content: center;
   height: 100%;
-  min-height: 360px;
   padding: 24px;
   color: var(--text-regular);
   font-size: 14px;

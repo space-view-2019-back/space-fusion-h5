@@ -28,7 +28,6 @@ Name | Type | Description | Notes
 **devDurationDaysCalc** | **number** | 时长（天）系统计算值 | [optional] [default to undefined]
 **deliverables** | **string** | 交付物，必填；需向委托方交付的成果或服务 | [optional] [default to undefined]
 **startTime** | **string** | 项目启动时间，非必填；默认取研制开始时间 | [optional] [default to undefined]
-**projectCategory** | **string** | 项目类别，必填；字典值 | [optional] [default to undefined]
 **schedulePlan** | **string** | 进度安排，非必填；关键交付节点与质量保障约定 | [optional] [default to undefined]
 **otherNotes** | **string** | 其他需要说明的事项，非必填；特殊约定、风险提示等补充说明 | [optional] [default to undefined]
 **attachmentList** | [**Array&lt;AttachmentVO&gt;**](AttachmentVO.md) | 附件明细，非必填；多附件，与项目编号关联留痕 | [optional] [default to undefined]
@@ -69,7 +68,6 @@ const instance: ProjectVO = {
     devDurationDaysCalc,
     deliverables,
     startTime,
-    projectCategory,
     schedulePlan,
     otherNotes,
     attachmentList,

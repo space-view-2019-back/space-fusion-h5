@@ -38,7 +38,6 @@ export interface BProjects {
     'devDurationDaysCalc'?: number;
     'deliverables'?: string;
     'startTime'?: string;
-    'projectCategory'?: string;
     'schedulePlan'?: string;
     'otherNotes'?: string;
     'projectType'?: BProjectsProjectTypeEnum;

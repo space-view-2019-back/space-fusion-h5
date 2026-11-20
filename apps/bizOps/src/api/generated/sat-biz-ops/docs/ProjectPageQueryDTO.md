@@ -20,7 +20,6 @@ Name | Type | Description | Notes
 **projectType** | **string** | 项目类型，非必填；枚举：1-开拓项目，2-立项项目 | [optional] [default to undefined]
 **businessType** | **string** | 业务类型，非必填；字典值，精确匹配 | [optional] [default to undefined]
 **projectTypeAttr** | **string** | 项目类型属性，非必填；字典值，精确匹配 | [optional] [default to undefined]
-**projectCategory** | **string** | 项目类别，非必填；字典值，精确匹配 | [optional] [default to undefined]
 **fundingChannel** | **string** | 经费渠道，非必填；精确匹配 | [optional] [default to undefined]
 **projectLeaderId** | **string** | 项目负责人人员ID，非必填；精确匹配 | [optional] [default to undefined]
 **pages** | **string** |  | [optional] [default to undefined]
@@ -45,7 +44,6 @@ const instance: ProjectPageQueryDTO = {
     projectType,
     businessType,
     projectTypeAttr,
-    projectCategory,
     fundingChannel,
     projectLeaderId,
     pages,
