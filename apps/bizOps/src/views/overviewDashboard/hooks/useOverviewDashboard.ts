@@ -431,6 +431,8 @@ export const useOverviewDashboard = () => {
   return {
     period,
     periodOptions: PERIOD_OPTIONS,
+    currentPeriodLabel,
+    baseDate,
     financeSyncTime,
     warnText,
     typeLabels,
