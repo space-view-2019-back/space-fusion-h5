@@ -74,6 +74,9 @@
           <Button type="primary" link size="small" @click="handleEdit(row)">
             编辑
           </Button>
+
+          <Button type="success" link size="small">预算调整申请</Button>
+
           <Button type="primary" link size="small" @click="handleView(row)">
             查看
           </Button>
