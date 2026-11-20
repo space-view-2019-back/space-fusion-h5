@@ -8,52 +8,87 @@
     destroy-on-close
   >
     <div class="dialog-body">
-      <Form
-        :model="form"
-        ref="ruleFormRef"
-        :rules="rules"
-        :label-width="140"
-        label-position="left"
-      >
-        <FormItem label="计划名称" prop="schemeName" class="!w-[480px]">
-          <Input
-            :disabled="mode === 'view'"
-            v-model="form.schemeName"
-            placeholder="请输入计划名称"
-            clearable
-            maxlength="100"
-          />
-        </FormItem>
-        <FormItem label="预算模板" prop="budgetTemplateId" class="!w-[480px]">
-          <SelectV2
-            v-model="form.budgetTemplateId"
-            :disabled="mode === 'view' || mode === 'edit'"
-            :options="templateOptions"
-            placeholder="请选择预算模板"
-            clearable
-            filterable
-            style="width: 100%"
-          />
-        </FormItem>
-        <FormItem label="请选择所属项目" prop="projectId" class="!w-[480px]">
-          <SelectV2
-            :disabled="mode === 'view' || mode === 'edit'"
-            v-model="form.projectId"
-            placeholder="请选择项目"
-            clearable
-            filterable
-            style="width: 100%"
-            :options="projectList"
-          />
-        </FormItem>
-      </Form>
-      <!-- 配置表格 -->
-      <BudgetReportingTable
-        :budgetTemplateId="form.budgetTemplateId"
-        ref="budgetReportingTableRef"
-        :mode="mode"
-        :schemeJson="form.schemeJson"
-      />
+      <section class="budget-meta">
+        <div class="budget-meta__head">
+          <h3 class="budget-meta__title">基础信息</h3>
+          <p v-if="mode !== 'view'" class="budget-tip">
+            一级科目来自模板；展开科目行可维护明细清单，支持常用明细补全。
+          </p>
+        </div>
+        <Form
+          class="budget-meta__form"
+          :model="form"
+          ref="ruleFormRef"
+          :rules="rules"
+          :label-width="120"
+          label-position="left"
+        >
+          <FormItem label="计划名称" prop="schemeName" class="budget-meta__item">
+            <Input
+              :disabled="mode === 'view'"
+              v-model="form.schemeName"
+              placeholder="请输入计划名称"
+              clearable
+              maxlength="100"
+            />
+          </FormItem>
+          <FormItem
+            label="预算模板"
+            prop="budgetTemplateId"
+            class="budget-meta__item"
+          >
+            <SelectV2
+              v-model="form.budgetTemplateId"
+              :disabled="mode === 'view' || mode === 'edit'"
+              :options="templateOptionsWithFallback"
+              placeholder="请选择预算模板"
+              clearable
+              filterable
+              style="width: 100%"
+            />
+          </FormItem>
+          <FormItem
+            label="所属项目"
+            prop="projectId"
+            class="budget-meta__item"
+          >
+            <SelectV2
+              :disabled="mode === 'view' || mode === 'edit'"
+              v-model="form.projectId"
+              placeholder="请选择项目"
+              clearable
+              filterable
+              style="width: 100%"
+              :options="projectList"
+            />
+          </FormItem>
+          <FormItem label="预算年度" prop="budgetYear" class="budget-meta__item">
+            <InputNumber
+              v-model="form.budgetYear"
+              :disabled="mode === 'view' || mode === 'edit'"
+              :min="2000"
+              :max="2100"
+              :controls="true"
+              placeholder="请选择预算年度"
+              style="width: 100%"
+            />
+          </FormItem>
+        </Form>
+      </section>
+
+      <section class="budget-table-section">
+        <div class="budget-table-section__head">
+          <h3 class="budget-meta__title">预算明细</h3>
+        </div>
+        <BudgetReportingTable
+          :budgetTemplateId="form.budgetTemplateId"
+          :projectId="form.projectId"
+          :budgetYear="form.budgetYear"
+          ref="budgetReportingTableRef"
+          :mode="mode"
+          :schemeJson="form.schemeJson"
+        />
+      </section>
     </div>
 
     <!-- 审批信息对话框（暂不启用，创建/编辑直接保存）
@@ -130,6 +165,7 @@ import {
   Form,
   FormItem,
   Input,
+  InputNumber,
   SelectV2,
   UserSelectSearch,
 } from '@monorepo/ui'
@@ -173,6 +209,13 @@ const rules = reactive<FormRules>({
     {
       required: true,
       message: '请选择预算模板',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  budgetYear: [
+    {
+      required: true,
+      message: '请选择预算年度',
       trigger: ['blur', 'change'],
     },
   ],
@@ -227,6 +270,7 @@ const baseForm: any = {
   schemeName: '',
   projectId: '',
   budgetTemplateId: undefined,
+  budgetYear: new Date().getFullYear(),
   schemeJson: '',
 }
 
@@ -242,6 +286,27 @@ const loadTemplateOptions = async () => {
     console.error('获取预算模板下拉失败:', error)
   }
 }
+
+/**
+ * 模板下拉里没有当前模板时（历史数据/模板已停用），
+ * 用行数据里的 templateName 兜底，避免只显示 ID
+ */
+const templateOptionsWithFallback = computed<BudgetTemplateOption[]>(() => {
+  const id = form.value.budgetTemplateId
+  if (id === undefined || id === null || id === '') {
+    return templateOptions.value
+  }
+  if (templateOptions.value.some((item) => String(item.value) === String(id))) {
+    return templateOptions.value
+  }
+  return [
+    ...templateOptions.value,
+    {
+      value: id,
+      label: form.value.templateName || String(id),
+    },
+  ]
+})
 
 const approvalInfoDialogVisible = ref(false)
 const configList = ref<any[]>([])
@@ -383,18 +448,76 @@ onBeforeUnmount(() => {
 .dialog-body {
   display: flex;
   flex-direction: column;
+  gap: 16px;
   height: 100%;
+  color: var(--text-primary);
+  background: var(--bg-page);
+}
+
+.budget-meta {
+  flex-shrink: 0;
+  padding: 16px 20px 8px;
+  border: 1px solid var(--border-dark);
+  border-radius: 12px;
+  background: var(--fill-dark);
+}
+
+.budget-meta__head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.budget-meta__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.budget-tip {
+  margin: 0;
+  color: var(--text-placeholder);
+  font-size: 12px;
+}
+
+.budget-meta__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.budget-meta__item {
+  width: 360px;
+  margin-bottom: 12px;
+}
+
+.budget-table-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  gap: 10px;
+}
+
+.budget-table-section__head {
+  flex-shrink: 0;
 }
 
 :deep(.el-dialog__body) {
   height: calc(100vh - 120px);
   overflow-y: auto;
-  padding: 20px;
+  padding: 20px 24px;
+  background: var(--bg-page);
 }
 
 :deep(.el-form-item__label) {
   font-weight: 500;
+  color: var(--text-regular);
 }
+
 :deep(.projectLeaderId-form-item) {
   padding-top: 0 !important;
   margin-left: 10px;

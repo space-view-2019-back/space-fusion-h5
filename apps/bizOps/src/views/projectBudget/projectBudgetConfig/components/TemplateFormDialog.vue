@@ -22,6 +22,15 @@
           placeholder="请输入模板名称（唯一）"
         />
       </FormItem>
+      <FormItem label="适用项目类型" prop="projectType">
+        <SelectV2
+          v-model="form.projectType"
+          :options="projectTypeOptions"
+          clearable
+          placeholder="不选则为通用模板"
+          style="width: 100%"
+        />
+      </FormItem>
       <FormItem label="模板说明" prop="remark">
         <Input
           v-model="form.remark"
@@ -64,7 +73,15 @@ import { reactive, ref } from 'vue'
 
 import { ElMessage, FormInstance, FormRules } from 'element-plus'
 
-import { Button, Dialog, Form, FormItem, Input, InputNumber } from '@monorepo/ui'
+import {
+  Button,
+  Dialog,
+  Form,
+  FormItem,
+  Input,
+  InputNumber,
+  SelectV2,
+} from '@monorepo/ui'
 
 type DialogMode = 'create' | 'edit'
 
@@ -73,7 +90,13 @@ interface TemplateForm {
   name: string
   remark: string
   sort?: number | null
+  projectType?: number | null
 }
+
+const projectTypeOptions = [
+  { label: '开拓项目', value: 1 },
+  { label: '立项项目', value: 2 },
+]
 
 const emit = defineEmits<{
   (
@@ -92,6 +115,7 @@ const baseForm: TemplateForm = {
   name: '',
   remark: '',
   sort: 0,
+  projectType: null,
 }
 
 const form = ref<TemplateForm>(cloneDeep(baseForm))
@@ -131,6 +155,7 @@ const open = (openMode: DialogMode, row?: BudgetTemplateVO | null) => {
       name: row.name || '',
       remark: row.remark || '',
       sort: row.sort ?? 0,
+      projectType: row.projectType ?? null,
     }
   } else {
     form.value = cloneDeep(baseForm)
@@ -153,6 +178,12 @@ const handleSubmit = async () => {
         name: form.value.name.trim(),
         remark: form.value.remark?.trim() || undefined,
         sort: form.value.sort ?? 0,
+        projectType:
+          form.value.projectType === undefined ||
+          form.value.projectType === null ||
+          (form.value.projectType as unknown) === ''
+            ? null
+            : form.value.projectType,
       }
       if (mode.value === 'edit' && form.value.id !== undefined) {
         payload.id = form.value.id

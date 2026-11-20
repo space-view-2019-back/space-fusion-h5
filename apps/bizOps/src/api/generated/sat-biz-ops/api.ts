@@ -15,7 +15,10 @@
 
 
 export * from './apis/appropriation-request-controller-api';
+export * from './apis/budget-analysis-controller-api';
 export * from './apis/budget-config-controller-api';
+export * from './apis/budget-import-controller-api';
+export * from './apis/budget-template-controller-api';
 export * from './apis/contract-controller-api';
 export * from './apis/custom-dict-controller-api';
 export * from './apis/invoice-application-controller-api';

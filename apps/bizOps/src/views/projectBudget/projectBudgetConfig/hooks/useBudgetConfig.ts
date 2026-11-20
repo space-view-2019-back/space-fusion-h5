@@ -69,6 +69,9 @@ export const useBudgetConfigList = (
         level: row.level || 1,
         budgetTemplateId: row.budgetTemplateId || templateId,
         configType: row.configType || ConfigTypeEnum.NORMAL,
+        code: (row.code || '').trim() || undefined,
+        allowDetail: row.allowDetail ? 1 : 0,
+        matchAlias: (row.matchAlias || '').trim() || undefined,
       }
       if (row.parentId) {
         data.parentId = row.parentId

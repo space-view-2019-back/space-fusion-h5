@@ -15,15 +15,20 @@
         v-model:search-text="searchText"
         :template-name="currentTemplateName"
         :has-template="hasSelectedTemplate"
+        :has-dirty="outlineDirty"
+        :dirty-count="outlineDirtyCount"
+        :saving="outlineSaving"
         @add="handleAdd"
         @preview="handlePreview"
+        @import="handleImport"
+        @save="handleSave"
       />
 
       <div v-if="!hasSelectedTemplate" class="budget-config-page__empty">
         <p class="budget-config-page__empty-title">先选择或新建预算模板</p>
         <p class="budget-config-page__empty-desc">
-          左侧管理模板；选中后在此配置最多 4 级科目树，并设置编制页角色（常规 /
-          可输入 / 可新增 / 小计 / 合计）。
+          左侧管理模板（可设适用项目类型）；选中后只配置一级科目（材料费、外协费等），
+          并维护编码 / 允许明细 / 匹配别名。二级明细不进模板，在预算填报时动态展开。
         </p>
         <Button type="primary" :icon="Plus" @click="handleCreateTemplate">
           新建模板
@@ -35,11 +40,13 @@
         ref="outlineRef"
         :budget-template-id="budgetTemplateId"
         :search-text="searchText"
+        @dirty-change="handleOutlineDirtyChange"
       />
     </section>
 
     <TemplateFormDialog ref="templateFormRef" @success="handleTemplateSuccess" />
     <PreviewDialog ref="previewDialogRef" />
+    <ImportDialog ref="importDialogRef" />
   </div>
 </template>
 
@@ -51,12 +58,13 @@ import {
 } from '@bizOps/api/budget-template'
 import { Plus } from '@element-plus/icons-vue'
 
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
 
+import ImportDialog from './components/ImportDialog.vue'
 import PreviewDialog from './components/PreviewDialog.vue'
 import SubjectOutline from './components/SubjectOutline.vue'
 import SubjectToolbar from './components/SubjectToolbar.vue'
@@ -71,6 +79,21 @@ const templateLoading = ref(false)
 const outlineRef = ref<InstanceType<typeof SubjectOutline>>()
 const templateFormRef = ref<InstanceType<typeof TemplateFormDialog>>()
 const previewDialogRef = ref<InstanceType<typeof PreviewDialog>>()
+const importDialogRef = ref<InstanceType<typeof ImportDialog>>()
+
+const outlineDirty = ref(false)
+const outlineDirtyCount = ref(0)
+const outlineSaving = ref(false)
+
+const handleOutlineDirtyChange = (payload: {
+  hasDirty: boolean
+  dirtyCount: number
+  saving: boolean
+}) => {
+  outlineDirty.value = payload.hasDirty
+  outlineDirtyCount.value = payload.dirtyCount
+  outlineSaving.value = payload.saving
+}
 
 const hasSelectedTemplate = computed(() => {
   return (
@@ -135,6 +158,8 @@ const handleSelectTemplate = (item: BudgetTemplateVO) => {
   if (item.id === undefined || item.id === null) return
   budgetTemplateId.value = item.id
   searchText.value = ''
+  outlineDirty.value = false
+  outlineDirtyCount.value = 0
 }
 
 const handleCreateTemplate = () => {
@@ -168,12 +193,27 @@ const handleAdd = () => {
   outlineRef.value?.addEvent()
 }
 
+const handleSave = async () => {
+  if (!hasSelectedTemplate.value) {
+    ElMessage.warning('请先选择预算模板')
+    return
+  }
+  // 先失焦，把名称/编码等输入框草稿同步到节点后再统一提交
+  ;(document.activeElement as HTMLElement | null)?.blur?.()
+  await nextTick()
+  await outlineRef.value?.saveAll()
+}
+
 const handlePreview = () => {
   if (!hasSelectedTemplate.value) {
     ElMessage.warning('请先选择预算模板')
     return
   }
   previewDialogRef.value?.open(budgetTemplateId.value!)
+}
+
+const handleImport = () => {
+  importDialogRef.value?.open()
 }
 
 /**
@@ -248,6 +288,6 @@ onMounted(() => {
   margin: 0 0 8px;
   font-size: 13px;
   line-height: 1.6;
-  color: var(--text-secondary);
+  color: var(--text-regular);
 }
 </style>

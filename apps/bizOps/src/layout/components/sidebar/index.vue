@@ -42,6 +42,7 @@ const hideSideBar = () => {
 <style lang="scss" scoped>
 .sidebar {
   width: 232px;
+  height: 100vh;
   flex-shrink: 0;
   background: var(--fill-dark);
   border-right: 1px solid var(--border-dark);

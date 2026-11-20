@@ -63,16 +63,16 @@
 
         <div class="form-row">
           <div class="form-col">
-            <FormItem label="项目类型属性" prop="projectTypeAttr">
+            <FormItem label="项目分类" prop="projectTypeAttr">
               <SelectV2
                 v-model="form.projectTypeAttr"
-                placeholder="请选择项目类型属性"
+                placeholder="请选择项目分类"
                 clearable
                 :options="projectTypeAttrOptions"
               />
             </FormItem>
           </div>
-          <div class="form-col">
+          <!-- <div class="form-col">
             <FormItem label="项目类别" prop="projectCategory">
               <SelectV2
                 v-model="form.projectCategory"
@@ -81,7 +81,7 @@
                 :options="projectCategoryOptions"
               />
             </FormItem>
-          </div>
+          </div> -->
         </div>
 
         <div class="form-row">
@@ -635,17 +635,17 @@ const rules = reactive<FormRules>({
   projectTypeAttr: [
     {
       required: true,
-      message: '项目类型不能为空',
+      message: '项目分类不能为空',
       trigger: ['blur', 'change'],
     },
   ],
-  projectCategory: [
-    {
-      required: true,
-      message: '项目类别不能为空',
-      trigger: ['blur', 'change'],
-    },
-  ],
+  // projectCategory: [
+  //   {
+  //     required: true,
+  //     message: '项目类别不能为空',
+  //     trigger: ['blur', 'change'],
+  //   },
+  // ],
   projectLeaderId: [
     {
       required: true,

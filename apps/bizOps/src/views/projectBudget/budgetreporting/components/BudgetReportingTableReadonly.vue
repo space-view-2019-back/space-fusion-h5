@@ -8,23 +8,14 @@
       show-overflow
       :height="height"
     >
-      <!-- 统一的单元格插槽 -->
       <template #cellSlot="{ row, column }">
         <span>{{ row[column.field] }}</span>
       </template>
 
-      <!-- 编辑插槽 -->
       <template #editSlot="{ row, column }">
-        <span>
-          {{
-            getColumnDataType(column.field) === DataTypeEnum.BIG_DECIMAL
-              ? Number(row[column.field]).toFixed(6)
-              : row[column.field]
-          }}
-        </span>
+        <span>{{ formatCell(row, column.field) }}</span>
       </template>
 
-      <!-- 列头插槽 -->
       <template #headerSlot="{ column }">
         <span>{{ column.title }}</span>
       </template>
@@ -33,15 +24,17 @@
 </template>
 
 <script setup lang="ts">
-import {
-  BUDGET_AMOUNT_COLUMN_COUNT,
-  ConfigTypeEnum,
-  DataTypeEnum,
-} from '@bizOps/api/budgetConfig'
+import { ConfigTypeEnum, DataTypeEnum } from '@bizOps/api/budgetConfig'
 import { useElementSize } from '@vueuse/core'
 import type { VxeGridInstance, VxeTablePropTypes } from 'vxe-table'
 
 import { computed, onMounted, ref } from 'vue'
+
+import {
+  getSubjectColumnCount,
+  normalizeTableData,
+  normalizeTitleList,
+} from '../utils/schemeJson'
 
 const props = defineProps({
   schemeJson: {
@@ -58,36 +51,73 @@ const { height } = useElementSize(containerRef)
 const titleList = ref<any[]>([])
 const tableData = ref<any[]>([])
 
-const getSubjectColumnCount = (list: any[]) =>
-  Math.max((list?.length || 0) - BUDGET_AMOUNT_COLUMN_COUNT, 0)
+const findTitleByField = (field: string) => {
+  const columnId = String(field || '').replace(/^col_/, '')
+  return titleList.value.find((t) => String(t.columnId) === columnId)
+}
 
-// 生成列配置（按 titleList[].columnId 动态渲染）
+const formatCell = (row: any, field: string) => {
+  const title = findTitleByField(field)
+  const value = row[field]
+  if (value === '' || value === null || value === undefined) return ''
+  if (title?.name === '完成率' || /完成率/.test(title?.name || '')) {
+    const num = Number(value)
+    if (Number.isNaN(num)) return ''
+    return `${(num * 100).toFixed(2)}%`
+  }
+  if (title?.dataType === DataTypeEnum.BIG_DECIMAL) {
+    const num = Number(value)
+    if (Number.isNaN(num)) return value
+    return num.toFixed(2)
+  }
+  return value
+}
+
+// 生成列配置：金额列按 groupName 做两级表头
 const generateColumns = (list: any[]) => {
   const subjectColumnCount = getSubjectColumnCount(list)
-  return list.map((title, index) => {
-    const column: any = {
+  const subjectCols = list.slice(0, subjectColumnCount).map((title) => ({
+    field: `col_${title.columnId}`,
+    title: title.name,
+    minWidth: 160,
+    dataType: title.dataType,
+    align: 'center' as const,
+    slots: { default: 'cellSlot' },
+  }))
+
+  const amountTitles = list.slice(subjectColumnCount)
+  const groups = new Map<string, any[]>()
+  const ungrouped: any[] = []
+
+  amountTitles.forEach((title) => {
+    const leaf: any = {
       field: `col_${title.columnId}`,
       title: title.name,
-      minWidth: 190,
+      minWidth: 140,
       dataType: title.dataType,
       align: 'center' as const,
+      slots: { default: 'editSlot' },
     }
-
-    if (index < subjectColumnCount) {
-      column.slots = { default: 'cellSlot' }
-    } else {
-      column.slots = { default: 'editSlot' }
-    }
-
     if (title.configType === ConfigTypeEnum.COPY) {
-      column.slots = {
-        ...column.slots,
-        header: 'headerSlot',
-      }
+      leaf.slots = { ...leaf.slots, header: 'headerSlot' }
     }
-
-    return column
+    if (title.groupName) {
+      if (!groups.has(title.groupName)) groups.set(title.groupName, [])
+      groups.get(title.groupName)!.push(leaf)
+    } else {
+      ungrouped.push(leaf)
+    }
   })
+
+  const groupCols = Array.from(groups.entries()).map(
+    ([groupName, children]) => ({
+      title: groupName,
+      align: 'center' as const,
+      children,
+    })
+  )
+
+  return [...subjectCols, ...groupCols, ...ungrouped]
 }
 
 const calculateMergeCellsV2 = (data: any[], list: any[]): any[] => {
@@ -208,8 +238,11 @@ const loadTableData = () => {
   if (props.schemeJson) {
     try {
       const info = JSON.parse(props.schemeJson)
-      titleList.value = info.titleList || []
-      tableData.value = info.tableData || []
+      titleList.value = normalizeTitleList(info.titleList || [])
+      tableData.value = normalizeTableData(
+        info.tableData || [],
+        titleList.value
+      )
     } catch (error) {
       console.error('解析 schemeJson 失败:', error)
       titleList.value = []
@@ -219,13 +252,6 @@ const loadTableData = () => {
 }
 
 onMounted(loadTableData)
-
-const getColumnDataType = (field: string): DataTypeEnum | undefined => {
-  const columnConfig = gridOptions.value.columns.find(
-    (col: any) => col.field === field
-  )
-  return columnConfig?.dataType
-}
 </script>
 
 <style lang="scss" scoped>

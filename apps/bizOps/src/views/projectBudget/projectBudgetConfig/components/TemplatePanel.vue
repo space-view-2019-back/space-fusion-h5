@@ -37,8 +37,17 @@
           <div class="template-item__name" :title="item.name">
             {{ item.name }}
           </div>
-          <div v-if="item.remark" class="template-item__remark" :title="item.remark">
-            {{ item.remark }}
+          <div class="template-item__meta">
+            <span class="template-item__type">
+              {{ item.projectTypeName || '通用' }}
+            </span>
+            <span
+              v-if="item.remark"
+              class="template-item__remark"
+              :title="item.remark"
+            >
+              {{ item.remark }}
+            </span>
           </div>
         </div>
         <div class="template-item__ops" @click.stop>
@@ -138,7 +147,7 @@ const handleSearch = () => {
 .template-panel__empty {
   padding: 24px 12px;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--text-regular);
   text-align: center;
 }
 
@@ -158,7 +167,7 @@ const handleSearch = () => {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    background: var(--fill-base, #fff);
+    background: var(--fill-light);
 
     .template-item__ops {
       opacity: 1;
@@ -167,7 +176,7 @@ const handleSearch = () => {
 
   &.is-active {
     border-color: var(--el-color-primary);
-    background: var(--fill-base, #fff);
+    background: var(--primary-color-9);
   }
 }
 
@@ -185,13 +194,30 @@ const handleSearch = () => {
   color: var(--text-primary);
 }
 
-.template-item__remark {
+.template-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 2px;
+  min-width: 0;
+}
+
+.template-item__type {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--el-color-primary) 12%, transparent);
+  color: var(--el-color-primary);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.template-item__remark {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: #909399;
+  color: var(--text-placeholder);
 }
 
 .template-item__ops {

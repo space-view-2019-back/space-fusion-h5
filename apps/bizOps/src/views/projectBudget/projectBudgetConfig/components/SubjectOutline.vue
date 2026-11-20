@@ -3,7 +3,7 @@
     <div v-if="!loading && displayRoots.length === 0" class="subject-outline__empty">
       <p>还没有科目</p>
       <p class="subject-outline__empty-desc">
-        点右上角「新增一级科目」，或用键盘搭建：Enter 同级 · Tab 缩进成下级
+        模板只维护一级科目（材料费、外协费等）；二级明细在预算填报时动态展开，不进模板。
       </p>
       <Button type="primary" :icon="Plus" @click="addRoot">新增一级科目</Button>
     </div>
@@ -22,25 +22,21 @@
         @toggle="toggleCollapse"
         @save-name="saveName"
         @change-type="changeType"
-        @add-child="addChild"
+        @save-extra="saveExtra"
         @remove="removeNode"
         @enter="addSiblingAfter"
-        @indent="indent"
-        @outdent="outdent"
         @move="moveAmongSiblings"
         @navigate="navigate"
-        @backspace-empty="removeNode"
       />
     </div>
 
     <div class="subject-outline__hint">
-      <span><kbd>Enter</kbd> 同级</span>
-      <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 下级</span>
-      <span><kbd>Tab</kbd> 缩进</span>
-      <span><kbd>Shift</kbd>+<kbd>Tab</kbd> 升格</span>
+      <span>仅一级科目 · 明细在填报页添加</span>
+      <span><kbd>Enter</kbd> 新增同级</span>
       <span><kbd>↑</kbd>/<kbd>↓</kbd> 焦点</span>
       <span><kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> 排序</span>
-      <span><kbd>Backspace</kbd> 空行删除</span>
+      <span>「删除」按钮确认后删除</span>
+      <span>改完后点右上角「保存」统一提交</span>
       <span>拖 ⠿ 同级排序</span>
     </div>
   </div>
@@ -66,20 +62,27 @@ const props = defineProps<{
   searchText: string
 }>()
 
+const emit = defineEmits<{
+  (
+    e: 'dirty-change',
+    payload: { hasDirty: boolean; dirtyCount: number; saving: boolean }
+  ): void
+}>()
+
 const budgetTemplateIdRef = computed(() => props.budgetTemplateId)
 const searchTextRef = computed(() => props.searchText)
 const isSearching = computed(() => !!props.searchText?.trim())
 
 const {
   loading,
+  savingAll,
+  hasDirty,
+  dirtyCount,
   displayRoots,
   focusKey,
   savingKey,
   addRoot,
   addSiblingAfter,
-  addChild,
-  indent,
-  outdent,
   moveAmongSiblings,
   reorderSiblingToIndex,
   removeNode,
@@ -87,6 +90,9 @@ const {
   changeType,
   navigate,
   saveName,
+  saveExtra,
+  saveAll,
+  getList,
 } = useSubjectOutline(budgetTemplateIdRef, searchTextRef as any)
 
 const onFocusRow = (key: string) => {
@@ -165,8 +171,22 @@ onBeforeUnmount(() => {
   destroySortable()
 })
 
+watch(
+  [hasDirty, dirtyCount, savingAll],
+  ([dirty, count, saving]) => {
+    emit('dirty-change', {
+      hasDirty: !!dirty,
+      dirtyCount: Number(count) || 0,
+      saving: !!saving,
+    })
+  },
+  { immediate: true }
+)
+
 defineExpose({
   addEvent: addRoot,
+  saveAll,
+  reload: getList,
 })
 </script>
 
@@ -178,7 +198,7 @@ defineExpose({
   min-height: 0;
   overflow: hidden;
   border-radius: 8px;
-  background: var(--fill-base, #fff);
+  background: var(--fill-dark);
 }
 
 .subject-outline__tree {
@@ -210,7 +230,7 @@ defineExpose({
   font-size: 13px !important;
   font-weight: 400 !important;
   line-height: 1.5;
-  color: var(--text-secondary) !important;
+  color: var(--text-regular) !important;
   text-align: center;
 }
 
@@ -219,17 +239,18 @@ defineExpose({
   flex-wrap: wrap;
   gap: 10px 14px;
   padding: 8px 12px;
-  border-top: 1px solid color-mix(in oklab, var(--text-primary) 8%, transparent);
-  background: var(--fill-dark);
-  color: var(--text-secondary);
+  border-top: 1px solid var(--border-dark);
+  background: var(--fill-base);
+  color: var(--text-regular);
   font-size: 12px;
 
   kbd {
     display: inline-block;
     padding: 0 5px;
-    border: 1px solid color-mix(in oklab, var(--text-primary) 14%, transparent);
+    border: 1px solid var(--border-dark);
     border-radius: 3px;
-    background: var(--fill-base, #fff);
+    background: var(--fill-light);
+    color: var(--text-primary);
     font-family: inherit;
     font-size: 11px;
     line-height: 18px;
