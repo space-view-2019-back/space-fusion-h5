@@ -1,19 +1,27 @@
 <template>
   <div class="search-bar">
-    <div class="flex flex-1 items-center">
-      <FormLabel
-        label="方案名称"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
-      >
-        <Input
-          v-model="searchForm.schemeName"
-          clearable
-          placeholder="请输入方案名称"
-        />
-      </FormLabel>
+    <el-radio-group v-model="tab" size="small" @change="onTabChange">
+      <el-radio-button value="all">全部</el-radio-button>
+      <el-radio-button value="RECEIVABLE">收款</el-radio-button>
+      <el-radio-button value="EXPENDITURE">付款</el-radio-button>
+    </el-radio-group>
 
-      <Button @click="handleReset" :loading="loading">重置</Button>
+    <div class="row">
+      <div class="flex flex-1 items-center">
+        <FormLabel
+          label="方案名称"
+          pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+          pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+        >
+          <Input
+            v-model="searchForm.schemeName"
+            clearable
+            placeholder="请输入方案名称"
+          />
+        </FormLabel>
+
+        <Button @click="handleReset" :loading="loading">重置</Button>
+      </div>
     </div>
   </div>
 </template>
@@ -24,24 +32,41 @@ import { reactive, ref, watch } from 'vue'
 import { Button, FormLabel, Input } from '@monorepo/ui'
 import { sleep } from '@monorepo/utils'
 
+import { ContractNatureEnum } from '@bizOps/api/contract'
+
 const emit = defineEmits(['search'])
 
 interface SearchForm {
   schemeName?: string
+  contractNature?: ContractNatureEnum | null
 }
+
+const tab = ref<string>('all')
 
 const searchForm = reactive<SearchForm>({
   schemeName: '',
+  contractNature: null,
 })
 
 const handleSearch = () => {
-  const params: any = {}
+  const params: Record<string, any> = {}
 
   if (searchForm.schemeName) {
     params.schemeName = searchForm.schemeName
   }
+  if (searchForm.contractNature) {
+    params.contractNature = searchForm.contractNature
+  }
 
   emit('search', params)
+}
+
+const onTabChange = (val: string | number | boolean | undefined) => {
+  if (val === 'all' || val === undefined) {
+    searchForm.contractNature = null
+  } else {
+    searchForm.contractNature = val as ContractNatureEnum
+  }
 }
 
 watch(
@@ -57,7 +82,9 @@ watch(
 const loading = ref(false)
 const handleReset = async () => {
   loading.value = true
+  tab.value = 'all'
   searchForm.schemeName = ''
+  searchForm.contractNature = null
   emit('search', {})
   await sleep(500)
   loading.value = false
@@ -67,12 +94,17 @@ const handleReset = async () => {
 <style lang="scss" scoped>
 .search-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 50px;
-  padding: 0 16px;
-  gap: 16px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px;
   border-radius: 8px;
   background-color: var(--fill-dark);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 </style>
