@@ -7,6 +7,7 @@ import type {
   WarnLevel,
 } from '@/mock/projects'
 import { projects } from '@/mock/projects'
+import { riskLevelLabels, risks } from '@/mock/risks'
 import { execRate, formatWan, receiveRate } from '@/utils/project'
 
 import {
@@ -17,7 +18,6 @@ import {
   financeSyncTime,
   historyStart,
   periodSnapshot,
-  risks,
 } from '../mock'
 import {
   isInRange,
@@ -405,7 +405,7 @@ export const useOverviewDashboard = () => {
         .map((r) => ({
           项目: r.projectName,
           风险指标: r.metric,
-          级别: r.level === 'danger' ? '高' : '中',
+          级别: riskLevelLabels[r.level],
           原因: r.reason,
         }))
     }

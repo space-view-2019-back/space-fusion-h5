@@ -49,16 +49,6 @@ export interface CashflowPoint {
   expense: number
 }
 
-export interface RiskItem {
-  id: string
-  projectName: string
-  reason: string
-  level: 'warn' | 'danger'
-  metric: string
-  /** 风险触发日期 */
-  raisedDate: string
-}
-
 export interface ContractItem {
   id: string
   project: string

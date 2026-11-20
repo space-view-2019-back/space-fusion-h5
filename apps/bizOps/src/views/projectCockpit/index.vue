@@ -99,26 +99,12 @@
         </div>
         <div class="kpi-sub">立项项目计划执行</div>
       </div>
-      <div
-        class="kpi"
-        :class="{
-          danger: project.warn === 'danger',
-          warn: project.warn === 'warn',
-        }"
-      >
+      <div class="kpi" :class="{ danger: riskCount > 0 }">
         <div class="kpi-label">风险状态</div>
-        <div class="kpi-value">
-          {{
-            project.warn === 'danger'
-              ? '超支/硬控'
-              : project.warn === 'warn'
-                ? '预警'
-                : project.warn === 'paused'
-                  ? '暂停'
-                  : '正常'
-          }}
+        <div class="kpi-value">{{ riskCount }}</div>
+        <div class="kpi-sub">
+          {{ riskSummaryText }} · 费用口径以财经为准 · ERP 为二期模拟
         </div>
-        <div class="kpi-sub">费用口径以财经为准 · ERP 为二期模拟</div>
       </div>
     </div>
 
@@ -503,6 +489,8 @@ const {
   recv,
   progressList,
   planNodes,
+  riskCount,
+  riskSummaryText,
   detailTab,
   costBreakdownOption,
   costTrendOption,
@@ -654,23 +642,6 @@ h1 {
   );
 }
 
-.kpi.danger .kpi-value {
-  color: #fca5a5;
-}
-
-.kpi.warn {
-  border-color: rgba(245, 166, 35, 0.5);
-  background: linear-gradient(
-    180deg,
-    rgba(70, 47, 16, 0.85),
-    rgba(28, 20, 12, 0.9)
-  );
-}
-
-.kpi.warn .kpi-value {
-  color: #fbbf24;
-}
-
 .kpi-label {
   font-size: 12px;
   color: #9ec1ef;
@@ -681,6 +652,7 @@ h1 {
   font-size: 22px;
   font-weight: 740;
   line-height: 1.2;
+  letter-spacing: 0.02em;
   color: #e8f1ff;
 }
 
