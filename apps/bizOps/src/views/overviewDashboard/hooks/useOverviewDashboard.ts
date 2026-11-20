@@ -37,6 +37,11 @@ const warnText: Record<WarnLevel, string> = {
   normal: '正常',
 }
 
+const typeLabels: Record<ProjectType, string> = {
+  正式: '签约转化',
+  开拓: '市场开拓',
+}
+
 export const useOverviewDashboard = () => {
   /** 统计周期 */
   const period = ref<PeriodKey>('year')
@@ -426,9 +431,9 @@ export const useOverviewDashboard = () => {
   return {
     period,
     periodOptions: PERIOD_OPTIONS,
-    periodLabel: currentPeriodLabel,
     financeSyncTime,
     warnText,
+    typeLabels,
     conversionRate,
     periodStats,
     periodRisks,
