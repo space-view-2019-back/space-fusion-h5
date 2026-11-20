@@ -30,7 +30,7 @@
           <el-option
             v-for="p in selectable"
             :key="p.id"
-            :label="`[${p.type}] ${p.name}（${p.code}）`"
+            :label="`[${TYPE_LABEL[p.type]}] ${p.name}（${p.code}）`"
             :value="p.id"
           />
         </el-select>
@@ -74,7 +74,7 @@
         <div v-else class="kpi-sub">正式项目未编制预算</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">财经三口径 · 余额</div>
+        <div class="kpi-label">预算余额</div>
         <div class="kpi-value">{{ project.financeBalance }} 万</div>
         <div class="kpi-sub">
           期初 {{ project.financeOpening }} · 本期 {{ project.financePeriod }}
@@ -478,7 +478,14 @@
 <script setup lang="ts">
 import EChart from '@/components/EChart/index.vue'
 
+import type { ProjectType } from '@/mock/projects'
+
 import { useProjectCockpit } from './hooks/useProjectCockpit'
+
+const TYPE_LABEL: Record<ProjectType, string> = {
+  开拓: '开拓',
+  正式: '签约',
+}
 
 const {
   selectable,
