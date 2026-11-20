@@ -2,14 +2,7 @@
   <div class="cockpit">
     <div class="cockpit-head">
       <div>
-        <div class="eyebrow">董事长决策视图 · 经典蓝驾驶舱</div>
         <h1>公司经营总览</h1>
-        <p class="sub">
-          管线健康 · 合同到款 · 财经支出 · 风险待决 ·
-          数据口径：费用以财经为准，工时不计价 · 统计口径：流水按{{
-            periodLabel
-          }}区间累计，存量为区间内新立项项目
-        </p>
       </div>
       <div class="head-actions">
         <el-radio-group v-model="period" size="small">
@@ -42,7 +35,7 @@
     <div class="grid-mid">
       <section class="panel pipeline">
         <div class="panel-title">
-          <span>项目管线与转换</span>
+          <span>项目运行总览</span>
           <button class="link" @click="openList(projectTarget('开拓'))">
             查看清单
           </button>
@@ -197,7 +190,7 @@
               </span>
               <span class="c-name">{{ row.name }}</span>
               <span class="c-code">{{ row.code }}</span>
-              <span class="c-type">{{ row.type }}</span>
+              <span class="c-type">{{ typeLabels[row.type] }}</span>
               <span class="c-status">{{ row.status }}</span>
               <span class="c-rate">
                 {{ execRate(row) == null ? '未建预算' : execRate(row) + '%' }}
@@ -250,9 +243,9 @@ import { useOverviewDashboard } from './hooks/useOverviewDashboard'
 const {
   period,
   periodOptions,
-  periodLabel,
   financeSyncTime,
   warnText,
+  typeLabels,
   conversionRate,
   periodStats,
   periodRisks,
@@ -311,22 +304,10 @@ const {
   align-items: flex-end;
 }
 
-.eyebrow {
-  font-size: 12px;
-  color: #7dd3fc;
-  letter-spacing: 0.08em;
-}
-
 h1 {
   margin: 4px 0;
   font-size: 26px;
   font-weight: 720;
-}
-
-.sub {
-  margin: 0;
-  color: #93c5fd;
-  font-size: 12px;
 }
 
 .head-actions {
@@ -635,9 +616,7 @@ h1 {
 .project-head,
 .project-row {
   display: grid;
-  grid-template-columns:
-    70px minmax(160px, 1.6fr)
-    120px 70px 80px 110px 100px 90px 90px 80px;
+  grid-template-columns: 70px minmax(160px, 1.6fr) repeat(8, minmax(0, 1fr));
   gap: 8px;
   align-items: center;
   padding: 0 12px;
