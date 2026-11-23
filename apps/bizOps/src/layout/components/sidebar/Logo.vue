@@ -1,6 +1,6 @@
 <template>
   <div class="brand">
-    <div class="logo">生</div>
+    <div class="logo">企</div>
     <div class="brand-text">
       <div class="name">企业经营管理系统</div>
     </div>
