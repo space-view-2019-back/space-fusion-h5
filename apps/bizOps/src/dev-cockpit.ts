@@ -1,4 +1,4 @@
-/** 本地预览入口：脱离鉴权与动态路由渲染项目看板驾驶舱（临时文件，验证与预览用） */
+/** 本地预览入口：脱离鉴权与动态路由渲染项目运行概览（临时文件，验证与预览用） */
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
 

@@ -10,7 +10,7 @@
           <path d="M15 16.4L17.6 21" />
         </svg>
         <div class="band-text">
-          <h1>项目看板驾驶舱</h1>
+          <h1>项目运行概览</h1>
         </div>
       </div>
       <div class="band-side">
