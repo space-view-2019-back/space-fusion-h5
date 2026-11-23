@@ -15,19 +15,36 @@
         </div>
       </div>
       <div class="band-side">
-        <div class="meta">
-          {{ currentPeriodLabel }} · 截至 {{ baseDate }} · 财经同步
-          {{ financeSyncTime }}
+        <div class="period-row">
+          <el-radio-group v-model="period" size="small" class="period-switch">
+            <el-radio-button
+              v-for="option in periodOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </el-radio-button>
+          </el-radio-group>
+          <el-config-provider v-if="period === 'custom'" :locale="zhCn">
+            <el-date-picker
+              v-model="customRange"
+              type="daterange"
+              size="small"
+              class="period-range"
+              popper-class="period-range-popper"
+              range-separator="~"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              :disabled-date="disabledDate"
+              :clearable="false"
+              value-format="YYYY-MM-DD"
+              unlink-panels
+            />
+          </el-config-provider>
         </div>
-        <el-radio-group v-model="period" size="small" class="period-switch">
-          <el-radio-button
-            v-for="option in periodOptions"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </el-radio-button>
-        </el-radio-group>
+        <div class="meta">
+          {{ periodHint }} · 财经同步 {{ financeSyncTime }}
+        </div>
       </div>
     </header>
 
@@ -63,7 +80,7 @@
               </button>
               <button @click="openList(projectTarget('开拓', '已转化'))">
                 <b>{{ periodStats.explore.converted }}</b>
-                <i>转正式</i>
+                <i>转签约</i>
               </button>
               <button @click="openList(projectTarget('开拓', '运行中'))">
                 <b>{{ periodStats.explore.running }}</b>
@@ -81,14 +98,14 @@
           </div>
           <div class="rate-box">
             <div class="rate-num">{{ conversionRate }}%</div>
-            <div class="rate-label">开拓→正式转换率</div>
+            <div class="rate-label">开拓→签约转换率</div>
             <div class="rate-sub">
-              转正式 {{ periodStats.explore.converted }} / 开拓总数
+              转签约 {{ periodStats.explore.converted }} / 开拓总数
               {{ periodStats.explore.total }}
             </div>
           </div>
           <div class="stat-box">
-            <div class="stat-h">正式立项</div>
+            <div class="stat-h">签约立项</div>
             <div class="stat-grid">
               <button @click="openList(projectTarget('正式'))">
                 <b>{{ periodStats.formal.total }}</b>
@@ -119,7 +136,7 @@
             <EChart :option="exploreCategoryOption" />
           </div>
           <div class="cat-pie" @click="openList(projectTarget('正式'))">
-            <div class="mini-title">正式项目</div>
+            <div class="mini-title">签约项目</div>
             <EChart :option="formalCategoryOption" />
           </div>
         </div>
@@ -246,6 +263,8 @@
 </template>
 
 <script setup lang="ts">
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+
 import EChart from '@/components/EChart/index.vue'
 
 import { execRate, receiveRate } from '@/utils/project'
@@ -256,8 +275,9 @@ import { useOverviewDashboard } from './hooks/useOverviewDashboard'
 const {
   period,
   periodOptions,
-  currentPeriodLabel,
-  baseDate,
+  customRange,
+  periodHint,
+  disabledDate,
   financeSyncTime,
   warnText,
   typeLabels,
@@ -362,31 +382,42 @@ h1 {
 
 .band-side {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
   flex: none;
 }
 
 .meta {
   font-size: 12px;
-  color: #9ec1ef;
+  color: #7dd3fc;
   white-space: nowrap;
 }
 
-/* Element Plus 的 --el-border 在 :root 定值，覆写 --el-border-color 不改描边，只能直接指定 outline */
+/* 周期控件固定用浅色主题主色，不随应用主题（浅色/深色/卫星）变化 */
+.period-row {
+  --el-color-primary: #0c8ce9;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .period-switch {
-  --el-fill-color-blank: rgba(7, 24, 48, 0.6);
-  --el-text-color-regular: #dbeafe;
+  --el-fill-color-blank: #ffffff;
+  --el-border-color: #dcdfe6;
+  --el-text-color-regular: #909399;
 }
 
-.period-switch :deep(.el-radio-button) {
-  --el-radio-button-checked-bg-color: rgba(34, 211, 238, 0.22);
-  --el-radio-button-checked-border-color: #22d3ee;
-  --el-radio-button-checked-text-color: #e0f7ff;
+.period-range {
+  --el-fill-color-blank: #ffffff;
+  --el-border-color: #dcdfe6;
+  --el-text-color-regular: #202d40;
+  --el-text-color-placeholder: #a8abb2;
+  width: 260px;
 }
 
-.period-switch :deep(.el-radio-button__inner) {
-  outline: 1px solid rgba(61, 139, 255, 0.4);
+.period-range-popper {
+  --el-color-primary: #0c8ce9;
 }
 
 .muted {
