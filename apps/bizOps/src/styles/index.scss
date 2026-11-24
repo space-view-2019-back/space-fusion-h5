@@ -1,23 +1,124 @@
 /**
- * bizOps 卫星主题配色
- * 仅在 html.satellite 时生效（主题三选一：light / dark / satellite）
+ * 仅在 html 同时带 .dark 与 .satellite 时生效（主题三选一：light / dark / satellite）。
+ * 本文件覆盖 packages/styles/themes.scss 中定义的全部变量，卫星主题不依赖全局主题的具体取值。
  */
-:root.satellite {
-  --el-color-primary: #a9dfd8;
-  --primary-color: #a9dfd8;
-  --primary-color-8: #0b2a2e;
-  --primary-color-9: #142428;
-  --icon-primary: #fdfeff;
-  --icon-regular: #a7a8aa;
-  --text-primary: #fdfeff;
-  --text-regular: #a7a8aa;
-  --bg-page: #0b1214;
-  --fill-base: #121a1c;
-  --fill-dark: #0e1416;
-  --fill-blank: #0b1214;
-  --fill-light: #1a2426;
-  --fill-darker: #2a3538;
-  --reply-color: #1a2a2c;
-  --vxe-body-row: #101618;
-  --border-dark: #1e2a2c;
+:root.dark.satellite {
+  /* Element 主色 */
+  --el-color-primary: #4d9fff;
+  --el-color-primary-rgb: 77, 159, 255;
+  --el-color-primary-light-3: #3a7ac7;
+  --el-color-primary-light-5: #2d62a1;
+  --el-color-primary-light-7: #20497b;
+  --el-color-primary-light-8: #193d69;
+  --el-color-primary-light-9: #133056;
+  --el-color-primary-dark-2: #71b2ff;
+
+  /* 应用主色 */
+  --primary-color: #4d9fff;
+  --primary-color-8: #133056;
+  --primary-color-9: #20497b;
+
+  /* Element 语义色 */
+  --el-color-success: #34d399;
+  --el-color-success-light-3: #289f7f;
+  --el-color-success-light-5: #207c6e;
+  --el-color-success-light-7: #18595d;
+  --el-color-success-light-8: #144754;
+  --el-color-success-light-9: #10354c;
+  --el-color-success-dark-2: #5ddcad;
+  --el-color-warning: #fbbf24;
+  --el-color-warning-light-3: #b3912d;
+  --el-color-warning-light-5: #847234;
+  --el-color-warning-light-7: #54533a;
+  --el-color-warning-light-8: #3c433d;
+  --el-color-warning-light-9: #243340;
+  --el-color-warning-dark-2: #fccc50;
+  --el-color-danger: #f87171;
+  --el-color-danger-light-3: #b15a63;
+  --el-color-danger-light-5: #824b5a;
+  --el-color-danger-light-7: #533b51;
+  --el-color-danger-light-8: #3b334c;
+  --el-color-danger-light-9: #242c48;
+  --el-color-danger-dark-2: #f98d8d;
+  --el-color-error: #f87171;
+  --el-color-error-light-3: #b15a63;
+  --el-color-error-light-5: #824b5a;
+  --el-color-error-light-7: #533b51;
+  --el-color-error-light-8: #3b334c;
+  --el-color-error-light-9: #242c48;
+  --el-color-error-dark-2: #f98d8d;
+  --el-color-info: #8ea3c4;
+  --el-color-info-light-3: #677d9d;
+  --el-color-info-light-5: #4d6484;
+  --el-color-info-light-7: #334a6a;
+  --el-color-info-light-8: #263d5d;
+  --el-color-info-light-9: #193150;
+  --el-color-info-dark-2: #a5b5d0;
+
+  /* 应用语义色 */
+  --success-color: #34d399;
+  --tag-border-success: #289f7f;
+  --tag-bg-success-9: #10354c;
+  --tag-bg-success-8: #144754;
+  --warning-color: #fbbf24;
+  --warning-color-8: #3c433d;
+  --warning-color-9: #243340;
+  --error-color: #f87171;
+  --info-color: #1b3a68;
+  --disabled-color: #14305a;
+
+  /* 底色与边框 */
+  --bg-page: #0c2443;
+  --fill-blank: #0c2443;
+  --fill-dark: #10294c;
+  --fill-base: #14305a;
+  --fill-light: #1b3a68;
+  --fill-darker: #24477f;
+  --fill-lighter: #173263;
+  --border-dark: #1b3a66;
+  --border-lighter: #14305a;
+
+  /* 文字与图标 */
+  --text-primary: #f0f6ff;
+  --text-regular: #b6c8e2;
+  --text-secondary: #8ea3c4;
+  --text-placeholder: #7d93b5;
+  --text-white: #fff;
+  --icon-primary: #f0f6ff;
+  --icon-regular: #b6c8e2;
+  --icon-disabled: #4c6180;
+
+  /* 表单与输入 */
+  --form-label: #10294c;
+  --form-border: #24477f;
+  --custom-input-bg: #14305a;
+  --custom-input-border: #24477f;
+
+  /* 其它 */
+  --reply-color: #16305a;
+  --knowledge-card-bg: #10294c;
+  --vxe-body-row: #10294c;
+
+  /* Element 中性表面 */
+  --el-bg-color: #10294c;
+  --el-bg-color-page: #0c2443;
+  --el-bg-color-overlay: #14305a;
+  --el-fill-color-blank: #0c2443;
+  --el-fill-color-extra-light: #0f2038;
+  --el-fill-color-lighter: #10294c;
+  --el-fill-color-light: #14305a;
+  --el-fill-color: #1b3a68;
+  --el-fill-color-dark: #20447d;
+  --el-fill-color-darker: #24477f;
+  --el-text-color-primary: #f0f6ff;
+  --el-text-color-regular: #b6c8e2;
+  --el-text-color-secondary: #8ea3c4;
+  --el-text-color-placeholder: #7d93b5;
+  --el-text-color-disabled: #4c6180;
+  --el-border-color: #24477f;
+  --el-border-color-light: #1b3a66;
+  --el-border-color-lighter: #14305a;
+  --el-border-color-extra-light: #10294c;
+  --el-border-color-dark: #2c5292;
+  --el-border-color-darker: #35609f;
 }

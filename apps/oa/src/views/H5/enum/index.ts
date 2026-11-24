@@ -32,11 +32,11 @@ export const ProcessStatusMap = {
 }
 
 export const ProcessNodeColorMap = {
-  [ProcessStatus.REVOKED]: '#e6a23c',
-  [ProcessStatus.UN_START]: '#909399',
-  [ProcessStatus.IN_PROGRESS]: '#409eff',
-  [ProcessStatus.REJECTED]: '#f56c6c',
-  [ProcessStatus.COMPLETED]: '#67c23a',
+  [ProcessStatus.REVOKED]: 'var(--el-color-warning)',
+  [ProcessStatus.UN_START]: 'var(--el-color-info)',
+  [ProcessStatus.IN_PROGRESS]: 'var(--el-color-primary)',
+  [ProcessStatus.REJECTED]: 'var(--el-color-danger)',
+  [ProcessStatus.COMPLETED]: 'var(--el-color-success)',
 }
 
 export enum Urgency {
