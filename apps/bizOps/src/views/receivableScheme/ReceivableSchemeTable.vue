@@ -97,7 +97,7 @@
                   sortable
                 />
                 <vxe-column field="versionId" title="版本号" min-width="130" />
-                <vxe-column title="操作" min-width="150" fixed="right">
+                <vxe-column title="操作" min-width="220" fixed="right">
                   <template #default="{ row: node }">
                     <div class="node-actions">
                       <Button
@@ -113,6 +113,15 @@
                         :loading="node.versionDetailLoading"
                       >
                         版本列表
+                      </Button>
+                      <Button
+                        type="success"
+                        link
+                        size="small"
+                        @click="handleAdjustApply(node)"
+                        :disabled="row.processLock"
+                      >
+                        调整申请
                       </Button>
                       <Button
                         type="primary"
@@ -145,13 +154,6 @@
       </vxe-column>
       <vxe-column type="seq" width="70" fixed="left" title="序号" />
       <vxe-column field="schemeName" title="方案名称" min-width="150" />
-      <vxe-column field="processStatus" title="流程状态" min-width="100">
-        <template #default="{ row }">
-          <Tag :type="getStatusType(row.processStatus)">
-            {{ getStatus(row.processStatus) }}
-          </Tag>
-        </template>
-      </vxe-column>
       <vxe-column field="createdBy" title="创建人" min-width="120">
         <template #default="{ row }">
           <Tag type="primary" effect="plain" size="small">
@@ -163,15 +165,6 @@
       <vxe-column field="createdAt" title="创建时间" min-width="180" />
       <vxe-column title="操作" min-width="220" fixed="right">
         <template #default="{ row }">
-          <Button
-            type="success"
-            link
-            size="small"
-            @click="handleApprovalDetail(row)"
-            :loading="row.approvalDetailLoading"
-          >
-            审批详情
-          </Button>
           <Button
             type="primary"
             link
@@ -270,16 +263,20 @@
     </template>
   </Dialog>
 
-  <ApprovalDetailDialog />
+  <NodeChangeApplyDialog
+    v-model="nodeChangeApplyVisible"
+    :contract-nature="ContractNatureEnum.RECEIVABLE"
+    @confirm="handleAdjustApplyConfirm"
+  />
   <VersionListDialog />
 </template>
 
 <script lang="ts" setup>
+import { ContractNatureEnum } from '@bizOps/api/contract'
 import {
   getDataVersionListApi,
   VersionTypeEnum,
 } from '@bizOps/api/data-version'
-import { getProcessDetailApi } from '@bizOps/api/process'
 import {
   getReceivableSchemeDetailApi,
   getReceivableSchemeListApi,
@@ -287,7 +284,7 @@ import {
   SchemeQueryVO,
 } from '@bizOps/api/receivableScheme'
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
-import { NodeType, ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
+import { NodeType } from '@oa/views/H5/enum'
 import { cloneDeep } from 'lodash-es'
 import { VxeTableInstance, VxeTablePropTypes } from 'vxe-table'
 
@@ -308,7 +305,7 @@ import {
 import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
-import ApprovalDetailDialog from './ApprovalDetailDialog.vue'
+import NodeChangeApplyDialog from '../contract/NodeChangeApplyDialog.vue'
 import VersionListDialog from './VersionListDialog.vue'
 
 const appStore = useAppStore()
@@ -362,24 +359,19 @@ const updateTable = async () => {
   }
 }
 
-const handleApprovalDetail = async (row: SchemeQueryVO) => {
-  row.approvalDetailLoading = true
-  try {
-    const { status, info } = await getProcessDetailApi(row.processId!)
-    if (status) {
-      eventbus.$emit('openApprovalDetailDialog', {
-        processInfo: {
-          processId: row.processId,
-          ...info,
-        },
-        schemeName: row.schemeName,
-      })
-    }
-  } catch (error) {
-    console.error('获取审批详情失败:', error)
-  } finally {
-    row.approvalDetailLoading = false
-  }
+const nodeChangeApplyVisible = ref(false)
+const currentAdjustNode = ref<any>(null)
+
+const handleAdjustApply = (node: any) => {
+  currentAdjustNode.value = node
+  nodeChangeApplyVisible.value = true
+}
+
+const handleAdjustApplyConfirm = async (_payload: { proofFiles: File[] }) => {
+  // TODO: 对接调整申请提交接口
+  ElMessage.success('调整申请已提交')
+  nodeChangeApplyVisible.value = false
+  currentAdjustNode.value = null
 }
 
 const handleVersionList = async (
@@ -520,25 +512,6 @@ const handleDelete = async (row: SchemeQueryVO) => {
   }
 }
 
-type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
-
-/**
- * 获取流程状态文本
- */
-const getStatus = (status: ProcessStatus): string => {
-  return ProcessStatusMap[status] || String(status)
-}
-
-const getStatusType = (status: ProcessStatus): TagType => {
-  const statusTypeMap: Record<ProcessStatus, TagType> = {
-    [ProcessStatus.COMPLETED]: 'success',
-    [ProcessStatus.REJECTED]: 'danger',
-    [ProcessStatus.IN_PROGRESS]: 'primary',
-    [ProcessStatus.UN_START]: 'info',
-    [ProcessStatus.REVOKED]: 'warning',
-  }
-  return statusTypeMap[status] || 'warning'
-}
 /**
  * 获取负责人姓名
  */

@@ -22,6 +22,7 @@ export * from './apis/budget-template-controller-api';
 export * from './apis/contract-controller-api';
 export * from './apis/custom-dict-controller-api';
 export * from './apis/invoice-application-controller-api';
+export * from './apis/ops-overview-controller-api';
 export * from './apis/project-controller-api';
 export * from './apis/receipt-notice-controller-api';
 

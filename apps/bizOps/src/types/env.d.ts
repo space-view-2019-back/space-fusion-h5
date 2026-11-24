@@ -19,6 +19,8 @@ interface ImportMetaEnv {
   VITE_AUTH_CENTER_URL: string
   /** 经营管理系统 AI 助手地址 */
   VITE_AI_ASSISTANT_BIZ_OPS_URL: string
+  /** 经营管理系统 AI 助手地址（生产 + 商密网 / IP 访问） */
+  VITE_AI_ASSISTANT_BIZ_OPS_SM_URL: string
 }
 
 interface ImportMeta {

@@ -13,9 +13,6 @@
  */
 
 
-// May contain unused imports in some cases
-// @ts-ignore
-import type { SfProcessNodeVo } from './sf-process-node-vo';
 
 /**
  * 删除流程DTO
@@ -25,9 +22,5 @@ export interface RemoveProcessDTO {
      * 数据ID，必填
      */
     'dataId': string;
-    /**
-     * 审批信息，必填；审批流节点列表
-     */
-    'nodeVos': Array<SfProcessNodeVo>;
 }
 

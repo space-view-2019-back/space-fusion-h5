@@ -23,7 +23,7 @@
         <Button @click="handleReset">重置</Button>
       </div>
       <Button type="primary" :icon="Plus" @click="createReceivableScheme">
-        收款计划
+        增加收付款计划
       </Button>
     </div>
   </div>
