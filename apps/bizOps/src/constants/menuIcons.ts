@@ -51,6 +51,7 @@ const menuIcons: Record<string, Component> = {
   预算: Notebook,
   调拨: Refresh,
   工时查询: TrendCharts,
+  工时导入: Clock,
   工时: Clock,
   支出: Money,
   同步: RefreshRight,

@@ -11,6 +11,8 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix"
   },
   "dependencies": {
-    "@monorepo/ui": "workspace:*"
+    "@monorepo/ui": "workspace:*",
+    "exceljs": "4.4.0",
+    "xlsx": "^0.18.5"
   }
 }

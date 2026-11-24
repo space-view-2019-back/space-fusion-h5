@@ -194,6 +194,14 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
               return 'animations'
             }
 
+            // Excel 解析/导出库体积较大，仅工时模块使用，单独拆包避免拖慢首屏
+            if (
+              id.includes('node_modules/xlsx') ||
+              id.includes('node_modules/exceljs')
+            ) {
+              return 'excel'
+            }
+
             // 其他第三方库分块
             if (id.includes('node_modules/')) {
               return 'vendor'
