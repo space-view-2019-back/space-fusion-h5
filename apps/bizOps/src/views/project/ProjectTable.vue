@@ -26,8 +26,9 @@
           size="mini"
         >
           <vxe-column type="seq" width="70" fixed="left" title="序号" />
-          <vxe-column field="projectName" title="项目名称" min-width="200" />
-          <vxe-column field="projectNumber" title="项目编号" min-width="150" />
+          <vxe-column field="id" title="系统编号" min-width="180" />
+          <vxe-column field="projectName" title="项目全称" min-width="200" />
+          <vxe-column field="projectNumber" title="项目名称" min-width="150" />
           <vxe-column field="projectType" title="项目类型" min-width="120">
             <template #default="{ row }">
               {{ formatProjectType(row.projectType) }}
@@ -93,8 +94,16 @@
           <vxe-column field="creationDate" title="创建日期" min-width="120" />
           <vxe-column field="versionId" title="版本号" min-width="180" />
           <vxe-column field="updatedAt" title="更新时间" min-width="180" />
-          <vxe-column title="操作" width="230" fixed="right" align="center">
+          <vxe-column title="操作" width="280" fixed="right" align="center">
             <template #default="{ row }">
+              <el-button
+                type="primary"
+                link
+                size="small"
+                @click="handleView(row)"
+              >
+                查看
+              </el-button>
               <el-button
                 type="success"
                 link
@@ -203,6 +212,11 @@
       </template>
     </Dialog>
 
+    <ProjectDetailDialog
+      v-model:visible="detailDialogVisible"
+      :project-id="detailProjectId"
+      :preview="detailPreview"
+    />
     <ApprovalDetailDialog />
     <VersionListDialog />
   </div>
@@ -234,6 +248,7 @@ import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import ApprovalDetailDialog from './ApprovalDetailDialog.vue'
+import ProjectDetailDialog from './ProjectDetailDialog.vue'
 import {
   formatBusinessType,
   formatProjectCategory,
@@ -408,6 +423,20 @@ const handleConvertToOrder = async (row: ProjectListItem) => {
       console.error('转订单失败:', error)
     }
   }
+}
+
+// 项目详情弹窗
+const detailDialogVisible = ref(false)
+const detailProjectId = ref<string | number>('')
+const detailPreview = ref<ProjectListItem | null>(null)
+
+/**
+ * 查看项目详情
+ */
+const handleView = (row: ProjectListItem) => {
+  detailPreview.value = row
+  detailProjectId.value = row.id
+  detailDialogVisible.value = true
 }
 
 /**

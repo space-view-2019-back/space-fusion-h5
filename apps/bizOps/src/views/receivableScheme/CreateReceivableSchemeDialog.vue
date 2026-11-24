@@ -299,13 +299,15 @@ const getPlanCascader = async () => {
 
 const handlePlanChange = (event: any, row: any) => {
   if (event) {
-    const [projectId, contractId, contractNodeId] = event
+    // 级联路径：[项目value, 合同节点value, 收款节点value]
+    // 第二层 key 才是合同ID，value 仅作级联选项值
+    const [projectId, contractOptionValue, contractNodeId] = event
 
     const project: any = planCascader.value.find(
       (item: any) => item.value === projectId
     )
     const contract: any = project?.children?.find(
-      (item: any) => item.value === contractId
+      (item: any) => item.value === contractOptionValue
     )
     const node: any = contract?.children?.find(
       (item: any) => item.value === contractNodeId
@@ -315,7 +317,8 @@ const handlePlanChange = (event: any, row: any) => {
       row.projectId = projectId
 
       row.contractNumber = contract.label
-      row.contractId = contractId
+      // 第二层 key 为合同ID
+      row.contractId = contract.key
 
       row.nodeName = node.label
       row.plannedDate = node.key

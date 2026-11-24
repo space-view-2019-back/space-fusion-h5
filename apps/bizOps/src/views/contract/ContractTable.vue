@@ -410,6 +410,14 @@
               type="primary"
               link
               size="small"
+              @click="handleView(row)"
+            >
+              查看
+            </el-button>
+            <el-button
+              type="primary"
+              link
+              size="small"
               @click="handleEdit(row)"
               :loading="row.editLoading"
             >
@@ -439,6 +447,13 @@
     </div>
 
     <div class="dialog-host">
+      <!-- 合同详情弹窗 -->
+      <ContractDetailDialog
+        v-model:visible="detailDialogVisible"
+        :contract-id="detailContractId"
+        :preview="detailPreview"
+      />
+
       <!-- 合同节点编辑弹窗 -->
       <ContractNodeDialog
         v-model="nodeDialogVisible"
@@ -509,6 +524,7 @@ import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import AppropriationRequestDialog from './AppropriationRequestDialog.vue'
+import ContractDetailDialog from './ContractDetailDialog.vue'
 import ContractNodeDialog from './ContractNodeDialog.vue'
 import FundsResultDialog from './FundsResultDialog.vue'
 import InvoiceApplicationDialog from './InvoiceApplicationDialog.vue'
@@ -572,6 +588,11 @@ const appropriationRequestContext = ref({
   nodeName: '',
   taxNodeAmount: 0,
 })
+
+// 合同详情弹窗
+const detailDialogVisible = ref(false)
+const detailContractId = ref('')
+const detailPreview = ref<ContractListItem | null>(null)
 
 onMounted(async () => {
   eventbus.$on('queryTable', async () => {
@@ -642,6 +663,15 @@ const updateTable = async () => {
   } finally {
     tableLoading.value = false
   }
+}
+
+/**
+ * 查看合同详情
+ */
+const handleView = (row: ContractListItem) => {
+  detailPreview.value = row
+  detailContractId.value = row.id
+  detailDialogVisible.value = true
 }
 
 /**
@@ -1157,7 +1187,7 @@ const gridOptions = computed<VxeGridProps>(() => ({
     },
     {
       title: '操作',
-      width: 120,
+      width: 160,
       fixed: 'right',
       align: 'center',
       slots: { default: 'action' },
