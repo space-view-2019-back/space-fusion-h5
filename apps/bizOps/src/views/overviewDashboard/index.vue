@@ -188,50 +188,54 @@
     <section class="panel table-panel">
       <div class="panel-title">
         <span>项目总览</span>
-        <button class="link" @click="openList(projectTarget('正式', '进行中'))">
-          进入项目看板
-        </button>
+        <button class="link" @click="openProjectBoard">进入项目看板</button>
       </div>
       <div class="project-board">
         <div class="project-head">
-          <span class="c-warn">预警</span>
           <span class="c-name">项目名称</span>
           <span class="c-code">代号</span>
           <span class="c-type">类型</span>
-          <span class="c-status">状态</span>
-          <span class="c-rate">预算执行率</span>
-          <span class="c-bal">财经余额</span>
-          <span class="c-amt">合同额</span>
-          <span class="c-recv">到款率</span>
           <span class="c-owner">负责人</span>
+          <span class="c-amt">合同额(万)</span>
+          <span class="c-recv-amt">已回款(万)</span>
+          <span class="c-recv">到款率</span>
+          <span class="c-budget">预算金额</span>
+          <span class="c-rate">预算执行率</span>
         </div>
         <MarqueePanel direction="down" :duration="36">
           <div class="project-body">
             <button
-              v-for="row in focusProjects"
-              :key="row.id"
+              v-for="row in projectTableList"
+              :key="row.projectId"
               class="project-row"
               type="button"
-              @click="openList(projectTarget(undefined, undefined, row.name))"
+              @click="openProjectDetail(row)"
             >
-              <span class="c-warn">
-                <i class="warn-dot" :class="row.warn"></i>
-                {{ warnText[row.warn] }}
+              <span class="c-name">{{ row.projectName || '—' }}</span>
+              <span class="c-code">{{ row.projectNumber || '—' }}</span>
+              <span class="c-type">{{ row.projectTypeLabel || '—' }}</span>
+              <span class="c-owner">{{ row.projectLeaderName || '—' }}</span>
+              <span class="c-amt">{{ formatAmount(row.contractAmount) }}</span>
+              <span class="c-recv-amt">
+                {{ formatAmount(row.receivedAmount) }}
               </span>
-              <span class="c-name">{{ row.name }}</span>
-              <span class="c-code">{{ row.code }}</span>
-              <span class="c-type">{{ typeLabels[row.type] }}</span>
-              <span class="c-status">{{ row.status }}</span>
+              <span class="c-recv">{{ formatRate(row.receiptRate) }}</span>
+              <span class="c-budget">
+                {{
+                  row.budgetCreated === false
+                    ? '—'
+                    : formatAmount(row.budgetAmount)
+                }}
+              </span>
               <span class="c-rate">
-                {{ execRate(row) == null ? '未建预算' : execRate(row) + '%' }}
+                {{
+                  formatBudgetExecRate(row.budgetCreated, row.budgetExecRate)
+                }}
               </span>
-              <span class="c-bal">{{ row.financeBalance }} 万</span>
-              <span class="c-amt">{{ row.contractAmount || '—' }}</span>
-              <span class="c-recv">
-                {{ row.contractAmount ? receiveRate(row) + '%' : '—' }}
-              </span>
-              <span class="c-owner">{{ row.owner }}</span>
             </button>
+            <div v-if="!projectTableList.length" class="list-empty">
+              暂无数据
+            </div>
           </div>
         </MarqueePanel>
       </div>
@@ -259,17 +263,49 @@
         <div v-if="!listRows.length" class="list-empty">暂无数据</div>
       </div>
     </el-dialog>
+
+    <el-dialog
+      v-model="projectDetailVisible"
+      :title="projectDetailTitle"
+      width="960px"
+      class="list-dialog"
+    >
+      <div class="list-table-wrap">
+        <table class="list-table">
+          <thead>
+            <tr>
+              <th v-for="col in projectDetailColumns" :key="col">{{ col }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, index) in projectDetailRows" :key="index">
+              <td v-for="col in projectDetailColumns" :key="col">
+                {{ row[col] }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-if="!projectDetailRows.length" class="list-empty">暂无数据</div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
+import { computed, onMounted, ref } from 'vue'
+
 import EChart from '@/components/EChart/index.vue'
 
-import { execRate, receiveRate } from '@/utils/project'
+import type { OpsKpiVO, OpsProjectTableVO } from '@/api/opsOverview'
+import {
+  getOpsOverviewKpiApi,
+  getOpsOverviewProjectTableApi,
+} from '@/api/opsOverview'
 
 import MarqueePanel from './components/MarqueePanel.vue'
+import type { KpiItem } from './hooks/types'
 import { useOverviewDashboard } from './hooks/useOverviewDashboard'
 
 const {
@@ -279,18 +315,14 @@ const {
   periodHint,
   disabledDate,
   financeSyncTime,
-  warnText,
-  typeLabels,
   conversionRate,
   periodStats,
   periodRisks,
-  kpis,
   pieOption,
   yearPieOption,
   cashOption,
   exploreCategoryOption,
   formalCategoryOption,
-  focusProjects,
   listVisible,
   listTitle,
   listColumns,
@@ -299,6 +331,143 @@ const {
   projectTarget,
   riskTarget,
 } = useOverviewDashboard()
+
+/** 顶部 KPI（接口数据） */
+const kpiData = ref<OpsKpiVO | null>(null)
+
+/** 项目总览列表（接口数据） */
+const projectTableList = ref<OpsProjectTableVO[]>([])
+
+/** 项目总览弹窗（接口数据） */
+const projectDetailVisible = ref(false)
+const projectDetailTitle = ref('项目详情')
+const projectDetailRows = ref<Record<string, string | number>[]>([])
+const projectDetailColumns = [
+  '项目名称',
+  '代号',
+  '类型',
+  '负责人',
+  '合同额(万)',
+  '已回款(万)',
+  '到款率',
+  '预算金额',
+  '预算执行率',
+] as const
+
+const formatAmount = (value?: number | null) => {
+  if (value == null) return '—'
+  return Number(value).toLocaleString('zh-CN')
+}
+
+/** 接口比率为小数（如 0.0479 → 4.79%） */
+const formatRate = (rate?: number | null) => {
+  if (rate == null) return '—'
+  return `${(Number(rate) * 100).toFixed(2)}%`
+}
+
+const formatBudgetExecRate = (
+  budgetCreated?: boolean,
+  rate?: number | null
+) => {
+  if (budgetCreated === false) return '未建预算'
+  return formatRate(rate)
+}
+
+const formatWanValue = (value?: number | null) => {
+  if (value == null) return '—'
+  return `${formatAmount(value)} 万`
+}
+
+const mapProjectDetailRow = (row: OpsProjectTableVO) => ({
+  项目名称: row.projectName || '—',
+  代号: row.projectNumber || '—',
+  类型: row.projectTypeLabel || '—',
+  负责人: row.projectLeaderName || '—',
+  '合同额(万)': formatAmount(row.contractAmount),
+  '已回款(万)': formatAmount(row.receivedAmount),
+  到款率: formatRate(row.receiptRate),
+  预算金额:
+    row.budgetCreated === false ? '—' : formatAmount(row.budgetAmount),
+  预算执行率: formatBudgetExecRate(row.budgetCreated, row.budgetExecRate),
+})
+
+/** 点击项目总览行：展示该行接口详情 */
+const openProjectDetail = (row: OpsProjectTableVO) => {
+  projectDetailTitle.value = `项目详情 · ${row.projectName || ''}`
+  projectDetailRows.value = [mapProjectDetailRow(row)]
+  projectDetailVisible.value = true
+}
+
+/** 进入项目看板：展示当前已加载的接口列表 */
+const openProjectBoard = () => {
+  projectDetailTitle.value = '项目总览'
+  projectDetailRows.value = projectTableList.value.map(mapProjectDetailRow)
+  projectDetailVisible.value = true
+}
+
+const kpis = computed<KpiItem[]>(() => {
+  const d = kpiData.value
+  return [
+    {
+      key: 'projectTotal',
+      label: '项目总数',
+      value: d?.projectTotal ?? '—',
+      sub: `开拓 ${d?.developmentProjectCount ?? '—'} · 立项 ${d?.establishedProjectCount ?? '—'}`,
+      target: projectTarget(),
+    },
+    {
+      key: 'development',
+      label: '开拓项目',
+      value: d?.developmentProjectCount ?? '—',
+      sub: '市场开拓口径',
+      target: projectTarget('开拓'),
+    },
+    {
+      key: 'established',
+      label: '立项项目',
+      value: d?.establishedProjectCount ?? '—',
+      sub: '签约立项口径',
+      target: projectTarget('正式'),
+    },
+    {
+      key: 'contract',
+      label: '合同总金额',
+      value: formatWanValue(d?.contractAmount),
+      sub: '收款合同标的含税合计',
+      target: { kind: 'contract', filter: {} },
+    },
+    {
+      key: 'received',
+      label: '已回款',
+      value: formatWanValue(d?.receivedAmount),
+      sub: `回款率 ${formatRate(d?.receiptRate)}`,
+      target: { kind: 'contract', filter: {} },
+    },
+    {
+      key: 'unreceived',
+      label: '未回款',
+      value: formatWanValue(d?.unreceivedAmount),
+      sub: '合同总额 − 已回款',
+      target: { kind: 'contract', filter: {} },
+    },
+    {
+      key: 'receiptRate',
+      label: '回款率',
+      value: formatRate(d?.receiptRate),
+      sub: '已回款 / 合同总金额',
+      target: { kind: 'contract', filter: {} },
+    },
+  ]
+})
+
+onMounted(async () => {
+  const [kpiRes, projectTableRes] = await Promise.all([
+    getOpsOverviewKpiApi(),
+    getOpsOverviewProjectTableApi({ current: '1', size: '50' }),
+  ])
+  kpiData.value = kpiRes.info ?? null
+  projectTableList.value = projectTableRes.info?.records ?? []
+})
 </script>
 <style scoped>
 .cockpit {
@@ -428,7 +597,7 @@ h1 {
 .kpi-row {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -714,7 +883,7 @@ h1 {
 .project-head,
 .project-row {
   display: grid;
-  grid-template-columns: 70px minmax(160px, 1.6fr) repeat(8, minmax(0, 1fr));
+  grid-template-columns: minmax(160px, 1.8fr) repeat(8, minmax(0, 1fr));
   gap: 8px;
   align-items: center;
   padding: 0 12px;

@@ -14,6 +14,7 @@ import {
   ContractControllerApi,
   CustomDictControllerApi,
   InvoiceApplicationControllerApi,
+  OpsOverviewControllerApi,
   ProjectControllerApi,
   ReceiptNoticeControllerApi,
 } from '@/api/generated/sat-biz-ops'
@@ -108,6 +109,12 @@ export const receiptNoticeApi = new ReceiptNoticeControllerApi(
 )
 
 export const invoiceApplicationApi = new InvoiceApplicationControllerApi(
+  bizOpsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const opsOverviewApi = new OpsOverviewControllerApi(
   bizOpsApiConfiguration,
   undefined,
   axiosInstance
