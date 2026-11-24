@@ -7,6 +7,7 @@ import type {
   WarnLevel,
 } from '@/mock/projects'
 import { projects } from '@/mock/projects'
+import { riskLevelLabels, risks } from '@/mock/risks'
 import { execRate, formatWan, receiveRate } from '@/utils/project'
 
 import {
@@ -16,18 +17,20 @@ import {
   financeRows,
   financeSyncTime,
   historyStart,
-  periodSnapshot,
-  risks,
+  monthlyStats,
 } from '../mock'
 import {
+  formatDay,
   isInRange,
+  monthInRange,
   monthLabel,
   PERIOD_OPTIONS,
   periodLabel,
   periodRange,
 } from '../utils/period'
 import type { PeriodKey } from '../utils/period'
-import type { KpiItem, ListTarget, ProjectFilter } from './types'
+import { rangeStats } from '../utils/stats'
+import type { KpiItem, ListTarget, ProjectFilter, RangeStats } from './types'
 
 /** 预警级别对应的展示文案 */
 const warnText: Record<WarnLevel, string> = {
@@ -46,21 +49,52 @@ export const useOverviewDashboard = () => {
   /** 统计周期 */
   const period = ref<PeriodKey>('year')
 
+  /** 自定义区间，默认与本年一致 */
+  const customRange = ref<[string, string]>([
+    `${baseDate.slice(0, 4)}-01-01`,
+    baseDate,
+  ])
+
   /** 当前周期的统计区间 */
-  const range = computed(() =>
-    periodRange(period.value, baseDate, historyStart)
-  )
+  const range = computed(() => {
+    const key = period.value
+    if (key === 'custom') {
+      return { start: customRange.value[0], end: customRange.value[1] }
+    }
+    return periodRange(key, baseDate, historyStart)
+  })
 
   /** 日期是否落在当前周期区间内 */
   const inPeriod = (date: string) => isInRange(date, range.value)
 
-  /** 当前周期的数据快照 */
-  const periodStats = computed(() => periodSnapshot[period.value])
+  /** 当前周期的数据汇总 */
+  const periodStats = computed<RangeStats>(() =>
+    rangeStats(monthlyStats, cashflowPoints, range.value)
+  )
 
-  /** 当前周期名称 */
-  const currentPeriodLabel = computed(() => periodLabel(period.value))
+  /** 当前周期名称，自定义区间显示起止日期 */
+  const currentPeriodLabel = computed(() => {
+    const key = period.value
+    if (key === 'custom') {
+      return `${customRange.value[0]} ~ ${customRange.value[1]}`
+    }
+    return periodLabel(key)
+  })
 
-  /** 开拓→正式转换率 */
+  /** 页头周期说明，固定周期带数据截止日 */
+  const periodHint = computed(() =>
+    period.value === 'custom'
+      ? currentPeriodLabel.value
+      : `${currentPeriodLabel.value} · 截至 ${baseDate}`
+  )
+
+  /** 自定义区间只能选在数据起止之间 */
+  const disabledDate = (date: Date): boolean => {
+    const day = formatDay(date)
+    return day < historyStart || day > baseDate
+  }
+
+  /** 开拓→签约转换率 */
   const conversionRate = computed(() => {
     const { converted, total } = periodStats.value.explore
     return Math.round((converted / total) * 1000) / 10
@@ -82,7 +116,7 @@ export const useOverviewDashboard = () => {
 
   /** 区间内的月度现金流 */
   const cashflow = computed(() =>
-    cashflowPoints.filter((p) => inPeriod(p.date))
+    cashflowPoints.filter((p) => monthInRange(p.date.slice(0, 7), range.value))
   )
 
   /** 项目清单筛选条件 */
@@ -108,7 +142,7 @@ export const useOverviewDashboard = () => {
     return [
       {
         key: 'formal',
-        label: '正式在研',
+        label: '签约在研',
         value: formal.active,
         sub: `暂停 ${formal.paused}`,
         target: projectTarget('正式', '进行中'),
@@ -122,9 +156,9 @@ export const useOverviewDashboard = () => {
       },
       {
         key: 'rate',
-        label: '开拓→正式转换率',
+        label: '开拓→签约转换率',
         value: `${conversionRate.value}%`,
-        sub: `转正式 ${explore.converted} / 开拓总数 ${explore.total}`,
+        sub: `转签约 ${explore.converted} / 开拓总数 ${explore.total}`,
         target: projectTarget('开拓'),
       },
       {
@@ -293,7 +327,7 @@ export const useOverviewDashboard = () => {
   )
 
   const formalCategoryOption = computed(() =>
-    makeCategoryPieOption('正式项目', periodStats.value.formalCategory, [
+    makeCategoryPieOption('签约项目', periodStats.value.formalCategory, [
       '#34d399',
       '#22d3ee',
       '#3d8bff',
@@ -302,7 +336,7 @@ export const useOverviewDashboard = () => {
     ])
   )
 
-  /** 区间内在研项目一览：正式「进行中」+ 开拓「运行中」 */
+  /** 区间内在研项目一览：签约「进行中」+ 开拓「运行中」 */
   const focusProjects = computed(() =>
     [...projects]
       .filter(
@@ -405,7 +439,7 @@ export const useOverviewDashboard = () => {
         .map((r) => ({
           项目: r.projectName,
           风险指标: r.metric,
-          级别: r.level === 'danger' ? '高' : '中',
+          级别: riskLevelLabels[r.level],
           原因: r.reason,
         }))
     }
@@ -431,6 +465,9 @@ export const useOverviewDashboard = () => {
   return {
     period,
     periodOptions: PERIOD_OPTIONS,
+    customRange,
+    periodHint,
+    disabledDate,
     financeSyncTime,
     warnText,
     typeLabels,

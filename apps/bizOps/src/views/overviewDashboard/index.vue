@@ -1,22 +1,52 @@
 <template>
   <div class="cockpit">
-    <div class="cockpit-head">
-      <div>
-        <h1>公司经营总览</h1>
+    <header class="band">
+      <div class="band-main">
+        <svg class="band-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.5 20.5h17" />
+          <path d="M7.2 20.5v-5.2" />
+          <path d="M12 20.5v-8.4" />
+          <path d="M16.8 20.5v-11.6" />
+          <path d="M5.6 13.2 9.4 9.2l3.2 2.4 6.8-6.8" />
+          <path d="M15.2 4.8h4.2v4.2" />
+        </svg>
+        <div class="band-text">
+          <h1>公司经营总览</h1>
+        </div>
       </div>
-      <div class="head-actions">
-        <el-radio-group v-model="period" size="small">
-          <el-radio-button
-            v-for="option in periodOptions"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </el-radio-button>
-        </el-radio-group>
-        <div class="sync">财经同步 {{ financeSyncTime }}</div>
+      <div class="band-side">
+        <div class="period-row">
+          <el-radio-group v-model="period" size="small" class="period-switch">
+            <el-radio-button
+              v-for="option in periodOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </el-radio-button>
+          </el-radio-group>
+          <el-config-provider v-if="period === 'custom'" :locale="zhCn">
+            <el-date-picker
+              v-model="customRange"
+              type="daterange"
+              size="small"
+              class="period-range"
+              popper-class="period-range-popper"
+              range-separator="~"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              :disabled-date="disabledDate"
+              :clearable="false"
+              value-format="YYYY-MM-DD"
+              unlink-panels
+            />
+          </el-config-provider>
+        </div>
+        <div class="meta">
+          {{ periodHint }} · 财经同步 {{ financeSyncTime }}
+        </div>
       </div>
-    </div>
+    </header>
 
     <div class="kpi-row">
       <button
@@ -50,7 +80,7 @@
               </button>
               <button @click="openList(projectTarget('开拓', '已转化'))">
                 <b>{{ periodStats.explore.converted }}</b>
-                <i>转正式</i>
+                <i>转签约</i>
               </button>
               <button @click="openList(projectTarget('开拓', '运行中'))">
                 <b>{{ periodStats.explore.running }}</b>
@@ -68,14 +98,14 @@
           </div>
           <div class="rate-box">
             <div class="rate-num">{{ conversionRate }}%</div>
-            <div class="rate-label">开拓→正式转换率</div>
+            <div class="rate-label">开拓→签约转换率</div>
             <div class="rate-sub">
-              转正式 {{ periodStats.explore.converted }} / 开拓总数
+              转签约 {{ periodStats.explore.converted }} / 开拓总数
               {{ periodStats.explore.total }}
             </div>
           </div>
           <div class="stat-box">
-            <div class="stat-h">正式立项</div>
+            <div class="stat-h">签约立项</div>
             <div class="stat-grid">
               <button @click="openList(projectTarget('正式'))">
                 <b>{{ periodStats.formal.total }}</b>
@@ -106,7 +136,7 @@
             <EChart :option="exploreCategoryOption" />
           </div>
           <div class="cat-pie" @click="openList(projectTarget('正式'))">
-            <div class="mini-title">正式项目</div>
+            <div class="mini-title">签约项目</div>
             <EChart :option="formalCategoryOption" />
           </div>
         </div>
@@ -233,6 +263,8 @@
 </template>
 
 <script setup lang="ts">
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+
 import EChart from '@/components/EChart/index.vue'
 
 import { execRate, receiveRate } from '@/utils/project'
@@ -243,6 +275,9 @@ import { useOverviewDashboard } from './hooks/useOverviewDashboard'
 const {
   period,
   periodOptions,
+  customRange,
+  periodHint,
+  disabledDate,
   financeSyncTime,
   warnText,
   typeLabels,
@@ -296,30 +331,93 @@ const {
   color: #e8f1ff;
 }
 
-.cockpit-head {
+.band {
   flex: none;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  align-items: flex-end;
+  min-height: 62px;
+  padding: 0 16px;
+  border: 1px solid var(--cockpit-border);
+  border-radius: 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(18, 48, 88, 0.92),
+    rgba(10, 30, 58, 0.72)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.band-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.band-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.band-text {
+  min-width: 0;
 }
 
 h1 {
-  margin: 4px 0;
-  font-size: 26px;
+  margin: 0;
+  font-size: 24px;
   font-weight: 720;
+  line-height: 1.2;
+  color: #f2f7ff;
+  letter-spacing: 0.02em;
 }
 
-.head-actions {
+.band-side {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 8px;
+  gap: 6px;
+  flex: none;
 }
 
-.sync {
+.meta {
   font-size: 12px;
   color: #7dd3fc;
+  white-space: nowrap;
+}
+
+/* 周期控件固定用浅色主题主色，不随应用主题（浅色/深色/卫星）变化 */
+.period-row {
+  --el-color-primary: #0c8ce9;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.period-switch {
+  --el-fill-color-blank: #ffffff;
+  --el-border-color: #dcdfe6;
+  --el-text-color-regular: #909399;
+}
+
+.period-range {
+  --el-fill-color-blank: #ffffff;
+  --el-border-color: #dcdfe6;
+  --el-text-color-regular: #202d40;
+  --el-text-color-placeholder: #a8abb2;
+  width: 260px;
+}
+
+.period-range-popper {
+  --el-color-primary: #0c8ce9;
 }
 
 .muted {
@@ -732,9 +830,23 @@ h1 {
   --el-border-color: rgba(61, 139, 255, 0.35);
 }
 
+@media (max-height: 900px) {
+  .band {
+    min-height: 56px;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+}
+
 @media (max-width: 1399.98px) {
   .cockpit {
     overflow: auto;
+  }
+
+  .meta {
+    display: none;
   }
 
   .kpi-row {

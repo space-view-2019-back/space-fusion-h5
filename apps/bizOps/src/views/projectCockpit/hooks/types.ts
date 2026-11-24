@@ -1,4 +1,4 @@
-/** 项目看板驾驶舱领域类型 */
+/** 项目运行概览领域类型 */
 
 export type ContractNodeSide = '收款' | '付款'
 

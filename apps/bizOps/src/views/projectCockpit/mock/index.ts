@@ -1,4 +1,4 @@
-/** 项目看板驾驶舱模拟数据（前端自持，暂无后端接口） */
+/** 项目运行概览模拟数据（前端自持，暂无后端接口） */
 import { projects } from '@/mock/projects'
 import type { ProjectItem } from '@/mock/projects'
 

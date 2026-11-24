@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { projects } from '@/mock/projects'
 import type { ProjectItem } from '@/mock/projects'
+import { riskLevelLabels, risks } from '@/mock/risks'
 import { execRate, receiveRate } from '@/utils/project'
 
 import {
@@ -96,6 +97,20 @@ export const useProjectCockpit = () => {
   const costBreakdown = computed(() =>
     project.value ? getProjectCostBreakdown(project.value.id) : []
   )
+
+  const projectRisks = computed(() => {
+    const p = project.value
+    return p ? risks.filter((r) => r.projectName === p.name) : []
+  })
+
+  const riskCount = computed(() => projectRisks.value.length)
+
+  const riskSummaryText = computed(() => {
+    const items = projectRisks.value
+    if (!items.length) return '无风险'
+    const top = items.some((r) => r.level === 'danger') ? 'danger' : 'warn'
+    return `${riskLevelLabels[top]}风险 · ${items.length} 项风险`
+  })
 
   const receiveNodes = computed(() =>
     nodes.value.filter((n) => n.side === '收款')
@@ -542,6 +557,8 @@ export const useProjectCockpit = () => {
     recv,
     progressList,
     planNodes,
+    riskCount,
+    riskSummaryText,
     detailTab,
     costBreakdownOption,
     costTrendOption,
