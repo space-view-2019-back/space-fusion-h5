@@ -400,8 +400,15 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
       loading.value = true
       try {
         if (mode.value === 'create') {
-          approvalInfoDialogVisible.value = true
-          await getTemplateConfigData()
+          // 创建时不走审批信息，直接提交
+          delete cloneForm.id
+          const { status } = await createReceivableSchemeApi(cloneForm)
+          if (status) {
+            ElMessage.success('创建成功')
+            form.value = cloneDeep(baseForm)
+            dialogFormVisible.value = false
+            eventbus.$emit('searchReceivableScheme')
+          }
         } else if (mode.value === 'edit') {
           // 编辑的时候，如果没有修改任何信息，直接关闭弹窗
           const hasChanges = checkFormChanges()
@@ -504,20 +511,13 @@ const handleConfirmApprovalInfo = async (formEl: FormInstance | undefined) => {
       cloneForm.nodeVos = configList.value
       console.log(cloneForm, 'cloneForm')
       try {
-        mode.value === 'create' && delete cloneForm.id
-        const { status } =
-          mode.value === 'create'
-            ? await createReceivableSchemeApi(cloneForm)
-            : await editReceivableSchemeApi(cloneForm)
+        const { status } = await editReceivableSchemeApi(cloneForm)
         if (status) {
-          ElMessage.success(mode.value === 'create' ? '创建成功' : '编辑成功')
+          ElMessage.success('编辑成功')
           form.value = cloneDeep(baseForm)
           dialogFormVisible.value = false
           approvalInfoDialogVisible.value = false
-          // 刷新表格
-          mode.value === 'create'
-            ? eventbus.$emit('searchReceivableScheme')
-            : eventbus.$emit('queryTable')
+          eventbus.$emit('queryTable')
         }
       } finally {
         approvalInfoLoading.value = false

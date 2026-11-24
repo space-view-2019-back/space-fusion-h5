@@ -127,7 +127,7 @@ const rules = reactive<FormRules>({
   ],
 })
 
-/** 流程展示 demo 数据，效果对齐项目已有审批时间线 */
+/** 发起申请时流程均为未开始，不展示已审批状态 */
 const demoProcessNodes = [
   {
     id: 'demo-1',
@@ -139,15 +139,14 @@ const demoProcessNodes = [
     required: true,
     autoApply: false,
     firstSeq: true,
-    nodeStatus: ProcessStatus.COMPLETED,
+    nodeStatus: ProcessStatus.UN_START,
     handleInfos: [
       {
         id: 'demo-user-1',
         nickname: '张三',
         label: '张三',
-        handleTime: '2026-11-13 09:30:00',
-        nodeStatus: ProcessStatus.COMPLETED,
-        description: '发起节点变更申请',
+        handleTime: '',
+        nodeStatus: ProcessStatus.UN_START,
       },
     ],
   },
@@ -161,14 +160,14 @@ const demoProcessNodes = [
     required: true,
     autoApply: false,
     firstSeq: false,
-    nodeStatus: ProcessStatus.IN_PROGRESS,
+    nodeStatus: ProcessStatus.UN_START,
     handleInfos: [
       {
         id: 'demo-user-2',
         nickname: '李四',
         label: '李四',
         handleTime: '',
-        nodeStatus: ProcessStatus.IN_PROGRESS,
+        nodeStatus: ProcessStatus.UN_START,
       },
     ],
   },
@@ -196,7 +195,7 @@ const demoProcessNodes = [
 ]
 
 const demoProcessInfo = {
-  processStatus: ProcessStatus.IN_PROGRESS,
+  processStatus: ProcessStatus.UN_START,
   processNodeList: demoProcessNodes,
 }
 
