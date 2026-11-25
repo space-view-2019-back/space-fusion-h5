@@ -110,7 +110,7 @@ export const useOverviewDashboard = () => {
     return day < historyStart || day > baseDate
   }
 
-  /** 开拓→签约转换率 */
+  /** 开拓→签约转化率 */
   const conversionRate = computed(() => {
     const { converted, total } = periodStats.value.explore
     return Math.round((converted / total) * 1000) / 10
@@ -172,7 +172,7 @@ export const useOverviewDashboard = () => {
       },
       {
         key: 'rate',
-        label: '开拓→签约转换率',
+        label: '开拓→签约转化率',
         value: `${conversionRate.value}%`,
         sub: `转签约 ${explore.converted} / 开拓总数 ${explore.total}`,
         target: projectTarget('开拓'),
@@ -356,7 +356,7 @@ export const useOverviewDashboard = () => {
   }
 
   const exploreCategoryOption = computed(() =>
-    makeCategoryPieOption('开拓项目', periodStats.value.exploreCategory, [
+    makeCategoryPieOption('市场开拓', periodStats.value.exploreCategory, [
       tokens.value['--chart-1'],
       tokens.value['--chart-2'],
       tokens.value['--chart-3'],

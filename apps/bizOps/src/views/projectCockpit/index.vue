@@ -41,7 +41,7 @@
       <div class="kpi">
         <div class="kpi-label">项目状态</div>
         <div class="kpi-value">{{ project.status }}</div>
-        <div class="kpi-sub">开拓项目 · 不做项目预算</div>
+        <div class="kpi-sub">市场开拓 · 不做项目预算</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">进展上报次数</div>
@@ -97,7 +97,7 @@
             planNodes.length
           }}
         </div>
-        <div class="kpi-sub">立项项目计划执行</div>
+        <div class="kpi-sub">签约转化计划执行</div>
       </div>
       <div class="kpi" :class="{ danger: riskCount > 0 }">
         <div class="kpi-label">风险状态</div>
@@ -108,12 +108,12 @@
       </div>
     </div>
 
-    <!-- 中部：开拓项目为费用支出趋势，正式项目为图形区 + 明细切换区 -->
+    <!-- 中部：市场开拓为费用支出趋势，正式项目为图形区 + 明细切换区 -->
     <div v-if="isExplore" class="mid mid-explore">
       <section class="panel">
         <div class="panel-hd">
           <span class="panel-title">项目费用支出</span>
-          <span class="panel-note">开拓项目预支出的实际费用 · 万元</span>
+          <span class="panel-note">市场开拓预支出的实际费用 · 万元</span>
         </div>
         <div class="chart-box chart-box-lg">
           <EChart class="chart" :option="costBreakdownOption" />
@@ -313,7 +313,7 @@
           <span class="panel-title">
             {{ isFormal ? '项目计划节点执行情况' : '项目进展情况' }}
           </span>
-          <span v-if="isFormal" class="panel-note">立项项目计划进度跟踪</span>
+          <span v-if="isFormal" class="panel-note">签约转化计划进度跟踪</span>
         </div>
         <div v-if="isFormal" class="slot-stack">
           <EChart class="chart plan-bar" :option="planProgressOption" />
@@ -761,7 +761,7 @@ h1 {
   background: var(--cockpit-panel-inner);
 }
 
-/* 开拓项目：中部为费用支出构成 + 费用支出趋势，两块各占一半 */
+/* 市场开拓：中部为费用支出构成 + 费用支出趋势，两块各占一半 */
 .chart-box-lg {
   flex: 1 1 0;
   padding: 4px 10px 6px;

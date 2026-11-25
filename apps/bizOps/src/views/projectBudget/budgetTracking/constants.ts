@@ -15,7 +15,7 @@ export const PROJECT_TYPE = {
 
 export const CATEGORY_OPTIONS: SelectOption[] = [
   { label: '市场开拓', value: String(PROJECT_TYPE.PRE_RESEARCH) },
-  { label: '签约转换', value: String(PROJECT_TYPE.MODEL) },
+  { label: '签约转化', value: String(PROJECT_TYPE.MODEL) },
 ]
 
 export const BUDGET_STATUS_META: Record<

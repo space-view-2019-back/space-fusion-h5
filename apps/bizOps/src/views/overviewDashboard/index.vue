@@ -97,7 +97,7 @@
           </div>
           <div class="rate-box">
             <div class="rate-num">{{ conversionRate }}%</div>
-            <div class="rate-label">开拓→签约转换率</div>
+            <div class="rate-label">开拓→签约转化率</div>
             <div class="rate-sub">
               转签约 {{ periodStats.explore.converted }} / 开拓总数
               {{ periodStats.explore.total }}
@@ -131,11 +131,11 @@
         </div>
         <div class="category-pies">
           <div class="cat-pie" @click="openList(projectTarget('开拓'))">
-            <div class="mini-title">开拓项目</div>
+            <div class="mini-title">市场开拓</div>
             <EChart :option="exploreCategoryOption" />
           </div>
           <div class="cat-pie" @click="openList(projectTarget('正式'))">
-            <div class="mini-title">签约项目</div>
+            <div class="mini-title">签约转化</div>
             <EChart :option="formalCategoryOption" />
           </div>
         </div>
@@ -409,14 +409,14 @@ const kpis = computed<KpiItem[]>(() => {
     },
     {
       key: 'development',
-      label: '开拓项目',
+      label: '市场开拓',
       value: d?.developmentProjectCount ?? '—',
       sub: '市场开拓口径',
       target: projectTarget('开拓'),
     },
     {
       key: 'established',
-      label: '立项项目',
+      label: '签约转化',
       value: d?.establishedProjectCount ?? '—',
       sub: '签约立项口径',
       target: projectTarget('正式'),

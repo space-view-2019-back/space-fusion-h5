@@ -288,7 +288,7 @@ export const riskBriefs: RiskBriefItem[] = [
   {
     id: 'R7',
     projectName: '某集团数据中台预研',
-    reason: '开拓项目周进展连续 2 周未报',
+    reason: '市场开拓周进展连续 2 周未报',
     metric: '未报×2',
     level: 'danger',
   },

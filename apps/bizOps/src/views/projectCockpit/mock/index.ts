@@ -586,7 +586,7 @@ const planNodeMap: Record<string, ProjectPlanNode[]> = {
   ],
 }
 
-/** 立项项目计划节点执行 */
+/** 签约转化计划节点执行 */
 export const getProjectPlanNodes = (projectId: string): ProjectPlanNode[] =>
   planNodeMap[projectId] || [
     {
@@ -904,7 +904,7 @@ export const getProjectProgressReports = (
     .slice()
     .sort((a, b) => (a.reportTime < b.reportTime ? 1 : -1))
 
-/** 项目费用支出构成（开拓项目预支出的实际费用按科目拆分） */
+/** 项目费用支出构成（市场开拓预支出的实际费用按科目拆分） */
 const costBreakdownWeights: Array<{ name: string; weight: number }> = [
   { name: '人力工时', weight: 0.42 },
   { name: '物资设备', weight: 0.18 },

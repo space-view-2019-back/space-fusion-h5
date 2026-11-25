@@ -133,11 +133,9 @@ import {
   BudgetAnalysisRowVO,
   getBudgetAnalysisTableApi,
 } from '@bizOps/api/budget-analysis'
-import { getPlanSelectApi } from '@bizOps/api/project'
+import { BudgetTemplateProjectTypeEnum } from '@bizOps/api/budget-template'
 import { VueSelectVO } from '@bizOps/api/model'
-import {
-  BudgetTemplateProjectTypeEnum,
-} from '@bizOps/api/budget-template'
+import { getPlanSelectApi } from '@bizOps/api/project'
 
 import { nextTick, onMounted, reactive, ref } from 'vue'
 
@@ -154,8 +152,8 @@ const query = reactive<{
 })
 
 const projectTypeOptions = [
-  { label: '开拓项目', value: BudgetTemplateProjectTypeEnum.EXPLORE },
-  { label: '立项项目', value: BudgetTemplateProjectTypeEnum.ESTABLISH },
+  { label: '市场开拓', value: BudgetTemplateProjectTypeEnum.EXPLORE },
+  { label: '签约转化', value: BudgetTemplateProjectTypeEnum.ESTABLISH },
 ]
 
 const projectOptions = ref<VueSelectVO[]>([])

@@ -29,7 +29,7 @@ export interface ContractNode {
   confirmer?: string
 }
 
-/** 立项项目计划节点 */
+/** 签约转化计划节点 */
 export interface ProjectPlanNode {
   id: string
   name: string
@@ -64,7 +64,7 @@ export interface ErpSummary {
   count: number
 }
 
-/** 开拓项目进展上报 */
+/** 市场开拓进展上报 */
 export interface ProgressReportItem {
   id: string
   projectId: string

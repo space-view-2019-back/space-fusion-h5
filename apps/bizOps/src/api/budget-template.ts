@@ -5,15 +5,15 @@ const BASE = '/space-fusion-biz-ops/budget-template'
 /**
  * 预算模板 VO
  */
-/** 模板适用项目类型：1-开拓项目，2-立项项目，空-通用 */
+/** 模板适用项目类型：1-市场开拓，2-签约转化，空-通用 */
 export enum BudgetTemplateProjectTypeEnum {
   EXPLORE = 1,
   ESTABLISH = 2,
 }
 
 export const BUDGET_TEMPLATE_PROJECT_TYPE_OPTIONS = [
-  { label: '开拓项目', value: BudgetTemplateProjectTypeEnum.EXPLORE },
-  { label: '立项项目', value: BudgetTemplateProjectTypeEnum.ESTABLISH },
+  { label: '市场开拓', value: BudgetTemplateProjectTypeEnum.EXPLORE },
+  { label: '签约转化', value: BudgetTemplateProjectTypeEnum.ESTABLISH },
   { label: '通用', value: null as unknown as number },
 ]
 
@@ -32,7 +32,7 @@ export interface BudgetTemplateVO {
    */
   sort?: number
   /**
-   * 适用项目类型：1-开拓项目，2-立项项目，空-通用
+   * 适用项目类型：1-市场开拓，2-签约转化，空-通用
    */
   projectType?: number | null
   /**
