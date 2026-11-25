@@ -407,26 +407,30 @@
 
           <template #favorite="{ row }">
             <el-tooltip
-              :content="isFavorite(row.id) ? '取消收藏' : '收藏合同'"
+              v-if="isFavorite(row.id)"
+              content="已收藏"
               placement="top"
             >
-              <el-button
-                class="favorite-btn"
-                :class="{ 'is-favorited': isFavorite(row.id) }"
-                link
-                size="small"
-                :loading="favoriteLoadingIds.has(row.id)"
-                @click.stop="handleToggleFavorite(row)"
-              >
+              <span class="favorite-star is-favorited">
                 <el-icon :size="16">
-                  <StarFilled v-if="isFavorite(row.id)" />
-                  <Star v-else />
+                  <StarFilled />
                 </el-icon>
-              </el-button>
+              </span>
             </el-tooltip>
           </template>
 
           <template #action="{ row }">
+            <el-button
+              class="favorite-btn"
+              :class="{ 'is-favorited': isFavorite(row.id) }"
+              :type="isFavorite(row.id) ? 'warning' : 'primary'"
+              link
+              size="small"
+              :loading="favoriteLoadingIds.has(row.id)"
+              @click.stop="handleToggleFavorite(row)"
+            >
+              {{ isFavorite(row.id) ? '取消收藏' : '收藏' }}
+            </el-button>
             <el-button
               type="primary"
               link
@@ -536,7 +540,7 @@ import {
   NodeStatusEnum,
   receiveInvoiceApi,
 } from '@bizOps/api/contract'
-import { Star, StarFilled } from '@element-plus/icons-vue'
+import { StarFilled } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { VxeGridInstance, VxeGridProps } from 'vxe-table'
 
@@ -1396,7 +1400,7 @@ const gridOptions = computed<VxeGridProps>(() => {
     },
     {
       title: '操作',
-      width: 160,
+      width: 220,
       fixed: 'right',
       align: 'center',
       slots: { default: 'action' },
@@ -1502,49 +1506,86 @@ const gridOptions = computed<VxeGridProps>(() => {
   background-color: var(--fill-light) !important;
 }
 
-:deep(.vxe-body--row.favorite-row) {
-  background: linear-gradient(
-    90deg,
-    rgba(251, 191, 36, 0.16) 0%,
-    rgba(251, 191, 36, 0.06) 48%,
-    rgba(251, 191, 36, 0.02) 100%
-  ) !important;
+/*
+ * 收藏行底色：写在单元格上，并覆盖左右固定列区域。
+ * 固定列是独立层，行级渐变会被其默认底色挡住，故改用统一半透明色。
+ */
+:deep(.vxe-body--row.favorite-row),
+:deep(.vxe-table--fixed-left-wrapper .vxe-body--row.favorite-row),
+:deep(.vxe-table--fixed-right-wrapper .vxe-body--row.favorite-row) {
+  background-color: transparent !important;
+}
+
+:deep(.vxe-body--row.favorite-row > .vxe-body--column),
+:deep(.vxe-body--row.favorite-row > .vxe-body--column.col--fixed),
+:deep(
+  .vxe-table--fixed-left-wrapper .vxe-body--row.favorite-row > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-right-wrapper
+    .vxe-body--row.favorite-row
+    > .vxe-body--column
+) {
+  background-color: rgba(251, 191, 36, 0.12) !important;
+}
+
+:deep(
+  .vxe-table--fixed-left-wrapper
+    .vxe-body--row.favorite-row
+    > .vxe-body--column:first-child
+) {
   box-shadow: inset 3px 0 0 #f59e0b;
 }
 
-:deep(.vxe-table--stripe .vxe-body--row.favorite-row.row--stripe) {
-  background: linear-gradient(
-    90deg,
-    rgba(251, 191, 36, 0.18) 0%,
-    rgba(251, 191, 36, 0.08) 48%,
-    rgba(251, 191, 36, 0.03) 100%
-  ) !important;
+:deep(.vxe-table--stripe .vxe-body--row.favorite-row.row--stripe > .vxe-body--column),
+:deep(
+  .vxe-table--fixed-left-wrapper
+    .vxe-body--row.favorite-row.row--stripe
+    > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-right-wrapper
+    .vxe-body--row.favorite-row.row--stripe
+    > .vxe-body--column
+) {
+  background-color: rgba(251, 191, 36, 0.14) !important;
 }
 
-:deep(.vxe-body--row.favorite-row.row--hover),
-:deep(.vxe-body--row.favorite-row.row--current) {
-  background: linear-gradient(
-    90deg,
-    rgba(251, 191, 36, 0.24) 0%,
-    rgba(251, 191, 36, 0.12) 48%,
-    rgba(251, 191, 36, 0.06) 100%
-  ) !important;
+:deep(.vxe-body--row.favorite-row.row--hover > .vxe-body--column),
+:deep(.vxe-body--row.favorite-row.row--current > .vxe-body--column),
+:deep(
+  .vxe-table--fixed-left-wrapper
+    .vxe-body--row.favorite-row.row--hover
+    > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-left-wrapper
+    .vxe-body--row.favorite-row.row--current
+    > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-right-wrapper
+    .vxe-body--row.favorite-row.row--hover
+    > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-right-wrapper
+    .vxe-body--row.favorite-row.row--current
+    > .vxe-body--column
+) {
+  background-color: rgba(251, 191, 36, 0.2) !important;
 }
 
-.favorite-btn {
-  color: var(--text-placeholder);
-  transition:
-    color 0.2s ease,
-    transform 0.2s ease;
+.favorite-star.is-favorited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  line-height: 1;
+}
 
-  &:hover {
-    color: #f59e0b;
-    transform: scale(1.08);
-  }
-
-  &.is-favorited {
-    color: #f59e0b;
-  }
+.favorite-btn.is-favorited {
+  font-weight: 600;
 }
 
 :deep(.vxe-table--render-default .vxe-body--column) {

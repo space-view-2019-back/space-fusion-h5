@@ -14,8 +14,8 @@ export const PROJECT_TYPE = {
 } as const
 
 export const CATEGORY_OPTIONS: SelectOption[] = [
-  { label: '预研项目', value: String(PROJECT_TYPE.PRE_RESEARCH) },
-  { label: '型号项目', value: String(PROJECT_TYPE.MODEL) },
+  { label: '市场开拓', value: String(PROJECT_TYPE.PRE_RESEARCH) },
+  { label: '签约转换', value: String(PROJECT_TYPE.MODEL) },
 ]
 
 export const BUDGET_STATUS_META: Record<
@@ -42,7 +42,10 @@ export const BUDGET_STATUS_META: Record<
 /** 执行状态：1-未开始，2-未执行，3-执行中，4-已完成 */
 export const RUN_STATUS_META: Record<
   RunStatus,
-  { label: string; tagType: 'info' | 'primary' | 'success' | 'warning' | 'danger' }
+  {
+    label: string
+    tagType: 'info' | 'primary' | 'success' | 'warning' | 'danger'
+  }
 > = {
   'not-started': { label: '未开始', tagType: 'info' },
   'not-executed': { label: '未执行', tagType: 'warning' },
