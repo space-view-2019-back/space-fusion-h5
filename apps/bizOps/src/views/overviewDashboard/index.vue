@@ -621,7 +621,8 @@ h1 {
   flex: 1.5 1 0;
   min-height: 240px;
   display: grid;
-  grid-template-columns: 1.25fr 1.15fr 0.9fr;
+  /* 轨道须用 minmax(0, …)：ECharts 会给容器内层 div 写死 px 宽度，裸 fr 会把它当作轨道最小尺寸 */
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.15fr) minmax(0, 0.9fr);
   grid-template-rows: 1fr;
   gap: 12px;
 }
@@ -739,7 +740,8 @@ h1 {
   min-height: 0;
   margin-top: 10px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* 同 .grid-mid：轨道须用 minmax(0, …)，否则图表固定 px 宽度会托住轨道下限 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -768,7 +770,8 @@ h1 {
   flex: 1 1 42%;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* 同 .grid-mid：轨道须用 minmax(0, …)，否则图表固定 px 宽度会托住轨道下限 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
