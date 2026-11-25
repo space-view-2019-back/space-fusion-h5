@@ -10,7 +10,7 @@ export const FORMAL_CATEGORIES = [
   '其他',
 ] as const
 
-/** 开拓项目分类，顺序即环形图展示顺序 */
+/** 市场开拓分类，顺序即环形图展示顺序 */
 export const EXPLORE_CATEGORIES = [
   '客户预研',
   '市场开拓',
@@ -21,7 +21,7 @@ export const EXPLORE_CATEGORIES = [
 /** 签约项目分类名 */
 export type FormalCategory = (typeof FORMAL_CATEGORIES)[number]
 
-/** 开拓项目分类名 */
+/** 市场开拓分类名 */
 export type ExploreCategory = (typeof EXPLORE_CATEGORIES)[number]
 
 /** 签约项目在区间内的状态分布 */
@@ -33,7 +33,7 @@ export interface FormalStats {
   finished: number
 }
 
-/** 开拓项目在区间内的状态分布 */
+/** 市场开拓在区间内的状态分布 */
 export interface ExploreStats {
   total: number
   converted: number
@@ -48,13 +48,13 @@ export interface CategoryItem {
   value: number
 }
 
-/** 单月统计明细：当月新立项项目的状态分布与分类构成 */
+/** 单月统计明细：当月新签约转化的状态分布与分类构成 */
 export interface MonthStats {
   formal: FormalStats
   explore: ExploreStats
   /** 签约项目分类构成 */
   formalCategory: Record<FormalCategory, number>
-  /** 开拓项目分类构成 */
+  /** 市场开拓分类构成 */
   exploreCategory: Record<ExploreCategory, number>
   /** 当月新签合同金额（万元） */
   contractTotal: number

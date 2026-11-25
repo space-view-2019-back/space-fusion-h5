@@ -22,7 +22,7 @@
         </span>
         <span>
           金额单位
-          <b>元</b>
+          <b>{{ currencyUnit }}</b>
         </span>
       </div>
     </div>
@@ -87,6 +87,7 @@ const props = defineProps<{
   runStatusOptions: SelectOption[]
   budgetYear: number
   department: string
+  currencyUnit: string
 }>()
 
 const emit = defineEmits<{

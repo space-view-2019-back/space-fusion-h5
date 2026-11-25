@@ -94,8 +94,8 @@ interface TemplateForm {
 }
 
 const projectTypeOptions = [
-  { label: '开拓项目', value: 1 },
-  { label: '立项项目', value: 2 },
+  { label: '市场开拓', value: 1 },
+  { label: '签约转化', value: 2 },
 ]
 
 const emit = defineEmits<{

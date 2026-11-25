@@ -1,5 +1,5 @@
 <template>
-  <div class="page">
+  <div v-loading="loading" class="page">
     <SearchBar
       v-model:category="category"
       v-model:keyword="keyword"
@@ -12,6 +12,7 @@
       :run-status-options="runStatusOptions"
       :budget-year="budgetYear"
       :department="department"
+      :currency-unit="currencyUnit"
       @reset="reset"
       @export="handleExport"
     />
@@ -19,15 +20,15 @@
     <div class="summary">
       <div class="s-item">
         <b>{{ formatAmount(summary.budget) }}</b>
-        <span>预算总额(万元)</span>
+        <span>预算总额({{ currencyUnit }})</span>
       </div>
       <div class="s-item">
         <b>{{ formatAmount(summary.executed) }}</b>
-        <span>已执行(万元)</span>
+        <span>已执行({{ currencyUnit }})</span>
       </div>
       <div class="s-item">
         <b>{{ formatAmount(summary.variance) }}</b>
-        <span>结余(万元)</span>
+        <span>结余({{ currencyUnit }})</span>
       </div>
       <div class="s-item">
         <b>{{ formatRate(summary.rate) }}</b>
@@ -62,6 +63,8 @@ import { formatAmount, formatRate } from './utils/format'
 const {
   budgetYear,
   department,
+  currencyUnit,
+  loading,
   category,
   keyword,
   yearFilter,

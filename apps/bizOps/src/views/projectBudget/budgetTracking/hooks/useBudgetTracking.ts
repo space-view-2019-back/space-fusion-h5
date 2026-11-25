@@ -1,14 +1,15 @@
-import { computed, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+
+import { getBudgetExecutionListApi } from '@/api/budget-execution'
 
 import {
   BUDGET_STATUS_OPTIONS,
   BUDGET_YEAR,
+  CATEGORY_OPTIONS,
   CURRENCY_UNIT,
   DEPARTMENT,
-  PROJECT_DEPTH,
   RUN_STATUS_OPTIONS,
 } from '../constants'
-import { flatSubjects } from '../mock/flatSubjects'
 import type { ProjectRow } from '../types'
 import {
   budgetStatusLabel,
@@ -16,58 +17,41 @@ import {
   formatRate,
   runStatusLabel,
 } from '../utils/format'
-import {
-  buildSubjectTree,
-  collectByDepth,
-  resolveRunStatus,
-  toProjectRow,
-} from '../utils/tree'
+import { mapExecutionRow } from '../utils/mapRow'
 
 export const useBudgetTracking = () => {
-  const tree = shallowRef(buildSubjectTree(flatSubjects))
   const category = ref('all')
   const keyword = ref('')
   const yearFilter = ref<string | number>('all')
   const budgetStatus = ref('all')
   const runStatus = ref('all')
+  const loading = ref(false)
+  const allProjects = shallowRef<ProjectRow[]>([])
 
-  const root = computed(() => tree.value[0])
+  const categories = CATEGORY_OPTIONS
 
-  const categories = computed(() =>
-    root.value
-      ? root.value.children.map((item) => ({
-          value: item.code,
-          label: item.name,
-        }))
-      : []
-  )
-
-  const categoryLabel = computed(
-    () => categories.value.find((item) => item.value === category.value)?.label || ''
-  )
-
-  const allProjects = computed(() => {
-    const rootNode = root.value
-    if (!rootNode) return [] as ProjectRow[]
-
-    const rows: ProjectRow[] = []
-    rootNode.children.forEach((categoryNode) => {
-      const projects: typeof categoryNode.children = []
-      collectByDepth(categoryNode.children, PROJECT_DEPTH, projects)
-      const targets = projects.length ? projects : categoryNode.children
-      targets.forEach((projectNode) => {
-        const row = toProjectRow(projectNode)
-        row.runStatus = resolveRunStatus(projectNode, row.year)
-        rows.push(row)
-      })
-    })
-    return rows
-  })
+  const fetchList = async () => {
+    loading.value = true
+    try {
+      const projectType =
+        category.value === 'all' ? undefined : Number(category.value)
+      const res = await getBudgetExecutionListApi(
+        projectType != null && !Number.isNaN(projectType)
+          ? { projectType }
+          : undefined
+      )
+      allProjects.value = (res.info?.rows ?? []).map(mapExecutionRow)
+    } catch {
+      allProjects.value = []
+    } finally {
+      loading.value = false
+    }
+  }
 
   const yearOptions = computed(() => {
-    const years = [...new Set(allProjects.value.map((item) => item.year))].sort(
-      (a, b) => b - a
-    )
+    const years = [
+      ...new Set(allProjects.value.map((item) => item.year).filter(Boolean)),
+    ].sort((a, b) => b - a)
     return [
       { label: '全部年份', value: 'all' },
       ...years.map((year) => ({ label: `${year} 年`, value: year })),
@@ -77,11 +61,13 @@ export const useBudgetTracking = () => {
   const projects = computed(() => {
     const kw = keyword.value.trim().toLowerCase()
     return allProjects.value.filter((row) => {
-      if (category.value !== 'all' && !row.ownerPath.startsWith(categoryLabel.value)) {
+      if (yearFilter.value !== 'all' && row.year !== yearFilter.value) {
         return false
       }
-      if (yearFilter.value !== 'all' && row.year !== yearFilter.value) return false
-      if (budgetStatus.value !== 'all' && row.budgetStatus !== budgetStatus.value) {
+      if (
+        budgetStatus.value !== 'all' &&
+        row.budgetStatus !== budgetStatus.value
+      ) {
         return false
       }
       if (runStatus.value !== 'all' && row.runStatus !== runStatus.value) {
@@ -91,7 +77,8 @@ export const useBudgetTracking = () => {
       return (
         row.name.toLowerCase().includes(kw) ||
         row.fullName.toLowerCase().includes(kw) ||
-        row.code.toLowerCase().includes(kw)
+        row.code.toLowerCase().includes(kw) ||
+        (row.projectNumber ?? '').toLowerCase().includes(kw)
       )
     })
   })
@@ -161,10 +148,19 @@ export const useBudgetTracking = () => {
     URL.revokeObjectURL(url)
   }
 
+  watch(category, () => {
+    void fetchList()
+  })
+
+  onMounted(() => {
+    void fetchList()
+  })
+
   return {
     budgetYear: BUDGET_YEAR,
     department: DEPARTMENT,
     currencyUnit: CURRENCY_UNIT,
+    loading,
     category,
     keyword,
     yearFilter,
@@ -178,5 +174,6 @@ export const useBudgetTracking = () => {
     summary,
     reset,
     exportCsv,
+    fetchList,
   }
 }

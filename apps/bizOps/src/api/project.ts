@@ -111,7 +111,7 @@ export interface ProjectImportRowVO {
   startTime?: string
   schedulePlan?: string
   otherNotes?: string
-  /** 项目类型：1-开拓项目，2-立项项目 */
+  /** 项目类型：1-市场开拓，2-签约转化 */
   projectType?: string | number
 }
 

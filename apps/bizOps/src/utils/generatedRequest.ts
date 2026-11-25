@@ -10,6 +10,7 @@ import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 
 import {
   AppropriationRequestControllerApi,
+  BudgetExecutionControllerApi,
   Configuration as BizOpsConfiguration,
   ContractControllerApi,
   CustomDictControllerApi,
@@ -115,6 +116,12 @@ export const invoiceApplicationApi = new InvoiceApplicationControllerApi(
 )
 
 export const opsOverviewApi = new OpsOverviewControllerApi(
+  bizOpsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const budgetExecutionApi = new BudgetExecutionControllerApi(
   bizOpsApiConfiguration,
   undefined,
   axiosInstance

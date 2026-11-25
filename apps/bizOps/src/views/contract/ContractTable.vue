@@ -405,7 +405,32 @@
             </Tag>
           </template>
 
+          <template #favorite="{ row }">
+            <el-tooltip
+              v-if="isFavorite(row.id)"
+              content="已收藏"
+              placement="top"
+            >
+              <span class="favorite-star is-favorited">
+                <el-icon :size="16">
+                  <StarFilled />
+                </el-icon>
+              </span>
+            </el-tooltip>
+          </template>
+
           <template #action="{ row }">
+            <el-button
+              class="favorite-btn"
+              :class="{ 'is-favorited': isFavorite(row.id) }"
+              :type="isFavorite(row.id) ? 'warning' : 'primary'"
+              link
+              size="small"
+              :loading="favoriteLoadingIds.has(row.id)"
+              @click.stop="handleToggleFavorite(row)"
+            >
+              {{ isFavorite(row.id) ? '取消收藏' : '收藏' }}
+            </el-button>
             <el-button
               type="primary"
               link
@@ -500,6 +525,9 @@
 
 <script lang="ts" setup>
 import {
+  cancelContractFavoriteApi,
+  collectContractFavoriteApi,
+  ContractFavoriteItem,
   ContractListItem,
   ContractListRequest,
   ContractNatureEnum,
@@ -507,14 +535,16 @@ import {
   deleteContractApi,
   deleteContractNodeApi,
   getContractDetailApi,
+  getContractFavoritePageApi,
   getContractListApi,
   NodeStatusEnum,
   receiveInvoiceApi,
 } from '@bizOps/api/contract'
+import { StarFilled } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { VxeGridInstance, VxeGridProps } from 'vxe-table'
 
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -541,7 +571,21 @@ const gridHeight = computed(() =>
 const current = ref(1)
 const pageSize = ref(20)
 const total = ref(0)
-const searchParams = ref<Partial<ContractListRequest>>({})
+const searchParams = ref<Partial<ContractListRequest> & { onlyFavorite?: boolean }>(
+  {}
+)
+
+/** 当前用户已收藏的合同 ID 集合 */
+const favoriteContractIds = ref<Set<string>>(new Set())
+/** 收藏操作 loading 中的合同 ID */
+const favoriteLoadingIds = reactive(new Set<string>())
+/** 是否仅展示收藏列表 */
+const onlyFavorite = computed(() => Boolean(searchParams.value.onlyFavorite))
+
+const isFavorite = (contractId?: string) => {
+  if (!contractId) return false
+  return favoriteContractIds.value.has(String(contractId))
+}
 
 // 节点操作相关状态
 const nodeDialogVisible = ref(false)
@@ -600,18 +644,20 @@ onMounted(async () => {
     currentNodeData.value = undefined
     current.value = 1
     pageSize.value = 10
-    await updateTable()
+    await Promise.all([loadFavoriteIds(), updateTable()])
   })
   eventbus.$on(
     'searchContract',
-    async (params: Partial<ContractListRequest>) => {
+    async (
+      params: Partial<ContractListRequest> & { onlyFavorite?: boolean }
+    ) => {
       searchParams.value = params
       current.value = 1
       await updateTable()
     }
   )
   eventbus.$on('refreshContractDetails', refreshContractDetails)
-  await updateTable()
+  await Promise.all([loadFavoriteIds(), updateTable()])
 })
 /**
  * 只刷新currentContractId
@@ -646,13 +692,100 @@ onUnmounted(() => {
  */
 const tableLoading = ref(false)
 const tableData = ref<ContractListItem[]>([])
+
+/**
+ * 拉取全部收藏合同 ID（用于列表高亮与星标状态）
+ * @author luoyt
+ */
+const loadFavoriteIds = async () => {
+  try {
+    const ids = new Set<string>()
+    let page = 1
+    const size = 200
+    let totalCount = Infinity
+
+    while (ids.size < totalCount) {
+      const { status, info } = await getContractFavoritePageApi({
+        current: page,
+        size,
+      })
+      if (!status || !info) break
+
+      const records = info.records || []
+      totalCount = Number(info.total || 0)
+      records.forEach((item: ContractFavoriteItem) => {
+        if (item.contractId) {
+          ids.add(String(item.contractId))
+        }
+      })
+
+      if (records.length === 0 || records.length < size) break
+      page += 1
+      // 安全上限，避免异常分页死循环
+      if (page > 50) break
+    }
+
+    favoriteContractIds.value = ids
+  } catch (error) {
+    console.error('获取合同收藏列表失败:', error)
+  }
+}
+
+/**
+ * 将收藏 VO 映射为合同列表行结构
+ * @author luoyt
+ */
+const mapFavoriteToListItem = (
+  item: ContractFavoriteItem
+): ContractListItem => {
+  return {
+    id: String(item.contractId || ''),
+    contractName: item.contractName || '',
+    contractNumber: item.contractNumber || '',
+    counterpartyUnit: item.counterpartyUnit || '',
+    totalAmountIncludingTax: 0,
+    taxRate: 0,
+    contractNature: item.contractNature as any,
+    signingDate: item.signingDate || '',
+    procurementMethod: item.procurementMethod || '',
+    projectName: '',
+    contractHandlerId: item.contractHandlerId || '',
+    createTime: item.favoritedAt || '',
+    updateTime: item.favoritedAt || '',
+    favoritedAt: item.favoritedAt,
+    favoriteId: item.favoriteId,
+    isFavorite: true,
+  }
+}
+
 const updateTable = async () => {
   tableLoading.value = true
   try {
+    if (onlyFavorite.value) {
+      const { status, info } = await getContractFavoritePageApi({
+        current: current.value,
+        size: pageSize.value,
+        contractNumber: searchParams.value.contractNumber,
+      })
+      if (status && info) {
+        const records = (info.records || []).map(mapFavoriteToListItem)
+        tableData.value = records
+        total.value = Number(info.total || 0)
+        // 同步当前页收藏状态
+        const nextIds = new Set(favoriteContractIds.value)
+        records.forEach((row) => {
+          if (row.id) nextIds.add(String(row.id))
+        })
+        favoriteContractIds.value = nextIds
+      }
+      return
+    }
+
+    const { onlyFavorite: _onlyFavorite, ...listParams } = searchParams.value
     const { status, info } = await getContractListApi({
       page: current.value,
       size: pageSize.value,
-      ...searchParams.value,
+      ...listParams,
     } as ContractListRequest)
     if (status) {
       tableData.value = info.records
@@ -662,6 +795,51 @@ const updateTable = async () => {
     console.error('获取合同列表失败:', error)
   } finally {
     tableLoading.value = false
+  }
+}
+
+/**
+ * 收藏 / 取消收藏
+ * @author luoyt
+ */
+const handleToggleFavorite = async (row: ContractListItem) => {
+  const contractId = String(row.id || '')
+  if (!contractId) {
+    ElMessage.error('合同ID不能为空')
+    return
+  }
+  if (favoriteLoadingIds.has(contractId)) return
+
+  const favorited = isFavorite(contractId)
+  favoriteLoadingIds.add(contractId)
+  try {
+    const { status } = favorited
+      ? await cancelContractFavoriteApi(contractId)
+      : await collectContractFavoriteApi(contractId)
+
+    if (!status) return
+
+    const nextIds = new Set(favoriteContractIds.value)
+    if (favorited) {
+      nextIds.delete(contractId)
+      ElMessage.success('已取消收藏')
+      // 仅看收藏时，取消后从当前列表移除
+      if (onlyFavorite.value) {
+        tableData.value = tableData.value.filter(
+          (item) => String(item.id) !== contractId
+        )
+        total.value = Math.max(0, total.value - 1)
+      }
+    } else {
+      nextIds.add(contractId)
+      ElMessage.success('收藏成功')
+    }
+    favoriteContractIds.value = nextIds
+  } catch (error) {
+    console.error('切换合同收藏失败:', error)
+    ElMessage.error(favorited ? '取消收藏失败' : '收藏失败')
+  } finally {
+    favoriteLoadingIds.delete(contractId)
   }
 }
 
@@ -1078,7 +1256,11 @@ const handleAppropriationRequestSuccess = async () => {
 /**
  * Grid 配置选项
  */
-const gridOptions = computed<VxeGridProps>(() => ({
+const gridOptions = computed<VxeGridProps>(() => {
+  // 读取收藏集合，确保星标变化后行高亮同步刷新
+  const favoriteIds = favoriteContractIds.value
+
+  return {
   border: 'none',
   stripe: true,
   showOverflow: true,
@@ -1092,13 +1274,36 @@ const gridOptions = computed<VxeGridProps>(() => ({
     useKey: true,
     height: 40,
   },
+  rowClassName: ({ row }: { row: ContractListItem }) =>
+    favoriteIds.has(String(row.id)) ? 'favorite-row' : '',
   columnConfig: { resizable: true },
   scrollY: { enabled: true, gt: 0 },
   loading: tableLoading.value,
   sortConfig: { trigger: 'cell' },
-  expandConfig: {
-    trigger: 'cell',
-  },
+  expandConfig: onlyFavorite.value
+    ? {
+        trigger: 'cell' as const,
+        lazy: true,
+        loadMethod: async ({ row }: { row: ContractListItem }) => {
+          // 收藏列表字段较少，展开时补拉合同详情以展示标的与节点
+          if (row.subjectList && row.subjectList.length > 0) return
+          if (!row.id) return
+          try {
+            const { status, info } = await getContractDetailApi(row.id)
+            if (status && info) {
+              Object.assign(row, {
+                ...info,
+                subjectList: info.subjectList || [],
+              })
+            }
+          } catch (error) {
+            console.error('展开收藏合同详情失败:', error)
+          }
+        },
+      }
+    : {
+        trigger: 'cell' as const,
+      },
   align: 'left',
   headerAlign: 'left',
   size: 'mini',
@@ -1109,6 +1314,14 @@ const gridOptions = computed<VxeGridProps>(() => ({
       width: 80,
       fixed: 'left',
       slots: { content: 'expand_content', default: 'expand_seq' },
+    },
+    {
+      field: 'favorite',
+      title: '',
+      width: 44,
+      fixed: 'left',
+      align: 'center',
+      slots: { default: 'favorite' },
     },
     {
       field: 'projectNames',
@@ -1187,13 +1400,14 @@ const gridOptions = computed<VxeGridProps>(() => ({
     },
     {
       title: '操作',
-      width: 160,
+      width: 220,
       fixed: 'right',
       align: 'center',
       slots: { default: 'action' },
     },
   ],
-}))
+}
+})
 </script>
 
 <style lang="scss" scoped>
@@ -1290,6 +1504,88 @@ const gridOptions = computed<VxeGridProps>(() => ({
 :deep(.vxe-body--row.row--hover),
 :deep(.vxe-body--row.row--current) {
   background-color: var(--fill-light) !important;
+}
+
+/*
+ * 收藏行底色：写在单元格上，并覆盖左右固定列区域。
+ * 固定列是独立层，行级渐变会被其默认底色挡住，故改用统一半透明色。
+ */
+:deep(.vxe-body--row.favorite-row),
+:deep(.vxe-table--fixed-left-wrapper .vxe-body--row.favorite-row),
+:deep(.vxe-table--fixed-right-wrapper .vxe-body--row.favorite-row) {
+  background-color: transparent !important;
+}
+
+:deep(.vxe-body--row.favorite-row > .vxe-body--column),
+:deep(.vxe-body--row.favorite-row > .vxe-body--column.col--fixed),
+:deep(
+  .vxe-table--fixed-left-wrapper .vxe-body--row.favorite-row > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-right-wrapper
+    .vxe-body--row.favorite-row
+    > .vxe-body--column
+) {
+  background-color: rgba(251, 191, 36, 0.12) !important;
+}
+
+:deep(
+  .vxe-table--fixed-left-wrapper
+    .vxe-body--row.favorite-row
+    > .vxe-body--column:first-child
+) {
+  box-shadow: inset 3px 0 0 #f59e0b;
+}
+
+:deep(.vxe-table--stripe .vxe-body--row.favorite-row.row--stripe > .vxe-body--column),
+:deep(
+  .vxe-table--fixed-left-wrapper
+    .vxe-body--row.favorite-row.row--stripe
+    > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-right-wrapper
+    .vxe-body--row.favorite-row.row--stripe
+    > .vxe-body--column
+) {
+  background-color: rgba(251, 191, 36, 0.14) !important;
+}
+
+:deep(.vxe-body--row.favorite-row.row--hover > .vxe-body--column),
+:deep(.vxe-body--row.favorite-row.row--current > .vxe-body--column),
+:deep(
+  .vxe-table--fixed-left-wrapper
+    .vxe-body--row.favorite-row.row--hover
+    > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-left-wrapper
+    .vxe-body--row.favorite-row.row--current
+    > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-right-wrapper
+    .vxe-body--row.favorite-row.row--hover
+    > .vxe-body--column
+),
+:deep(
+  .vxe-table--fixed-right-wrapper
+    .vxe-body--row.favorite-row.row--current
+    > .vxe-body--column
+) {
+  background-color: rgba(251, 191, 36, 0.2) !important;
+}
+
+.favorite-star.is-favorited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  line-height: 1;
+}
+
+.favorite-btn.is-favorited {
+  font-weight: 600;
 }
 
 :deep(.vxe-table--render-default .vxe-body--column) {

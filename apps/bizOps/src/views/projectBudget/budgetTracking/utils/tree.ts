@@ -159,7 +159,7 @@ export const resolveRunStatus = (
   const rate = budgetSum > 0 ? executedSum / budgetSum : null
   const progress = yearProgress(year)
   if (progress >= 0.5 && rate !== null && rate < progress - DELAY_THRESHOLD) {
-    return 'delayed'
+    return 'not-executed'
   }
   return 'running'
 }

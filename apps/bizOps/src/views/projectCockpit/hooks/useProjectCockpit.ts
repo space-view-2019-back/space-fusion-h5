@@ -165,7 +165,7 @@ export const useProjectCockpit = () => {
   /** 中部分析区切换：预算与支出 / 合同收付款节点执行 */
   const detailTab = ref<'budget' | 'contract'>('budget')
 
-  /** 开拓项目：项目费用支出构成（预支出的实际费用） */
+  /** 市场开拓：项目费用支出构成（预支出的实际费用） */
   const costBreakdownOption = computed(() => {
     const rows = costBreakdown.value
     const total = rows.reduce((s, r) => s + r.value, 0)
@@ -212,7 +212,7 @@ export const useProjectCockpit = () => {
     }
   })
 
-  /** 开拓项目：项目费用支出趋势 */
+  /** 市场开拓：项目费用支出趋势 */
   const costTrendOption = computed(() => {
     const rows = costTrend.value
     const t = tokens.value

@@ -17,8 +17,8 @@ export const PROJECT_DICT_LABELS = [
 
 /** 项目类型 */
 export const PROJECT_TYPE_OPTIONS: ProjectEnumOption[] = [
-  { label: '开拓项目', value: 1 },
-  { label: '立项项目', value: 2 },
+  { label: '市场开拓', value: 1 },
+  { label: '签约转化', value: 2 },
 ]
 
 /** 业务类型（后续会扩充，勿写死 1~N 循环） */

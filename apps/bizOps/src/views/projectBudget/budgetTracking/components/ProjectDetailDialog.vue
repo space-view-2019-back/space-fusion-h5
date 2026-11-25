@@ -50,8 +50,8 @@
         </div>
       </div>
 
-      <div class="detail__subtitle">项目预算明细</div>
-      <div class="detail__table">
+      <div v-if="hasChildren" class="detail__subtitle">项目预算明细</div>
+      <div v-if="hasChildren" class="detail__table">
         <vxe-table
           ref="xTable"
           border="none"
@@ -164,6 +164,9 @@ const dialogTitle = computed(() =>
 )
 
 const tableData = computed(() => (props.row ? [props.row] : []))
+const hasChildren = computed(
+  () => (props.row?.children?.length ?? 0) > 0
+)
 
 watch(
   () => [props.visible, props.row] as const,

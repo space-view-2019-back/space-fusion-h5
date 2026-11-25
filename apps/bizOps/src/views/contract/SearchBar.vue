@@ -5,10 +5,24 @@
         <span class="accent" />
         <div>
           <h2 class="title">合同管理</h2>
-          <p class="desc">按项目与编号检索合同台账</p>
+          <p class="desc">
+            {{
+              onlyFavorite
+                ? '正在查看我的收藏合同'
+                : '按项目与编号检索合同台账'
+            }}
+          </p>
         </div>
       </div>
       <div class="actions">
+        <el-button
+          :type="onlyFavorite ? 'warning' : 'default'"
+          :plain="!onlyFavorite"
+          @click="toggleFavoriteFilter"
+        >
+          <el-icon class="btn-icon"><Star /></el-icon>
+          {{ onlyFavorite ? '全部合同' : '我的收藏' }}
+        </el-button>
         <el-button @click="handleReset">重置</el-button>
         <el-button @click="openDraftDialog">
           <el-icon class="btn-icon"><Document /></el-icon>
@@ -63,14 +77,17 @@
 
 <script setup lang="ts">
 import { ContractListRequest } from '@bizOps/api/contract'
-import { Document, Plus } from '@element-plus/icons-vue'
+import { Document, Plus, Star } from '@element-plus/icons-vue'
 
-import { onMounted, reactive, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 
 import eventbus from '@/utils/eventbus'
 import { useDepartmentFilter } from './hooks/useDepartmentFilter'
 
 const emit = defineEmits(['search'])
+
+/** 是否仅查看我的收藏 */
+const onlyFavorite = ref(false)
 
 const searchForm = reactive<Partial<ContractListRequest>>({
   projectName: '',
@@ -90,7 +107,7 @@ const {
 } = useDepartmentFilter(searchForm)
 
 const handleSearch = () => {
-  emit('search', { ...searchForm })
+  emit('search', { ...searchForm, onlyFavorite: onlyFavorite.value })
 }
 
 watch(
@@ -103,12 +120,18 @@ watch(
   }
 )
 
+const toggleFavoriteFilter = () => {
+  onlyFavorite.value = !onlyFavorite.value
+  handleSearch()
+}
+
 const handleReset = () => {
   resetDepartmentFilter()
+  onlyFavorite.value = false
   searchForm.projectName = ''
   searchForm.projectNumber = ''
   searchForm.contractNumber = ''
-  emit('search', {})
+  emit('search', { onlyFavorite: false })
 }
 
 onMounted(async () => {

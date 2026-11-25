@@ -4,9 +4,11 @@ api.ts
 apis/appropriation-request-controller-api.ts
 apis/budget-analysis-controller-api.ts
 apis/budget-config-controller-api.ts
+apis/budget-execution-controller-api.ts
 apis/budget-import-controller-api.ts
 apis/budget-template-controller-api.ts
 apis/contract-controller-api.ts
+apis/contract-favorite-controller-api.ts
 apis/custom-dict-controller-api.ts
 apis/invoice-application-controller-api.ts
 apis/ops-overview-controller-api.ts
@@ -38,6 +40,10 @@ docs/BudgetConfigControllerApi.md
 docs/BudgetConfigPreviewDetailVO.md
 docs/BudgetConfigPreviewVO.md
 docs/BudgetConfigVO.md
+docs/BudgetExecutionControllerApi.md
+docs/BudgetExecutionQueryDTO.md
+docs/BudgetExecutionRowVO.md
+docs/BudgetExecutionVO.md
 docs/BudgetImportBatchQueryDTO.md
 docs/BudgetImportBatchVO.md
 docs/BudgetImportControllerApi.md
@@ -51,6 +57,7 @@ docs/CommonResponseAppropriationRequestVO.md
 docs/CommonResponseBoolean.md
 docs/CommonResponseBudgetAnalysisVO.md
 docs/CommonResponseBudgetConfigPreviewVO.md
+docs/CommonResponseBudgetExecutionVO.md
 docs/CommonResponseBudgetImportPreviewVO.md
 docs/CommonResponseBudgetImportResultVO.md
 docs/CommonResponseContractSubjectNodeVO.md
@@ -68,6 +75,7 @@ docs/CommonResponseOpsKpiVO.md
 docs/CommonResponsePageAppropriationRequestVO.md
 docs/CommonResponsePageBudgetImportBatchVO.md
 docs/CommonResponsePageBudgetTemplateVO.md
+docs/CommonResponsePageContractFavoriteVO.md
 docs/CommonResponsePageContractNodeChangeRecordVO.md
 docs/CommonResponsePageContractVO.md
 docs/CommonResponsePageCustomDictVO.md
@@ -83,6 +91,10 @@ docs/ContractControllerImportContractsRequest.md
 docs/ContractCreateDTO.md
 docs/ContractDeleteDTO.md
 docs/ContractDetailQueryDTO.md
+docs/ContractFavoriteControllerApi.md
+docs/ContractFavoriteDTO.md
+docs/ContractFavoritePageQueryDTO.md
+docs/ContractFavoriteVO.md
 docs/ContractImportRowVO.md
 docs/ContractNodeChangeRecordPageQueryDTO.md
 docs/ContractNodeChangeRecordVO.md
@@ -124,6 +136,7 @@ docs/PageBProjects.md
 docs/PageBReceiptNotice.md
 docs/PageBudgetImportBatchVO.md
 docs/PageBudgetTemplateVO.md
+docs/PageContractFavoriteVO.md
 docs/PageContractNodeChangeRecordVO.md
 docs/PageContractVO.md
 docs/PageCustomDictVO.md
@@ -131,6 +144,7 @@ docs/PageDCustomDict.md
 docs/PageInvoiceApplicationVO.md
 docs/PageOpsProjectTableVO.md
 docs/PageProjectPageVO.md
+docs/PageRContractFavorite.md
 docs/PageReceiptNoticeVO.md
 docs/PaymentInfo.md
 docs/ProjectControllerApi.md
@@ -147,6 +161,7 @@ docs/QueryBudgetConfigDTO.md
 docs/QueryBudgetTemplateDTO.md
 docs/QueryCustomDictByLabelDTO.md
 docs/QueryCustomDictDTO.md
+docs/RContractFavorite.md
 docs/ReceiptNoticeControllerApi.md
 docs/ReceiptNoticePageQueryDTO.md
 docs/ReceiptNoticeSaveDTO.md
@@ -181,6 +196,9 @@ models/budget-analysis-vo.ts
 models/budget-config-preview-detail-vo.ts
 models/budget-config-preview-vo.ts
 models/budget-config-vo.ts
+models/budget-execution-query-dto.ts
+models/budget-execution-row-vo.ts
+models/budget-execution-vo.ts
 models/budget-import-batch-query-dto.ts
 models/budget-import-batch-vo.ts
 models/budget-import-controller-preview-request.ts
@@ -192,6 +210,7 @@ models/common-response-appropriation-request-vo.ts
 models/common-response-boolean.ts
 models/common-response-budget-analysis-vo.ts
 models/common-response-budget-config-preview-vo.ts
+models/common-response-budget-execution-vo.ts
 models/common-response-budget-import-preview-vo.ts
 models/common-response-budget-import-result-vo.ts
 models/common-response-contract-subject-node-vo.ts
@@ -209,6 +228,7 @@ models/common-response-ops-kpi-vo.ts
 models/common-response-page-appropriation-request-vo.ts
 models/common-response-page-budget-import-batch-vo.ts
 models/common-response-page-budget-template-vo.ts
+models/common-response-page-contract-favorite-vo.ts
 models/common-response-page-contract-node-change-record-vo.ts
 models/common-response-page-contract-vo.ts
 models/common-response-page-custom-dict-vo.ts
@@ -223,6 +243,9 @@ models/contract-controller-import-contracts-request.ts
 models/contract-create-dto.ts
 models/contract-delete-dto.ts
 models/contract-detail-query-dto.ts
+models/contract-favorite-dto.ts
+models/contract-favorite-page-query-dto.ts
+models/contract-favorite-vo.ts
 models/contract-import-row-vo.ts
 models/contract-node-change-record-page-query-dto.ts
 models/contract-node-change-record-vo.ts
@@ -262,6 +285,7 @@ models/page-bprojects.ts
 models/page-breceipt-notice.ts
 models/page-budget-import-batch-vo.ts
 models/page-budget-template-vo.ts
+models/page-contract-favorite-vo.ts
 models/page-contract-node-change-record-vo.ts
 models/page-contract-vo.ts
 models/page-custom-dict-vo.ts
@@ -269,6 +293,7 @@ models/page-dcustom-dict.ts
 models/page-invoice-application-vo.ts
 models/page-ops-project-table-vo.ts
 models/page-project-page-vo.ts
+models/page-rcontract-favorite.ts
 models/page-receipt-notice-vo.ts
 models/payment-info.ts
 models/project-controller-import-projects-request.ts
@@ -284,6 +309,7 @@ models/query-budget-config-dto.ts
 models/query-budget-template-dto.ts
 models/query-custom-dict-by-label-dto.ts
 models/query-custom-dict-dto.ts
+models/rcontract-favorite.ts
 models/receipt-notice-page-query-dto.ts
 models/receipt-notice-save-dto.ts
 models/receipt-notice-vo.ts
