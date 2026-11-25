@@ -513,8 +513,8 @@ watch(
   gap: 10px;
   padding: 12px 14px;
   border-radius: 8px;
-  background: #f7f8fa;
-  border: 1px solid #eef0f3;
+  background: var(--fill-light);
+  border: 1px solid var(--border-lighter);
   flex-shrink: 0;
 }
 
@@ -527,13 +527,13 @@ watch(
 
 .label {
   font-size: 12px;
-  color: #8c8c8c;
+  color: var(--text-regular);
   line-height: 1.2;
 }
 
 .value {
   font-size: 13px;
-  color: #262626;
+  color: var(--text-primary);
   line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -546,7 +546,7 @@ watch(
 }
 
 .remain {
-  color: #1677ff;
+  color: var(--el-color-primary);
 }
 
 .toolbar {
@@ -576,14 +576,14 @@ watch(
   margin: 0 0 16px;
   padding: 10px 12px;
   border-radius: 6px;
-  background: #f0f5ff;
-  color: #595959;
+  background: var(--primary-color-9);
+  color: var(--text-regular);
   font-size: 13px;
 }
 
 .hint-amount {
   margin: 0 4px;
-  color: #1677ff;
+  color: var(--el-color-primary);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

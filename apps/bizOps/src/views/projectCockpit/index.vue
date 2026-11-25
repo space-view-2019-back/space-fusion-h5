@@ -510,9 +510,6 @@ const {
 
 <style scoped>
 .cockpit {
-  --cockpit-panel: rgba(12, 36, 68, 0.82);
-  --cockpit-border: rgba(61, 139, 255, 0.35);
-
   height: 100%;
   /* 抵消 AppMain 的 8px 内边距，让大屏满铺内容区 */
   margin: -8px;
@@ -521,19 +518,23 @@ const {
   gap: 10px;
   padding: 12px 14px 14px;
   overflow: auto;
-  color: #e8f1ff;
+  color: var(--cockpit-text);
   background:
     radial-gradient(
       1100px 460px at 8% -8%,
-      rgba(47, 107, 255, 0.28),
+      var(--cockpit-glow),
       transparent 60%
     ),
     radial-gradient(
       900px 380px at 92% 0%,
-      rgba(34, 211, 238, 0.12),
+      var(--cockpit-glow-soft),
       transparent 55%
     ),
-    linear-gradient(180deg, #071628 0%, #0a1f3a 100%);
+    linear-gradient(
+      180deg,
+      var(--cockpit-bg-from) 0%,
+      var(--cockpit-bg-to) 100%
+    );
 }
 
 /* 顶部标题带 */
@@ -549,10 +550,9 @@ const {
   border-radius: 14px;
   background: linear-gradient(
     90deg,
-    rgba(18, 48, 88, 0.92),
-    rgba(10, 30, 58, 0.72)
+    var(--cockpit-band-from),
+    var(--cockpit-band-to)
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .band-main {
@@ -567,7 +567,7 @@ const {
   height: 32px;
   flex: none;
   fill: none;
-  stroke: #22d3ee;
+  stroke: var(--cockpit-accent);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -582,7 +582,7 @@ h1 {
   font-size: 24px;
   font-weight: 720;
   line-height: 1.2;
-  color: #f2f7ff;
+  color: var(--cockpit-title);
   letter-spacing: 0.02em;
 }
 
@@ -595,18 +595,12 @@ h1 {
 
 .meta {
   font-size: 12px;
-  color: #9ec1ef;
+  color: var(--cockpit-text-label);
   white-space: nowrap;
 }
 
 .project-select {
   width: 280px;
-  --el-fill-color-blank: rgba(7, 24, 48, 0.6);
-  --el-fill-color-light: rgba(47, 107, 255, 0.16);
-  --el-border-color: rgba(61, 139, 255, 0.4);
-  --el-border-color-hover: #22d3ee;
-  --el-text-color-regular: #dbeafe;
-  --el-text-color-placeholder: #7aa2d4;
 }
 
 /* KPI */
@@ -628,23 +622,19 @@ h1 {
   border-radius: 12px;
   background: linear-gradient(
     180deg,
-    rgba(18, 48, 88, 0.9),
-    rgba(10, 30, 58, 0.9)
+    var(--cockpit-band-from),
+    var(--cockpit-band-to)
   );
 }
 
 .kpi.danger {
-  border-color: rgba(229, 72, 77, 0.55);
-  background: linear-gradient(
-    180deg,
-    rgba(72, 24, 32, 0.9),
-    rgba(28, 14, 24, 0.9)
-  );
+  border-color: var(--cockpit-danger);
+  background: var(--cockpit-danger-soft);
 }
 
 .kpi-label {
   font-size: 12px;
-  color: #9ec1ef;
+  color: var(--cockpit-text-label);
 }
 
 .kpi-value {
@@ -653,11 +643,11 @@ h1 {
   font-weight: 740;
   line-height: 1.2;
   letter-spacing: 0.02em;
-  color: #e8f1ff;
+  color: var(--cockpit-text);
 }
 
 .kpi-value-brand {
-  color: #67e8f9;
+  color: var(--cockpit-accent);
 }
 
 .kpi-value-md {
@@ -671,7 +661,7 @@ h1 {
 .kpi-sub {
   margin-top: 3px;
   font-size: 11px;
-  color: #7aa2d4;
+  color: var(--cockpit-text-muted);
 }
 
 /* 面板 */
@@ -695,7 +685,7 @@ h1 {
   margin-bottom: 8px;
   font-size: 14px;
   font-weight: 650;
-  color: #e8f1ff;
+  color: var(--cockpit-text);
 }
 
 .panel-title {
@@ -713,20 +703,20 @@ h1 {
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #22d3ee, #3d8bff);
+  background: var(--cockpit-accent);
 }
 
 .panel-note {
   font-size: 12px;
   font-weight: 400;
-  color: #8fb0dc;
+  color: var(--cockpit-text-muted);
 }
 
 .mini-title {
   flex: none;
   margin-bottom: 2px;
   font-size: 12px;
-  color: #93c5fd;
+  color: var(--cockpit-text-label);
 }
 
 /* 中部：图形区 + 明细切换区 */
@@ -766,9 +756,9 @@ h1 {
   display: flex;
   flex-direction: column;
   padding: 6px 8px 2px;
-  border: 1px solid rgba(61, 139, 255, 0.22);
+  border: 1px solid var(--cockpit-border-soft);
   border-radius: 10px;
-  background: rgba(7, 24, 48, 0.45);
+  background: var(--cockpit-panel-inner);
 }
 
 /* 开拓项目：中部为费用支出构成 + 费用支出趋势，两块各占一半 */
@@ -788,16 +778,16 @@ h1 {
   display: inline-flex;
   gap: 4px;
   padding: 3px;
-  border: 1px solid rgba(61, 139, 255, 0.3);
+  border: 1px solid var(--cockpit-border-soft);
   border-radius: 10px;
-  background: rgba(7, 24, 48, 0.7);
+  background: var(--cockpit-panel-inner);
 }
 
 .seg-item {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #9ec1ef;
+  color: var(--cockpit-text-label);
   font-size: 13px;
   font-weight: 600;
   padding: 6px 14px;
@@ -808,21 +798,18 @@ h1 {
 }
 
 .seg-item:hover {
-  color: #e8f1ff;
+  color: var(--cockpit-text);
 }
 
 .seg-item.active {
-  background: linear-gradient(
-    180deg,
-    rgba(47, 107, 255, 0.95),
-    rgba(29, 78, 216, 0.95)
-  );
-  color: #ffffff;
-  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.55);
+  background: var(--cockpit-accent);
+  color: var(--text-white);
+  box-shadow: 0 0 0 1px
+    color-mix(in srgb, var(--cockpit-accent) 55%, transparent);
 }
 
 .seg-item:focus-visible {
-  outline: 2px solid #22d3ee;
+  outline: 2px solid var(--cockpit-accent);
   outline-offset: 2px;
 }
 
@@ -865,11 +852,11 @@ h1 {
   place-items: center;
   padding: 12px;
   text-align: center;
-  color: #8fb0dc;
+  color: var(--cockpit-text-muted);
   font-size: 13px;
-  border: 1px dashed rgba(61, 139, 255, 0.35);
+  border: 1px dashed var(--cockpit-border);
   border-radius: 10px;
-  background: rgba(7, 24, 48, 0.45);
+  background: var(--cockpit-panel-inner);
 }
 
 /* 底部：计划节点（左） + ERP 采购（右） */
@@ -900,17 +887,17 @@ h1 {
   align-items: baseline;
   gap: 4px;
   padding: 3px 10px;
-  border: 1px solid rgba(61, 139, 255, 0.3);
+  border: 1px solid var(--cockpit-border-soft);
   border-radius: 999px;
-  background: rgba(7, 24, 48, 0.55);
+  background: var(--cockpit-panel-inner);
   font-size: 11px;
-  color: #8fb0dc;
+  color: var(--cockpit-text-muted);
   white-space: nowrap;
 }
 
 .chip b {
   font-size: 14px;
-  color: #67e8f9;
+  color: var(--cockpit-accent);
 }
 
 .progress-timeline {
@@ -921,8 +908,8 @@ h1 {
 }
 
 .progress-item {
-  border: 1px solid rgba(61, 139, 255, 0.24);
-  background: rgba(7, 24, 48, 0.5);
+  border: 1px solid var(--cockpit-border-soft);
+  background: var(--cockpit-panel-inner);
   border-radius: 10px;
   padding: 8px 10px;
 }
@@ -937,33 +924,33 @@ h1 {
 .progress-content {
   font-size: 13px;
   line-height: 1.5;
-  color: #dbeafe;
+  color: var(--cockpit-text);
 }
 
 .progress-next,
 .progress-risk {
   margin-top: 6px;
   font-size: 12px;
-  color: #bfdbfe;
+  color: var(--cockpit-text-label);
 }
 
 .progress-risk {
-  color: #fbbf24;
+  color: var(--cockpit-warn);
 }
 
 :deep(.muted) {
-  color: #7aa2d4;
+  color: var(--cockpit-text-muted);
 }
 
 /* 表格：深色 */
 :deep(.dark-table) {
-  --el-table-border-color: rgba(61, 139, 255, 0.16);
-  --el-table-header-bg-color: rgba(15, 40, 72, 0.95);
-  --el-table-header-text-color: #93c5fd;
-  --el-table-text-color: #dbeafe;
+  --el-table-border-color: var(--cockpit-row-line);
+  --el-table-header-bg-color: var(--cockpit-head-bg);
+  --el-table-header-text-color: var(--cockpit-text-label);
+  --el-table-text-color: var(--cockpit-text);
   --el-table-bg-color: transparent;
   --el-table-tr-bg-color: transparent;
-  --el-table-row-hover-bg-color: rgba(47, 107, 255, 0.18);
+  --el-table-row-hover-bg-color: var(--cockpit-hover);
   --el-fill-color-lighter: transparent;
   background: transparent;
   width: 100%;
@@ -981,11 +968,11 @@ h1 {
 
 :deep(.dark-table th.el-table__cell) {
   font-weight: 600;
-  background: rgba(15, 40, 72, 0.95);
+  background: var(--cockpit-head-bg);
 }
 
 :deep(.dark-table .el-table__empty-text) {
-  color: #7aa2d4;
+  color: var(--cockpit-text-muted);
 }
 
 :deep(.dark-table .cell) {
@@ -998,75 +985,39 @@ h1 {
 }
 
 :deep(.dark-table .el-table__row td.el-table__cell) {
-  border-bottom-color: rgba(61, 139, 255, 0.12);
+  border-bottom-color: var(--cockpit-row-line);
 }
 
-/* 标签：深色语义色 */
+/* 标签：沿用 Element 语义色，随系统主题变化 */
 :deep(.el-tag) {
   border-radius: 6px;
   font-weight: 600;
-  background: rgba(47, 107, 255, 0.18);
-  border-color: rgba(61, 139, 255, 0.45);
-  color: #93c5fd;
-}
-
-:deep(.el-tag--success) {
-  background: rgba(47, 191, 113, 0.16);
-  border-color: rgba(47, 191, 113, 0.45);
-  color: #6ee7a8;
-}
-
-:deep(.el-tag--warning) {
-  background: rgba(245, 166, 35, 0.16);
-  border-color: rgba(245, 166, 35, 0.45);
-  color: #fbbf24;
-}
-
-:deep(.el-tag--danger) {
-  background: rgba(229, 72, 77, 0.2);
-  border-color: rgba(229, 72, 77, 0.5);
-  color: #fca5a5;
-}
-
-:deep(.el-tag--primary) {
-  background: rgba(47, 107, 255, 0.22);
-  border-color: rgba(61, 139, 255, 0.5);
-  color: #bfdbfe;
-}
-
-:deep(.el-tag--info) {
-  background: rgba(148, 163, 184, 0.16);
-  border-color: rgba(148, 163, 184, 0.35);
-  color: #cbd5e1;
-}
-
-:deep(.el-progress__text) {
-  color: #cfe3ff !important;
 }
 
 :deep(.el-progress-bar__outer) {
-  background-color: rgba(61, 139, 255, 0.18);
+  background-color: var(--cockpit-accent-soft);
 }
 
 :deep(.el-progress-bar__inner) {
-  background: linear-gradient(90deg, #22d3ee, #3d8bff);
+  background: var(--cockpit-accent);
 }
 
 :deep(.el-empty__description p) {
-  color: #8fb0dc;
+  color: var(--cockpit-text-muted);
 }
 
 :deep(.el-timeline-item__node) {
-  background: #22d3ee;
-  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16);
+  background: var(--cockpit-accent);
+  box-shadow: 0 0 0 4px
+    color-mix(in srgb, var(--cockpit-accent) 16%, transparent);
 }
 
 :deep(.el-timeline-item__tail) {
-  border-left-color: rgba(61, 139, 255, 0.28);
+  border-left-color: var(--cockpit-border-soft);
 }
 
 :deep(.el-timeline-item__timestamp) {
-  color: #7aa2d4;
+  color: var(--cockpit-text-muted);
 }
 
 @media (max-height: 900px) {
@@ -1114,29 +1065,29 @@ h1 {
 <style>
 /* 项目选择下拉：teleport 到 body，需全局覆盖 */
 .cockpit-select-popper.el-popper {
-  --el-bg-color-overlay: #0b2242;
-  --el-border-color-light: rgba(61, 139, 255, 0.4);
-  background: #0b2242;
-  border: 1px solid rgba(61, 139, 255, 0.4);
-  box-shadow: 0 12px 28px rgba(2, 10, 24, 0.6);
+  --el-bg-color-overlay: var(--cockpit-panel);
+  --el-border-color-light: var(--cockpit-border);
+  background: var(--cockpit-panel);
+  border: 1px solid var(--cockpit-border);
+  box-shadow: var(--el-box-shadow);
 }
 
 .cockpit-select-popper .el-popper__arrow::before,
 .cockpit-select-popper .el-popper__arrow::after {
-  background: #0b2242;
-  border-color: rgba(61, 139, 255, 0.4);
+  background: var(--cockpit-panel);
+  border-color: var(--cockpit-border);
 }
 
 .cockpit-select-popper .el-select-dropdown__item {
-  color: #cfe3ff;
+  color: var(--cockpit-text);
 }
 
 .cockpit-select-popper .el-select-dropdown__item.is-hovering {
-  background: rgba(47, 107, 255, 0.28);
+  background: var(--cockpit-hover);
 }
 
 .cockpit-select-popper .el-select-dropdown__item.is-selected {
-  color: #67e8f9;
+  color: var(--cockpit-accent);
   font-weight: 600;
 }
 </style>

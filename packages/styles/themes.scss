@@ -1,5 +1,4 @@
 :root {
-  --el-color-primary: #0c8ce9;
   --text-primary: #202d40;
   --text-regular: #455166;
   --bg-page: #f5f7fa;
@@ -26,8 +25,8 @@
   --border-lighter: #ebeef5;
   --knowledge-card-bg: antiquewhite;
   --primary-color: #006fee;
-  --primary-color-8: #e2ddfd;
-  --primary-color-9: #f8f4ff;
+  --primary-color-8: #cce2fc;
+  --primary-color-9: #e6f1fd;
   --warning-color: #feb85b;
   --warning-color-8: #fee77f;
   --warning-color-9: #fff5cb;
@@ -36,10 +35,52 @@
   --custom-input-bg: #fff;
   --custom-input-border: #dcdfe6;
   --vxe-body-row: #f5f7fa;
+  --border-color: #e4e4e7;
+  --not-active-text-color: #8e8e8e;
+
+  /* 图表配色：Canvas 图表拿不到 CSS 变量，运行时用 getComputedStyle 解析成真实色值 */
+  --chart-1: var(--el-color-primary);
+  --chart-2: var(--success-color);
+  --chart-3: var(--warning-color);
+  --chart-4: var(--el-color-primary-light-3);
+  --chart-5: var(--el-color-info);
+  --chart-6: var(--text-placeholder);
+  --chart-text: var(--text-regular);
+  --chart-title: var(--text-primary);
+  --chart-subtitle: var(--text-regular);
+  --chart-axis: var(--border-dark);
+  --chart-split: var(--border-lighter);
+  --chart-border: var(--fill-base);
+}
+
+/**
+ * Element 主色及其派生色。
+ *
+ * element-plus 的 base.css 同样用 :root 定义这些变量，而组件样式是按需加载的，
+ * 加载时机晚于本文件，同等特异性下会反过来覆盖系统取值（浅色主题下 Element 主色
+ * 实际渲染成 Element 默认蓝，而不是系统主题色）。这里用 html:root 提高特异性，
+ * 把 Element 主色锁定为系统主题色。
+ */
+html:root {
+  --el-color-primary: #006fee;
+  --el-color-primary-rgb: 0, 111, 238;
+  --el-color-primary-light-3: #4d9af3;
+  --el-color-primary-light-5: #80b7f7;
+  --el-color-primary-light-7: #b3d4fa;
+  --el-color-primary-light-8: #cce2fc;
+  --el-color-primary-light-9: #e6f1fd;
+  --el-color-primary-dark-2: #0059be;
 }
 
 :root.dark {
   --el-color-primary: #279bd8;
+  --el-color-primary-rgb: 39, 155, 216;
+  --el-color-primary-light-3: #68b9e4;
+  --el-color-primary-light-5: #93cdec;
+  --el-color-primary-light-7: #bee1f3;
+  --el-color-primary-light-8: #d4ebf7;
+  --el-color-primary-light-9: #e9f5fb;
+  --el-color-primary-dark-2: #1f7cad;
   --text-primary: #fdfeff;
   --text-regular: #a7a8aa;
   --bg-page: #0e0f11;
@@ -77,4 +118,6 @@
   --custom-input-bg: transparent;
   --custom-input-border: #4c4d4f;
   --vxe-body-row: #151518;
+  --border-color: #36363a;
+  --not-active-text-color: #8e8e8e;
 }

@@ -516,7 +516,7 @@ defineExpose({
 
         :deep(.el-input__wrapper) {
           border: none;
-          border-bottom: 1px solid var(--border-base);
+          border-bottom: 1px solid var(--border-dark);
           border-radius: 0;
           background-color: var(--fill-darker);
           box-shadow: none;
@@ -583,7 +583,7 @@ defineExpose({
 
         &.filled {
           color: var(--primary-color);
-          background-color: var(--primary-color-light);
+          background-color: var(--primary-color-8);
         }
 
         &.empty {

@@ -53,7 +53,7 @@
               />
             </label>
             <div class="config-info">
-              <div class="config-name">{{ row.name }}</div>
+              <div class="config-name text-[13px]">{{ row.name }}</div>
               <div class="config-meta">
                 <span class="meta-item">
                   <span class="meta-label">卫星</span>
@@ -111,7 +111,7 @@
           </div>
 
           <div v-if="!savedGroups.length" class="empty-state">
-            <strong>暂无分组</strong>
+            <strong class="text-[13px]">暂无分组</strong>
             <span>保存分组后会显示在这里</span>
           </div>
         </div>
@@ -246,7 +246,6 @@ function getSavedGroupParamCount(row: SavedGroup) {
 .config-name {
   overflow: hidden;
   color: var(--text-primary);
-  font-size: var(--text-13);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -334,7 +333,6 @@ function getSavedGroupParamCount(row: SavedGroup) {
 
   strong {
     color: var(--text-regular);
-    font-size: var(--text-13);
   }
 }
 </style>

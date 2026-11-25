@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
 
     :deep(.p-tabpanels) {
       padding: 12px !important;
-      background-color: var(--p-searchBar-background);
+      background-color: var(--bg-page);
       border: 1px solid #565656 !important;
       border-top: 0 !important;
       border-bottom-right-radius: 12px;

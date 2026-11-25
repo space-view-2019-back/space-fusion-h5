@@ -70,7 +70,7 @@ watch(
   padding: 2px 6px;
   cursor: pointer;
   user-select: none;
-  background-color: var(--label-switch-background);
+  background-color: var(--fill-darker);
 
   .circle {
     position: absolute;

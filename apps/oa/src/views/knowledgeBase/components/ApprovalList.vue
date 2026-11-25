@@ -115,7 +115,7 @@
           title="申请原因"
           width="300"
           field="applyReason"
-        ></vxe-column>
+        />
 
         <vxe-column
           v-if="props.isGlobalView"
@@ -648,7 +648,7 @@ const handleDownload = async (file: any) => {
         flex-shrink: 0;
 
         &.is-exhausted {
-          color: var(--color-danger, #f56c6c);
+          color: var(--error-color);
         }
       }
 
@@ -659,7 +659,7 @@ const handleDownload = async (file: any) => {
         flex-shrink: 0;
 
         &.is-expired {
-          color: var(--color-danger, #f56c6c);
+          color: var(--error-color);
         }
       }
 
@@ -687,7 +687,7 @@ const handleDownload = async (file: any) => {
     color: var(--text-primary);
 
     .is-expired {
-      color: var(--color-danger, #f56c6c);
+      color: var(--error-color);
     }
   }
 

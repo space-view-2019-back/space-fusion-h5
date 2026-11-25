@@ -177,13 +177,13 @@ defineExpose({
 // 只显示横线，移除竖线
 :deep(.vxe-table--body) {
   .vxe-body--row {
-    border-bottom: 1px solid var(--vxe-table-border-color);
+    border-bottom: 1px solid var(--vxe-ui-table-border-color);
   }
 }
 
 :deep(.vxe-table--header) {
   .vxe-header--row {
-    border-bottom: 1px solid var(--vxe-table-border-color);
+    border-bottom: 1px solid var(--vxe-ui-table-border-color);
   }
 }
 

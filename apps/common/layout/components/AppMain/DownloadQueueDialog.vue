@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
 }
 
 .error-msg {
-  color: var(--danger-color);
+  color: var(--error-color);
 }
 
 .text-muted {

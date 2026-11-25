@@ -188,7 +188,7 @@ onBeforeUnmount(() => {
   }
 
   &::-webkit-media-controls-timeline {
-    background-color: var(--border-light);
+    background-color: var(--border-lighter);
     border-radius: 2px;
     margin: 0 8px;
   }
@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
   }
 
   &::-webkit-media-controls-volume-slider {
-    background-color: var(--border-light);
+    background-color: var(--border-lighter);
     border-radius: 2px;
   }
 }

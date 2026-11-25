@@ -229,7 +229,7 @@ const onReset = () => {
 <style scoped lang="scss">
 .search-form {
   :deep(.el-input__wrapper) {
-    background-color: var(--fill-color);
+    background-color: var(--fill-light);
   }
 
   :deep(.el-cascader--small) {

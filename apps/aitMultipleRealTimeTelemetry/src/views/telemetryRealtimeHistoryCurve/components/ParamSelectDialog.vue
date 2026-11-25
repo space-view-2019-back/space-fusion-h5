@@ -66,7 +66,7 @@
             <vxe-column field="name" title="分组名称" min-width="120">
               <template #default="{ row }">
                 <div class="group-meta">
-                  <div class="group-name">{{ row.name }}</div>
+                  <div class="group-name text-[13px]">{{ row.name }}</div>
                   <div class="group-desc">
                     卫星 {{ row.satelliteIds.length }} / 参数
                     {{
@@ -423,7 +423,6 @@ const handleConfirm = () => {
 
 .group-name {
   color: var(--text-primary);
-  font-size: var(--text-13);
   max-width: 200px;
   white-space: nowrap;
   overflow: hidden;

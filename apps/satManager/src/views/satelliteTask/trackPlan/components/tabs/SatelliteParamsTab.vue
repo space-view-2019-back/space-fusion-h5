@@ -619,9 +619,7 @@ const REFRESH_INTERVAL_MS = 10 * 1000
 // 获取数据（silent：定时静默刷新，不显示表格 loading，避免每分钟闪烁）
 const timeRange = ref<[string, string] | null>(null)
 
-const handleTimeRangeChange = async (
-  val: [string, string] | null
-) => {
+const handleTimeRangeChange = async (val: [string, string] | null) => {
   await fetchData()
 }
 
@@ -825,7 +823,7 @@ defineExpose({
     :deep(.vxe-table--header) {
       .vxe-header--column {
         // background-color: var(--fill-light);
-        background-color: var(--page-bg) !important;
+        background-color: var(--bg-page) !important;
 
         font-weight: 600;
       }

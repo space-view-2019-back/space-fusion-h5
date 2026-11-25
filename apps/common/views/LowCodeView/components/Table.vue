@@ -379,7 +379,7 @@ defineExpose({
     }
 
     &::-webkit-scrollbar-track {
-      background: var(--fill-color);
+      background: var(--fill-light);
     }
   }
 }

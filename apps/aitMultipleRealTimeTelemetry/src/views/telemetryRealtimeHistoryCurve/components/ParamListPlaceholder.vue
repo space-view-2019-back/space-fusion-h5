@@ -123,7 +123,7 @@ function onChangeColor(paramId: string, color: string | null) {
 .remove-btn {
   border: none;
   background: transparent;
-  color: var(--danger-color);
+  color: var(--error-color);
   cursor: pointer;
   font-size: var(--text-12);
 }

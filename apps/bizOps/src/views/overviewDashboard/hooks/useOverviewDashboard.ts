@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 
+import { useThemeTokens } from '@/hooks/useThemeTokens'
 import type {
   ProjectItem,
   ProjectStatus,
@@ -46,6 +47,21 @@ const typeLabels: Record<ProjectType, string> = {
 }
 
 export const useOverviewDashboard = () => {
+  /** 图表配色：Canvas 拿不到 CSS 变量，运行时解析成真实色值 */
+  const tokens = useThemeTokens([
+    '--chart-1',
+    '--chart-2',
+    '--chart-3',
+    '--chart-4',
+    '--chart-5',
+    '--chart-text',
+    '--chart-title',
+    '--chart-subtitle',
+    '--chart-axis',
+    '--chart-split',
+    '--chart-border',
+  ])
+
   /** 统计周期 */
   const period = ref<PeriodKey>('year')
 
@@ -201,14 +217,18 @@ export const useOverviewDashboard = () => {
   })
 
   const pieOption = computed(() => ({
-    color: ['#22d3ee', '#3d8bff'],
+    color: [tokens.value['--chart-1'], tokens.value['--chart-4']],
     tooltip: { trigger: 'item', formatter: '{b}: {c} 万 ({d}%)' },
     series: [
       {
         type: 'pie',
         radius: ['52%', '72%'],
         center: ['50%', '52%'],
-        label: { color: '#cfe3ff', formatter: '{b}\n{d}%', fontSize: 11 },
+        label: {
+          color: tokens.value['--chart-text'],
+          formatter: '{b}\n{d}%',
+          fontSize: 11,
+        },
         data: [
           { name: '已到款', value: periodStats.value.receivedTotal },
           {
@@ -222,13 +242,17 @@ export const useOverviewDashboard = () => {
   }))
 
   const yearPieOption = computed(() => ({
-    color: ['#2fbf71', '#f5a623'],
+    color: [tokens.value['--chart-2'], tokens.value['--chart-3']],
     tooltip: { trigger: 'item', formatter: '{b}: {c} 万 ({d}%)' },
     series: [
       {
         type: 'pie',
         radius: ['45%', '68%'],
-        label: { color: '#cfe3ff', formatter: '{b}\n{c}万', fontSize: 11 },
+        label: {
+          color: tokens.value['--chart-text'],
+          formatter: '{b}\n{c}万',
+          fontSize: 11,
+        },
         data: [
           { name: '已到款', value: periodStats.value.receivedTotal },
           { name: '预计到款', value: periodStats.value.planReceive },
@@ -242,26 +266,26 @@ export const useOverviewDashboard = () => {
     const multiYear = new Set(points.map((p) => p.date.slice(0, 4))).size > 1
 
     return {
-      color: ['#22d3ee', '#f5a623'],
+      color: [tokens.value['--chart-1'], tokens.value['--chart-3']],
       tooltip: { trigger: 'axis' },
       legend: {
         data: ['到款实绩', '财经支出'],
-        textStyle: { color: '#9ec1ef' },
+        textStyle: { color: tokens.value['--chart-text'] },
         top: 0,
       },
       grid: { left: 40, right: 16, top: 36, bottom: 28 },
       xAxis: {
         type: 'category',
         data: points.map((p) => monthLabel(p.date, multiYear)),
-        axisLabel: { color: '#8fb0dc' },
-        axisLine: { lineStyle: { color: 'rgba(61,139,255,0.35)' } },
+        axisLabel: { color: tokens.value['--chart-text'] },
+        axisLine: { lineStyle: { color: tokens.value['--chart-axis'] } },
       },
       yAxis: {
         type: 'value',
         name: '万元',
-        nameTextStyle: { color: '#8fb0dc' },
-        axisLabel: { color: '#8fb0dc' },
-        splitLine: { lineStyle: { color: 'rgba(61,139,255,0.12)' } },
+        nameTextStyle: { color: tokens.value['--chart-text'] },
+        axisLabel: { color: tokens.value['--chart-text'] },
+        splitLine: { lineStyle: { color: tokens.value['--chart-split'] } },
       },
       series: [
         {
@@ -295,8 +319,15 @@ export const useOverviewDashboard = () => {
         subtext: title,
         left: 'center',
         top: '32%',
-        textStyle: { color: '#e8f1ff', fontSize: 22, fontWeight: 700 },
-        subtextStyle: { color: '#8fb0dc', fontSize: 11 },
+        textStyle: {
+          color: tokens.value['--chart-title'],
+          fontSize: 22,
+          fontWeight: 700,
+        },
+        subtextStyle: {
+          color: tokens.value['--chart-subtitle'],
+          fontSize: 11,
+        },
       },
       series: [
         {
@@ -304,12 +335,19 @@ export const useOverviewDashboard = () => {
           radius: ['44%', '64%'],
           center: ['50%', '46%'],
           avoidLabelOverlap: true,
-          itemStyle: { borderColor: '#0a1f3a', borderWidth: 2 },
-          label: { color: '#cfe3ff', formatter: '{b} {c}', fontSize: 11 },
+          itemStyle: {
+            borderColor: tokens.value['--chart-border'],
+            borderWidth: 2,
+          },
+          label: {
+            color: tokens.value['--chart-text'],
+            formatter: '{b} {c}',
+            fontSize: 11,
+          },
           labelLine: {
             length: 10,
             length2: 8,
-            lineStyle: { color: 'rgba(147,197,253,0.45)' },
+            lineStyle: { color: tokens.value['--chart-text'] },
           },
           data,
         },
@@ -319,20 +357,20 @@ export const useOverviewDashboard = () => {
 
   const exploreCategoryOption = computed(() =>
     makeCategoryPieOption('开拓项目', periodStats.value.exploreCategory, [
-      '#22d3ee',
-      '#3d8bff',
-      '#60a5fa',
-      '#a78bfa',
+      tokens.value['--chart-1'],
+      tokens.value['--chart-2'],
+      tokens.value['--chart-3'],
+      tokens.value['--chart-4'],
     ])
   )
 
   const formalCategoryOption = computed(() =>
     makeCategoryPieOption('签约项目', periodStats.value.formalCategory, [
-      '#34d399',
-      '#22d3ee',
-      '#3d8bff',
-      '#f5a623',
-      '#94a3b8',
+      tokens.value['--chart-1'],
+      tokens.value['--chart-2'],
+      tokens.value['--chart-3'],
+      tokens.value['--chart-4'],
+      tokens.value['--chart-5'],
     ])
   )
 

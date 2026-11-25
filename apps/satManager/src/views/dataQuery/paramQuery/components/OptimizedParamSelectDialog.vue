@@ -63,7 +63,7 @@
               @click="instructRowClick({ row })"
             >
               <div class="config-info">
-                <div class="config-name">{{ row.authName }}</div>
+                <div class="config-name text-[13px]">{{ row.authName }}</div>
                 <div class="config-meta">
                   <span class="meta-item">
                     <span class="meta-label">分系统</span>
@@ -91,7 +91,7 @@
             </div>
 
             <div v-if="!filteredConfigList.length" class="empty-state">
-              <strong>暂无配置</strong>
+              <strong class="text-[13px]">暂无配置</strong>
               <span>保存配置后会显示在这里</span>
             </div>
           </div>
@@ -241,7 +241,7 @@
                 ></div>
 
                 <div v-if="!paramList.length" class="empty-state">
-                  <strong>没有找到参数</strong>
+                  <strong class="text-[13px]">没有找到参数</strong>
                   <span>请调整遥测包或搜索条件</span>
                 </div>
               </div>
@@ -348,7 +348,7 @@
             </div>
 
             <div v-if="!_selectedParamTree.length" class="empty-state">
-              <strong>还没有选择参数</strong>
+              <strong class="text-[13px]">还没有选择参数</strong>
               <span>从左侧勾选或单击参数后会显示在这里</span>
             </div>
           </div>
@@ -1136,7 +1136,6 @@ onBeforeUnmount(() => {
 }
 
 .config-name {
-  font-size: var(--text-13);
   font-weight: 650;
 }
 
@@ -1522,7 +1521,6 @@ onBeforeUnmount(() => {
   strong {
     display: block;
     margin-bottom: 6px;
-    font-size: var(--text-13);
     color: var(--selector-subtle);
   }
 }

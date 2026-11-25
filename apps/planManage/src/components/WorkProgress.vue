@@ -62,19 +62,19 @@
                   <div
                     v-for="(item, index) in workProgressList"
                     :key="item.id"
-                    class="work-progress-item group relative rounded-lg border border-(--border-dark) bg-[var(--bg-white)] p-4 shadow-sm transition-all duration-200 hover:shadow-md"
+                    class="work-progress-item group relative rounded-lg border border-(--border-dark) bg-[var(--fill-base)] p-4 shadow-sm transition-all duration-200 hover:shadow-md"
                   >
                     <!-- 时间线连接线 -->
                     <div
                       v-if="index < workProgressList.length - 1"
-                      class="absolute top-[52px] left-[22px] h-[calc(100%+12px)] w-0.5 bg-[var(--border-light)]"
+                      class="absolute top-[52px] left-[22px] h-[calc(100%+12px)] w-0.5 bg-[var(--border-lighter)]"
                     ></div>
 
                     <div class="flex items-start space-x-3">
                       <!-- 时间线圆点 -->
                       <div class="relative mt-1 flex-shrink-0">
                         <div
-                          class="h-3 w-3 rounded-full border-2 border-(--border-dark) bg-[var(--bg-white)] transition-colors duration-200 group-hover:bg-[var(--primary-color)]"
+                          class="h-3 w-3 rounded-full border-2 border-(--border-dark) bg-[var(--fill-base)] transition-colors duration-200 group-hover:bg-[var(--primary-color)]"
                         ></div>
                       </div>
 

@@ -389,9 +389,7 @@ const subDataList = computed(() => {
       ? props.config.fieldName
       : props.config.tableConfig?.tableName
 
-  return tableName
-    ? { [tableName]: props.config.props.defaultTableData }
-    : {}
+  return tableName ? { [tableName]: props.config.props.defaultTableData } : {}
 })
 
 onMounted(() => {
@@ -1066,7 +1064,7 @@ defineExpose({
   padding: 12px 16px;
   height: 40px;
   border-bottom: 1px solid var(--border-dark);
-  background-color: var(--bg-light);
+  background-color: var(--fill-light);
 
   &:hover {
     .default-btn {
@@ -1110,7 +1108,7 @@ defineExpose({
   transition: all 0.2s ease;
 
   &:hover {
-    background-color: var(--bg-hover);
+    background-color: var(--fill-light);
   }
 }
 
@@ -1358,7 +1356,7 @@ defineExpose({
   border-radius: 4px;
 
   &:hover {
-    background-color: var(--error-color-8);
+    background-color: var(--fill-light);
   }
 }
 
@@ -1403,7 +1401,7 @@ defineExpose({
   border: 1px solid var(--border-dark);
   border-radius: 4px;
   font-size: 14px;
-  background-color: var(--bg-light);
+  background-color: var(--fill-light);
   color: var(--text-regular);
   cursor: default;
   user-select: none;
@@ -1419,7 +1417,7 @@ defineExpose({
   border: 1px solid var(--border-dark);
   border-radius: 4px;
   font-size: 14px;
-  background-color: var(--bg-light);
+  background-color: var(--fill-light);
   color: var(--text-regular);
   cursor: default;
   user-select: none;
@@ -1437,7 +1435,7 @@ defineExpose({
   border: 1px solid var(--border-dark);
   border-radius: 4px;
   font-size: 14px;
-  background-color: var(--bg-light);
+  background-color: var(--fill-light);
   color: var(--text-regular);
   cursor: default;
   user-select: none;
@@ -1497,7 +1495,7 @@ defineExpose({
   border: 1px dashed var(--border-dark);
   border-radius: 4px;
   font-size: 14px;
-  background-color: var(--bg-light);
+  background-color: var(--fill-light);
   color: var(--text-regular);
   text-align: center;
   user-select: none;

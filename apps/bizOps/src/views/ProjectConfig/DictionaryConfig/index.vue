@@ -31,6 +31,6 @@ import SearchBar from './SearchBar.vue'
   overflow: hidden;
   padding: 12px 16px 8px;
   border-radius: 8px;
-  background: var(--fill-base, #fff);
+  background: var(--fill-base);
 }
 </style>

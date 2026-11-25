@@ -16,7 +16,7 @@
       </div>
       <div class="band-side">
         <div class="period-row">
-          <el-radio-group v-model="period" size="small" class="period-switch">
+          <el-radio-group v-model="period" size="small">
             <el-radio-button
               v-for="option in periodOptions"
               :key="option.value"
@@ -31,7 +31,6 @@
               type="daterange"
               size="small"
               class="period-range"
-              popper-class="period-range-popper"
               range-separator="~"
               start-placeholder="开始日期"
               end-placeholder="结束日期"
@@ -241,12 +240,7 @@
       </div>
     </section>
 
-    <el-dialog
-      v-model="listVisible"
-      :title="listTitle"
-      width="960px"
-      class="list-dialog"
-    >
+    <el-dialog v-model="listVisible" :title="listTitle" width="960px">
       <div class="list-table-wrap">
         <table class="list-table">
           <thead>
@@ -268,7 +262,6 @@
       v-model="projectDetailVisible"
       :title="projectDetailTitle"
       width="960px"
-      class="list-dialog"
     >
       <div class="list-table-wrap">
         <table class="list-table">
@@ -386,8 +379,7 @@ const mapProjectDetailRow = (row: OpsProjectTableVO) => ({
   '合同额(万)': formatAmount(row.contractAmount),
   '已回款(万)': formatAmount(row.receivedAmount),
   到款率: formatRate(row.receiptRate),
-  预算金额:
-    row.budgetCreated === false ? '—' : formatAmount(row.budgetAmount),
+  预算金额: row.budgetCreated === false ? '—' : formatAmount(row.budgetAmount),
   预算执行率: formatBudgetExecRate(row.budgetCreated, row.budgetExecRate),
 })
 
@@ -471,12 +463,6 @@ onMounted(async () => {
 </script>
 <style scoped>
 .cockpit {
-  --cockpit-panel: rgba(12, 36, 68, 0.82);
-  --cockpit-border: rgba(61, 139, 255, 0.35);
-  --warn: #f5a623;
-  --danger: #e5484d;
-  --ok: #2fbf71;
-
   height: 100%;
   /* 抵消 AppMain 的 8px 内边距，让大屏满铺内容区 */
   margin: -8px;
@@ -488,16 +474,20 @@ onMounted(async () => {
   background:
     radial-gradient(
       1200px 500px at 10% -10%,
-      rgba(47, 107, 255, 0.28),
+      var(--cockpit-glow),
       transparent 60%
     ),
     radial-gradient(
       900px 400px at 90% 0%,
-      rgba(34, 211, 238, 0.12),
+      var(--cockpit-glow-soft),
       transparent 55%
     ),
-    linear-gradient(180deg, #071628 0%, #0a1f3a 100%);
-  color: #e8f1ff;
+    linear-gradient(
+      180deg,
+      var(--cockpit-bg-from) 0%,
+      var(--cockpit-bg-to) 100%
+    );
+  color: var(--cockpit-text);
 }
 
 .band {
@@ -512,10 +502,10 @@ onMounted(async () => {
   border-radius: 14px;
   background: linear-gradient(
     90deg,
-    rgba(18, 48, 88, 0.92),
-    rgba(10, 30, 58, 0.72)
+    var(--cockpit-band-from),
+    var(--cockpit-band-to)
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 var(--cockpit-border-soft);
 }
 
 .band-main {
@@ -530,7 +520,7 @@ onMounted(async () => {
   height: 32px;
   flex: none;
   fill: none;
-  stroke: #22d3ee;
+  stroke: var(--cockpit-accent);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -545,7 +535,7 @@ h1 {
   font-size: 24px;
   font-weight: 720;
   line-height: 1.2;
-  color: #f2f7ff;
+  color: var(--cockpit-title);
   letter-spacing: 0.02em;
 }
 
@@ -559,38 +549,22 @@ h1 {
 
 .meta {
   font-size: 12px;
-  color: #7dd3fc;
+  color: var(--cockpit-text-muted);
   white-space: nowrap;
 }
 
-/* 周期控件固定用浅色主题主色，不随应用主题（浅色/深色/卫星）变化 */
 .period-row {
-  --el-color-primary: #0c8ce9;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.period-switch {
-  --el-fill-color-blank: #ffffff;
-  --el-border-color: #dcdfe6;
-  --el-text-color-regular: #909399;
-}
-
 .period-range {
-  --el-fill-color-blank: #ffffff;
-  --el-border-color: #dcdfe6;
-  --el-text-color-regular: #202d40;
-  --el-text-color-placeholder: #a8abb2;
   width: 260px;
 }
 
-.period-range-popper {
-  --el-color-primary: #0c8ce9;
-}
-
 .muted {
-  color: #8fb0dc;
+  color: var(--cockpit-text-muted);
   font-size: 12px;
 }
 
@@ -606,32 +580,28 @@ h1 {
   border: 1px solid var(--cockpit-border);
   background: linear-gradient(
     180deg,
-    rgba(18, 48, 88, 0.9),
-    rgba(10, 30, 58, 0.9)
+    var(--cockpit-band-from),
+    var(--cockpit-band-to)
   );
   border-radius: 10px;
   padding: 12px 12px 10px;
   color: inherit;
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  box-shadow: inset 0 0 0 1px var(--cockpit-border-soft);
 }
 
 .kpi:hover {
-  border-color: #22d3ee;
+  border-color: var(--cockpit-accent);
 }
 
 .kpi.danger {
-  border-color: rgba(229, 72, 77, 0.55);
-  background: linear-gradient(
-    180deg,
-    rgba(72, 24, 32, 0.9),
-    rgba(28, 14, 24, 0.9)
-  );
+  border-color: var(--cockpit-danger);
+  background: var(--cockpit-danger-soft);
 }
 
 .kpi-label {
   font-size: 12px;
-  color: #9ec1ef;
+  color: var(--cockpit-text-label);
 }
 
 .kpi-value {
@@ -644,7 +614,7 @@ h1 {
 .kpi-sub {
   margin-top: 4px;
   font-size: 11px;
-  color: #7aa2d4;
+  color: var(--cockpit-text-muted);
 }
 
 .grid-mid {
@@ -679,7 +649,7 @@ h1 {
 .link {
   border: 0;
   background: transparent;
-  color: #22d3ee;
+  color: var(--cockpit-accent);
   cursor: pointer;
   font-size: 12px;
 }
@@ -693,15 +663,15 @@ h1 {
 }
 
 .stat-box {
-  border: 1px solid rgba(61, 139, 255, 0.25);
+  border: 1px solid var(--cockpit-border-soft);
   border-radius: 10px;
   padding: 10px;
-  background: rgba(7, 24, 48, 0.45);
+  background: var(--cockpit-panel-inner);
 }
 
 .stat-h {
   font-size: 12px;
-  color: #93c5fd;
+  color: var(--cockpit-text-label);
   margin-bottom: 8px;
 }
 
@@ -713,8 +683,8 @@ h1 {
 
 .stat-grid button {
   border: 0;
-  background: rgba(47, 107, 255, 0.12);
-  color: #e8f1ff;
+  background: var(--cockpit-accent-soft);
+  color: var(--cockpit-text);
   border-radius: 8px;
   padding: 8px 4px;
   cursor: pointer;
@@ -728,17 +698,17 @@ h1 {
 .stat-grid i {
   font-style: normal;
   font-size: 11px;
-  color: #8fb0dc;
+  color: var(--cockpit-text-muted);
 }
 
 .rate-box {
   min-width: 128px;
   border-radius: 12px;
-  border: 1px solid rgba(34, 211, 238, 0.45);
+  border: 1px solid var(--cockpit-accent);
   background: radial-gradient(
     circle at 50% 30%,
-    rgba(34, 211, 238, 0.2),
-    rgba(7, 24, 48, 0.7)
+    var(--cockpit-accent-soft),
+    var(--cockpit-panel-inner)
   );
   display: flex;
   flex-direction: column;
@@ -750,7 +720,7 @@ h1 {
 .rate-num {
   font-size: 34px;
   font-weight: 780;
-  color: #67e8f9;
+  color: var(--cockpit-accent);
 }
 
 .rate-label {
@@ -760,7 +730,7 @@ h1 {
 
 .rate-sub {
   font-size: 11px;
-  color: #8fb0dc;
+  color: var(--cockpit-text-muted);
   margin-top: 4px;
 }
 
@@ -777,15 +747,15 @@ h1 {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border: 1px solid rgba(61, 139, 255, 0.25);
+  border: 1px solid var(--cockpit-border-soft);
   border-radius: 10px;
   padding: 8px 6px 4px;
-  background: rgba(7, 24, 48, 0.35);
+  background: var(--cockpit-panel-inner);
   cursor: pointer;
 }
 
 .cat-pie:hover {
-  border-color: rgba(34, 211, 238, 0.55);
+  border-color: var(--cockpit-accent);
 }
 
 .cat-pie :deep(.e-chart) {
@@ -804,7 +774,7 @@ h1 {
 
 .mini-title {
   font-size: 12px;
-  color: #93c5fd;
+  color: var(--cockpit-text-label);
   margin-bottom: 2px;
 }
 
@@ -836,8 +806,8 @@ h1 {
 
 .risk-item {
   text-align: left;
-  border: 1px solid rgba(61, 139, 255, 0.22);
-  background: rgba(7, 24, 48, 0.5);
+  border: 1px solid var(--cockpit-border-soft);
+  background: var(--cockpit-panel-inner);
   border-radius: 8px;
   padding: 8px 10px;
   color: inherit;
@@ -845,11 +815,11 @@ h1 {
 }
 
 .risk-item.danger {
-  border-left: 3px solid var(--danger);
+  border-left: 3px solid var(--cockpit-danger);
 }
 
 .risk-item.warn {
-  border-left: 3px solid var(--warn);
+  border-left: 3px solid var(--cockpit-warn);
 }
 
 .risk-top {
@@ -860,14 +830,14 @@ h1 {
 }
 
 .metric {
-  color: #67e8f9;
+  color: var(--cockpit-accent);
   font-size: 12px;
 }
 
 .reason {
   margin-top: 4px;
   font-size: 11px;
-  color: #8fb0dc;
+  color: var(--cockpit-text-muted);
 }
 
 .project-board {
@@ -875,7 +845,7 @@ h1 {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(61, 139, 255, 0.18);
+  border: 1px solid var(--cockpit-border-soft);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -892,8 +862,8 @@ h1 {
 .project-head {
   flex: none;
   height: 40px;
-  background: rgba(15, 40, 72, 0.9);
-  color: #93c5fd;
+  background: var(--cockpit-head-bg);
+  color: var(--cockpit-text-label);
   font-size: 12px;
 }
 
@@ -905,16 +875,16 @@ h1 {
   width: 100%;
   min-height: 42px;
   border: 0;
-  border-bottom: 1px solid rgba(61, 139, 255, 0.12);
+  border-bottom: 1px solid var(--cockpit-row-line);
   background: transparent;
-  color: #dbeafe;
+  color: var(--cockpit-text);
   text-align: left;
   cursor: pointer;
   font-size: 13px;
 }
 
 .project-row:hover {
-  background: rgba(47, 107, 255, 0.16);
+  background: var(--cockpit-hover);
 }
 
 .project-row .c-name {
@@ -936,19 +906,19 @@ h1 {
 }
 
 .warn-dot.normal {
-  background: var(--ok);
+  background: var(--cockpit-ok);
 }
 
 .warn-dot.warn {
-  background: var(--warn);
+  background: var(--cockpit-warn);
 }
 
 .warn-dot.danger {
-  background: var(--danger);
+  background: var(--cockpit-danger);
 }
 
 .warn-dot.paused {
-  background: #9ca3af;
+  background: var(--cockpit-text-muted);
 }
 
 .table-panel {
@@ -970,33 +940,26 @@ h1 {
 
 .list-table th,
 .list-table td {
-  border: 1px solid rgba(61, 139, 255, 0.22);
+  border: 1px solid var(--cockpit-border-soft);
   padding: 8px 10px;
   text-align: left;
   white-space: nowrap;
 }
 
 .list-table th {
-  background: rgba(15, 40, 72, 0.9);
-  color: #93c5fd;
+  background: var(--cockpit-head-bg);
+  color: var(--cockpit-text-label);
   font-weight: 600;
 }
 
 .list-table td {
-  color: #dbeafe;
+  color: var(--cockpit-text);
 }
 
 .list-empty {
   padding: 20px;
   text-align: center;
-  color: #8fb0dc;
-}
-
-:deep(.list-dialog) {
-  --el-dialog-bg-color: #0a1f3a;
-  --el-text-color-primary: #e8f1ff;
-  --el-text-color-regular: #cfe3ff;
-  --el-border-color: rgba(61, 139, 255, 0.35);
+  color: var(--cockpit-text-muted);
 }
 
 @media (max-height: 900px) {

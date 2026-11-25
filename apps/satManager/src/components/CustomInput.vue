@@ -90,7 +90,7 @@ const handleClear = () => {
   width: 100%;
   height: 32px;
   background: var(--fill-darker);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-lighter);
   border-radius: 12px;
   padding: 0 16px 0 40px;
   transition: all 0.2s ease;
@@ -127,7 +127,7 @@ const handleClear = () => {
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: var(--bg-hover);
+      background-color: var(--fill-light);
     }
   }
 

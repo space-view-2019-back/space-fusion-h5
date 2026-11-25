@@ -954,7 +954,7 @@ onBeforeUnmount(() => {
 
   .el-timeline-item__tail {
     left: 5px;
-    border-left: 2px solid var(--line-color, var(--border-dark));
+    border-left: 2px solid var(--border-dark);
   }
 }
 

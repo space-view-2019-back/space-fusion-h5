@@ -809,7 +809,6 @@ const showRevoke = computed(() => {
   )
 })
 
-
 // 是否显示审批按钮
 const showApprovalButtons = computed(() => {
   return (
@@ -886,7 +885,7 @@ defineExpose({
 }
 
 .is-expired {
-  color: var(--color-danger, #f56c6c);
+  color: var(--error-color);
 }
 
 .dialog-examine-process {
@@ -930,7 +929,7 @@ defineExpose({
       flex-shrink: 0;
 
       &.is-exhausted {
-        color: var(--color-danger, #f56c6c);
+        color: var(--error-color);
       }
     }
 

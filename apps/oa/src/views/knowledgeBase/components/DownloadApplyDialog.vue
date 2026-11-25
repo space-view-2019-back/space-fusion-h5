@@ -382,7 +382,7 @@ watch(
       transition: background-color 0.15s;
 
       &:hover {
-        background-color: var(--hover-bg);
+        background-color: var(--fill-light);
 
         .remove-btn {
           opacity: 1;

@@ -58,7 +58,7 @@ onBeforeUnmount(() => {
 
 .recording-text {
   font-size: 14px;
-  color: var(--text-color-primary);
+  color: var(--text-primary);
 }
 
 .wave-container {

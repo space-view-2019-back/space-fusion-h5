@@ -438,7 +438,7 @@ const uploadFileApi = (file: File) => {
 
     .vxe-cell {
       .el-tag--success {
-        color: var(--success) !important;
+        color: var(--success-color) !important;
         border: 1px solid var(--tag-border-success) !important;
       }
     }
@@ -446,8 +446,6 @@ const uploadFileApi = (file: File) => {
   .left-container {
     display: none !important;
   }
-
-
 }
 
 :deep(.classify-dialog) {

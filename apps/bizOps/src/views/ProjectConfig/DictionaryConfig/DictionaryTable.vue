@@ -310,12 +310,12 @@ const handleDelete = async (row: CustomDictVO) => {
 }
 
 .value-more {
-  color: var(--text-secondary, #909399);
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .value-summary {
-  color: var(--text-regular, #606266);
+  color: var(--text-regular);
   font-size: 13px;
 }
 
@@ -324,7 +324,7 @@ const handleDelete = async (row: CustomDictVO) => {
   overflow: hidden;
   width: 100%;
   min-width: 0;
-  color: var(--text-regular, #606266);
+  color: var(--text-regular);
   font-size: 13px;
   line-height: 1.4;
   -webkit-box-orient: vertical;

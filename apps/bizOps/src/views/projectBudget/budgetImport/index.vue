@@ -397,7 +397,7 @@ onMounted(() => {
   gap: 4px;
   padding: 10px 12px;
   border-radius: 6px;
-  background: var(--fill-base, #fff);
+  background: var(--fill-base);
 }
 
 .stat-item__label {
@@ -415,10 +415,10 @@ onMounted(() => {
   margin-top: 8px;
   padding: 10px 12px;
   border-radius: 6px;
-  background: color-mix(in oklab, #d97706 10%, transparent);
+  background: color-mix(in oklab, var(--el-color-warning) 10%, transparent);
 
   &.is-error {
-    background: color-mix(in oklab, #b91c1c 10%, transparent);
+    background: color-mix(in oklab, var(--el-color-danger) 10%, transparent);
   }
 }
 

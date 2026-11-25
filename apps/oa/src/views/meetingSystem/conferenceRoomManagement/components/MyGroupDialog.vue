@@ -73,11 +73,19 @@
                     <div class="flex items-center gap-2">
                       {{ row.groupName }}
                       <Tag
-                        :type="row.viewType === ViewTypeEnum.PUBLIC ? 'success' : 'warning'"
+                        :type="
+                          row.viewType === ViewTypeEnum.PUBLIC
+                            ? 'success'
+                            : 'warning'
+                        "
                         effect="plain"
                         size="small"
                       >
-                        {{ row.viewType === ViewTypeEnum.PUBLIC ? '所有人' : '个人' }}
+                        {{
+                          row.viewType === ViewTypeEnum.PUBLIC
+                            ? '所有人'
+                            : '个人'
+                        }}
                       </Tag>
                     </div>
                   </template>
@@ -364,7 +372,7 @@ const uploadFileApi = (file: File) => {
 
     .vxe-cell {
       .el-tag--success {
-        color: var(--success) !important;
+        color: var(--success-color) !important;
         border: 1px solid var(--tag-border-success) !important;
       }
     }

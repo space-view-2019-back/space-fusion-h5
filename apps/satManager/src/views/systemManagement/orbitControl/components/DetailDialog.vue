@@ -319,7 +319,8 @@ const downloadFile = async (id: string, key?: string) => {
           font-size: 14px;
           color: var(--el-text-color-primary);
           font-weight: 500;
-          font-family: var(--el-font-family-monospace); // 时间数字等宽更好看
+          font-family:
+            ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
         }
       }
     }

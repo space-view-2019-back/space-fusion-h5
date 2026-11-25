@@ -1287,8 +1287,7 @@ const validateFormConfig = () => {
       const isDictionary =
         component.props?.dataType === 'dictionary' &&
         component.props?.dictionaryId
-      const options =
-        component.options || component.props?.options || []
+      const options = component.options || component.props?.options || []
       if (!isDictionary && (!options || options.length === 0)) {
         errors.push(`第${index + 1}个组件(${component.label})缺少选项配置`)
       }
@@ -1984,7 +1983,7 @@ defineExpose({
 /* 业务场景样式 */
 .business-scenario {
   // margin-bottom: 1.5rem;
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-lighter);
   border-radius: 0.5rem;
   overflow: hidden;
 
@@ -1994,9 +1993,9 @@ defineExpose({
 }
 
 .scenario-header {
-  background-color: var(--bg-light);
+  background-color: var(--fill-light);
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-lighter);
 }
 
 .scenario-title {

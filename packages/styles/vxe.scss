@@ -1,0 +1,174 @@
+/**
+ * vxe-table / vxe-pc-ui 组件配色与系统主题的映射。
+ *
+ * vxe 自带 light / dark 两套固定色板，写在 `[data-vxe-ui-theme="light|dark"]` 选择器下，
+ * 与本项目的系统主题变量互不相通：切换系统配色（白天 / 黑夜 / 卫星）时，
+ * 表格与浮层只会停留在 vxe 自带的灰黑色板，无法跟随系统主题。
+ *
+ * 这里把 vxe 的颜色变量统一指向系统主题变量，表格、输入框、下拉等 vxe 组件
+ * 随系统主题一起变化，卫星主题同样适用，无需为 vxe 单独维护色板。
+ *
+ * 选择器带 `data-vxe-ui-theme` 是为了在 vxe 未加载时不产生无效变量；
+ * 其特异性高于 vxe 自带的 `[data-vxe-ui-theme="light|dark"]`，不依赖样式表加载顺序。
+ */
+:root[data-vxe-ui-theme] {
+  /* 文字 */
+  --vxe-ui-font-color: var(--text-primary);
+  --vxe-ui-font-secondary-color: var(--text-regular);
+  --vxe-ui-font-tinge-color: var(--text-placeholder);
+  --vxe-ui-font-lighten-color: var(--text-regular);
+  --vxe-ui-font-darken-color: var(--text-primary);
+  --vxe-ui-font-disabled-color: var(--text-placeholder);
+  --vxe-ui-font-placeholder-color: var(--text-placeholder);
+
+  /* 主色 */
+  --vxe-ui-font-primary-color: var(--el-color-primary);
+  --vxe-ui-font-primary-hover-color: var(--primary-color-9);
+  --vxe-ui-font-primary-tinge-color: var(--primary-color-9);
+  --vxe-ui-font-primary-lighten-color: var(--primary-color-8);
+  --vxe-ui-font-primary-darken-color: var(--el-color-primary);
+  --vxe-ui-font-primary-disabled-color: var(--text-placeholder);
+
+  /* 状态色 */
+  --vxe-ui-status-success-color: var(--success-color);
+  --vxe-ui-status-success-tinge-color: var(--tag-bg-success-9);
+  --vxe-ui-status-success-lighten-color: var(--tag-border-success);
+  --vxe-ui-status-success-darken-color: var(--success-color);
+  --vxe-ui-status-success-disabled-color: var(--tag-border-success);
+  --vxe-ui-status-info-color: var(--text-regular);
+  --vxe-ui-status-info-tinge-color: var(--fill-light);
+  --vxe-ui-status-info-lighten-color: var(--text-regular);
+  --vxe-ui-status-info-darken-color: var(--text-regular);
+  --vxe-ui-status-info-disabled-color: var(--text-placeholder);
+  --vxe-ui-status-warning-color: var(--warning-color);
+  --vxe-ui-status-warning-tinge-color: var(--warning-color-9);
+  --vxe-ui-status-warning-lighten-color: var(--warning-color-8);
+  --vxe-ui-status-warning-darken-color: var(--warning-color);
+  --vxe-ui-status-warning-disabled-color: var(--warning-color-8);
+  --vxe-ui-status-danger-color: var(--error-color);
+  --vxe-ui-status-danger-tinge-color: var(--fill-light);
+  --vxe-ui-status-danger-lighten-color: var(--error-color);
+  --vxe-ui-status-danger-darken-color: var(--error-color);
+  --vxe-ui-status-danger-disabled-color: var(--text-placeholder);
+  --vxe-ui-status-error-color: var(--error-color);
+  --vxe-ui-status-error-tinge-color: var(--fill-light);
+  --vxe-ui-status-error-lighten-color: var(--error-color);
+  --vxe-ui-status-error-darken-color: var(--error-color);
+  --vxe-ui-status-error-disabled-color: var(--text-placeholder);
+
+  /* 容器与浮层 */
+  --vxe-ui-layout-background-color: var(--fill-base);
+  --vxe-ui-base-popup-border-color: var(--border-dark);
+  --vxe-ui-base-active-background-color: var(--fill-light);
+  --vxe-ui-base-hover-background-color: var(--fill-light);
+  --vxe-ui-base-drag-background-color: var(--fill-darker);
+  --vxe-ui-loading-background-color: var(--fill-light);
+  --vxe-ui-modal-header-background-color: var(--fill-base);
+
+  /* 输入 */
+  --vxe-ui-input-border-color: var(--form-border);
+  --vxe-ui-input-placeholder-color: var(--text-placeholder);
+  --vxe-ui-input-disabled-background-color: var(--disabled-color);
+  --vxe-ui-input-disabled-color: var(--text-placeholder);
+  --vxe-ui-input-number-disabled-color: var(--text-placeholder);
+  --vxe-ui-input-count-color: var(--text-placeholder);
+  --vxe-ui-input-count-error-color: var(--error-color);
+  --vxe-ui-number-input-control-button-color: var(--fill-light);
+
+  /* 表格 */
+  --vxe-ui-table-header-background-color: var(--fill-light);
+  --vxe-ui-table-header-font-color: var(--text-primary);
+  --vxe-ui-table-footer-background-color: var(--fill-base);
+  --vxe-ui-table-footer-font-color: var(--text-regular);
+  --vxe-ui-table-border-color: var(--border-dark);
+  --vxe-ui-table-column-to-row-background-color: var(--fill-light);
+  --vxe-ui-table-column-hover-background-color: var(--fill-darker);
+  --vxe-ui-table-column-current-background-color: var(--fill-darker);
+  --vxe-ui-table-column-hover-current-background-color: var(--fill-darker);
+  --vxe-ui-table-row-hover-background-color: var(--fill-light);
+  --vxe-ui-table-row-striped-background-color: var(--fill-lighter);
+  --vxe-ui-table-row-hover-striped-background-color: var(--fill-light);
+  --vxe-ui-table-row-radio-checked-background-color: var(--fill-darker);
+  --vxe-ui-table-row-hover-radio-checked-background-color: var(--fill-darker);
+  --vxe-ui-table-row-checkbox-checked-background-color: var(--fill-darker);
+  --vxe-ui-table-row-hover-checkbox-checked-background-color: var(--fill-darker);
+  --vxe-ui-table-row-current-background-color: var(--fill-darker);
+  --vxe-ui-table-row-hover-current-background-color: var(--fill-darker);
+  --vxe-ui-table-cell-placeholder-color: var(--text-placeholder);
+  --vxe-ui-table-cell-negative-color: var(--error-color);
+  --vxe-ui-table-cell-dirty-update-color: var(--error-color);
+  --vxe-ui-table-cell-dirty-insert-color: var(--success-color);
+  --vxe-ui-table-cell-area-background-color: color-mix(
+    in srgb,
+    var(--el-color-primary) 20%,
+    transparent
+  );
+  --vxe-ui-table-cell-area-status-background-color: color-mix(
+    in srgb,
+    var(--el-color-primary) 10%,
+    transparent
+  );
+  --vxe-ui-table-cell-main-area-extension-background-color: var(
+    --el-color-primary
+  );
+  --vxe-ui-table-cell-main-area-extension-border-color: var(--fill-base);
+  --vxe-ui-table-menu-background-color: var(--fill-base);
+  --vxe-ui-table-resizable-line-color: var(--border-dark);
+  --vxe-ui-table-resizable-drag-line-color: var(--el-color-primary);
+  --vxe-ui-table-tree-node-line-color: var(--text-placeholder);
+  --vxe-ui-table-column-icon-border-color: var(--border-dark);
+  --vxe-ui-table-column-icon-border-hover-color: var(--text-primary);
+  --vxe-ui-table-validate-error-color: var(--error-color);
+  --vxe-ui-table-validate-error-background-color: var(--fill-base);
+  --vxe-ui-table-drag-over-background-color: color-mix(
+    in srgb,
+    var(--warning-color) 30%,
+    transparent
+  );
+  --vxe-ui-table-checkbox-range-border-color: var(--el-color-primary);
+  --vxe-ui-table-checkbox-range-background-color: color-mix(
+    in srgb,
+    var(--el-color-primary) 20%,
+    transparent
+  );
+
+  /* 表单 / 树 / 页签 / 其它 */
+  --vxe-ui-form-title-background-color: var(--fill-light);
+  --vxe-ui-form-border-color: var(--border-dark);
+  --vxe-ui-form-validate-error-color: var(--error-color);
+  --vxe-ui-form-validate-error-background-color: var(--fill-base);
+  --vxe-ui-form-design-widget-hover-background-color: var(--fill-light);
+  --vxe-ui-form-design-sub-widget-hover-background-color: var(--fill-light);
+  --vxe-ui-list-design-table-border-color: var(--border-dark);
+  --vxe-ui-list-design-table-header-background-color: var(--fill-light);
+  --vxe-ui-tree-node-hover-background-color: var(--fill-light);
+  --vxe-ui-tree-node-current-background-color: var(--fill-darker);
+  --vxe-ui-tree-node-hover-current-background-color: var(--fill-darker);
+  --vxe-ui-tree-node-radio-checked-background-color: var(--fill-darker);
+  --vxe-ui-tree-node-hover-radio-checked-background-color: var(--fill-darker);
+  --vxe-ui-tree-node-checkbox-checked-background-color: var(--fill-darker);
+  --vxe-ui-tree-node-hover-checkbox-checked-background-color: var(--fill-darker);
+  --vxe-ui-tabs-card-header-background-color: var(--fill-light);
+  --vxe-ui-tabs-close-hover-background-color: var(--fill-darker);
+  --vxe-ui-switch-close-background-color: var(--fill-darker);
+  --vxe-ui-switch-disabled-background-color: var(--fill-darker);
+  --vxe-ui-switch-font-color: var(--text-regular);
+  --vxe-ui-toolbar-custom-active-background-color: var(--fill-darker);
+  --vxe-ui-rate-item-color: var(--warning-color);
+  --vxe-ui-upload-drag-over-background-color: color-mix(
+    in srgb,
+    var(--el-color-primary) 20%,
+    transparent
+  );
+  --vxe-ui-splitter-handle-bar-background-color: var(--fill-darker);
+  --vxe-ui-splitter-handle-bar-hover-background-color: var(--fill-light);
+  --vxe-ui-splitter-handle-button-background-color: var(--fill-darker);
+  --vxe-ui-splitter-resizable-line-color: var(--border-dark);
+  --vxe-ui-menu-item-hover-color: var(--el-color-primary);
+  --vxe-ui-anchor-link-color: var(--el-color-primary);
+  --vxe-ui-anchor-link-active-color: var(--text-primary);
+  --vxe-ui-breadcrumb-color: var(--text-regular);
+  --vxe-ui-breadcrumb-current-item-color: var(--text-primary);
+  --vxe-ui-select-title-color: var(--text-primary);
+  --vxe-ui-select-empty-color: var(--text-placeholder);
+}
