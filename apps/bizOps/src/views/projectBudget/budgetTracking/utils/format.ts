@@ -1,10 +1,10 @@
 import type { BudgetStatus, RunStatus } from '../types'
 import { BUDGET_STATUS_META, RUN_STATUS_META } from '../constants'
 
-/** 元 → 万元展示 */
+/** 金额展示（接口单位：万元） */
 export const formatAmount = (val: number | null | undefined, digits = 2) => {
   if (val === null || val === undefined) return '—'
-  return (val / 1e4).toLocaleString('zh-CN', {
+  return val.toLocaleString('zh-CN', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   })

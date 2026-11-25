@@ -224,6 +224,37 @@ export function selectListApi() {
   )
 }
 
+/**
+ * 收藏合同
+ */
+export function collectContractFavoriteApi(
+  contractId: string
+): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/contract/favorite/collect', {
+    contractId,
+  })
+}
+
+/**
+ * 取消收藏合同
+ */
+export function cancelContractFavoriteApi(
+  contractId: string
+): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/contract/favorite/cancel', {
+    contractId,
+  })
+}
+
+/**
+ * 分页查询我的合同收藏列表
+ */
+export function getContractFavoritePageApi(
+  data: ContractFavoritePageRequest
+): Promise<ResponseData<PageResult<ContractFavoriteItem>>> {
+  return request.postJson('/space-fusion-biz-ops/contract/favorite/page', data)
+}
+
 // 分页结果类型
 export interface PageResult<T> {
   records: T[]
@@ -406,4 +437,29 @@ export interface ContractDraftSaveRequest {
 
 export interface ContractDraftBatchDeleteRequest {
   ids: string[] | number[]
+}
+
+/** 合同收藏分页查询 */
+export interface ContractFavoritePageRequest {
+  current?: number | string
+  size?: number | string
+  contractName?: string
+  contractNumber?: string
+  counterpartyUnit?: string
+  contractNature?: string
+}
+
+/** 合同收藏列表项 */
+export interface ContractFavoriteItem {
+  favoriteId?: string
+  contractId?: string
+  contractName?: string
+  contractNumber?: string
+  counterpartyUnit?: string
+  contractNature?: string
+  signingDate?: string
+  procurementMethod?: string
+  contractHandlerId?: string
+  favoritedAt?: string
+  [key: string]: any
 }
