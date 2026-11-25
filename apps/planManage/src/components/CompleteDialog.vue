@@ -392,7 +392,7 @@ watch([() => _visible.value, () => visibleExamineProcess.value], () => {
 
     .vxe-cell {
       .el-tag--success {
-        color: var(--success) !important;
+        color: var(--success-color) !important;
         border: 1px solid var(--tag-border-success) !important;
       }
     }

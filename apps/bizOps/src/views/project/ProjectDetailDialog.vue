@@ -158,13 +158,7 @@ import {
   ProjectListItem,
 } from '@bizOps/api/project'
 
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { Dialog } from '@monorepo/ui'
 
@@ -198,9 +192,7 @@ const updateAmountLayout = () => {
   const el = amountFocusRef.value
   if (!el) return
 
-  const metrics = Array.from(
-    el.querySelectorAll('.metric')
-  ) as HTMLElement[]
+  const metrics = Array.from(el.querySelectorAll('.metric')) as HTMLElement[]
   if (metrics.length < 2) return
 
   const styles = getComputedStyle(el)
@@ -443,7 +435,11 @@ onBeforeUnmount(() => {
   gap: 12px 16px;
   padding: 14px 18px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--el-color-primary) 10%, var(--fill-light));
+  background: color-mix(
+    in srgb,
+    var(--el-color-primary) 10%,
+    var(--fill-light)
+  );
   border: 1px solid
     color-mix(in srgb, var(--el-color-primary) 28%, var(--border-dark));
 
@@ -607,27 +603,27 @@ onBeforeUnmount(() => {
   border: 1px solid transparent;
 
   &--type {
-    color: #3b82f6;
-    background: color-mix(in srgb, #3b82f6 14%, transparent);
-    border-color: color-mix(in srgb, #3b82f6 28%, transparent);
+    color: var(--el-color-primary);
+    background: color-mix(in srgb, var(--el-color-primary) 14%, transparent);
+    border-color: color-mix(in srgb, var(--el-color-primary) 28%, transparent);
   }
 
   &--biz {
-    color: #f59e0b;
-    background: color-mix(in srgb, #f59e0b 14%, transparent);
-    border-color: color-mix(in srgb, #f59e0b 28%, transparent);
+    color: var(--el-color-warning);
+    background: color-mix(in srgb, var(--el-color-warning) 14%, transparent);
+    border-color: color-mix(in srgb, var(--el-color-warning) 28%, transparent);
   }
 
   &--attr {
-    color: #10b981;
-    background: color-mix(in srgb, #10b981 14%, transparent);
-    border-color: color-mix(in srgb, #10b981 28%, transparent);
+    color: var(--el-color-success);
+    background: color-mix(in srgb, var(--el-color-success) 14%, transparent);
+    border-color: color-mix(in srgb, var(--el-color-success) 28%, transparent);
   }
 
   &--task {
-    color: #8b5cf6;
-    background: color-mix(in srgb, #8b5cf6 14%, transparent);
-    border-color: color-mix(in srgb, #8b5cf6 28%, transparent);
+    color: var(--el-color-info);
+    background: color-mix(in srgb, var(--el-color-info) 14%, transparent);
+    border-color: color-mix(in srgb, var(--el-color-info) 28%, transparent);
   }
 }
 

@@ -258,21 +258,21 @@
                           item.handleInfos[0].nickname ||
                           item.handleInfos[0].label
                         }}
-                        <span class="ml-2 text-sm text-gray-400">
+                        <span class="ml-2 text-sm text-(--text-placeholder)">
                           {{ item.handleInfos[0].handleTime }}
                         </span>
                       </div>
-                      <div class="mt-1 text-sm text-gray-500">
+                      <div class="mt-1 text-sm text-(--text-regular)">
                         {{ item.nodeName }}
                       </div>
                       <div
                         class="mt-1 text-sm"
                         v-if="item.nodeStatus === ProcessStatus.COMPLETED"
                       >
-                        <span class="text-green-500">已同意</span>
+                        <span class="text-(--success-color)">已同意</span>
                         <span
                           v-if="item.handleInfos[0].description"
-                          class="text-gray-400"
+                          class="text-(--text-placeholder)"
                         >
                           ({{ item.handleInfos[0].description }})
                         </span>
@@ -281,10 +281,10 @@
                         class="mt-1 text-sm"
                         v-if="item.nodeStatus === ProcessStatus.REJECTED"
                       >
-                        <span class="text-red-500">已拒绝</span>
+                        <span class="text-(--error-color)">已拒绝</span>
                         <span
                           v-if="item.handleInfos[0].description"
-                          class="text-gray-400"
+                          class="text-(--text-placeholder)"
                         >
                           ({{ item.handleInfos[0].description }})
                         </span>
@@ -293,7 +293,7 @@
                         class="mt-1 flex items-center text-sm"
                         v-if="item.nodeStatus === ProcessStatus.IN_PROGRESS"
                       >
-                        <span class="text-orange-500">处理中</span>
+                        <span class="text-(--warning-color)">处理中</span>
                         <Button
                           @click="handleDing(item)"
                           type="primary"
@@ -319,7 +319,7 @@
                     <!-- 表头 -->
                     <div class="mb-4 flex items-center">
                       <div
-                        class="mr-3 flex h-[40px] w-[40px] flex-wrap justify-between rounded bg-gray-100 p-1"
+                        class="mr-3 flex h-[40px] w-[40px] flex-wrap justify-between rounded bg-(--fill-light) p-1"
                         v-if="item.handleInfos.length < 5"
                       >
                         <div v-for="user in item.handleInfos" :key="user.id">
@@ -332,7 +332,7 @@
                       </div>
 
                       <div
-                        class="mr-3 flex h-[40px] w-[40px] flex-wrap justify-between rounded bg-gray-100 p-1"
+                        class="mr-3 flex h-[40px] w-[40px] flex-wrap justify-between rounded bg-(--fill-light) p-1"
                         v-else
                       >
                         <div>
@@ -373,7 +373,7 @@
                         <div class="text-base font-medium">
                           {{ item.handleInfos.length }}位参与人
                         </div>
-                        <div class="text-sm text-gray-500">
+                        <div class="text-sm text-(--text-regular)">
                           {{ item.nodeName }}
                         </div>
                       </div>
@@ -394,19 +394,24 @@
                         <div class="ml-3 flex-1">
                           <div class="text-base font-medium">
                             {{ user.nickname || user.label }}
-                            <span class="ml-2 text-sm text-gray-400">
+                            <span
+                              class="ml-2 text-sm text-(--text-placeholder)"
+                            >
                               {{ user.handleTime }}
                             </span>
                           </div>
-                          <div class="mt-1 text-sm text-gray-500">
+                          <div class="mt-1 text-sm text-(--text-regular)">
                             {{ user.nodeName }}
                           </div>
                           <div
                             class="mt-1 text-sm"
                             v-if="user.nodeStatus === ProcessStatus.COMPLETED"
                           >
-                            <span class="text-green-500">已同意</span>
-                            <span v-if="user.description" class="text-gray-400">
+                            <span class="text-(--success-color)">已同意</span>
+                            <span
+                              v-if="user.description"
+                              class="text-(--text-placeholder)"
+                            >
                               ({{ user.description }})
                             </span>
                           </div>
@@ -414,8 +419,11 @@
                             class="mt-1 text-sm"
                             v-if="user.nodeStatus === ProcessStatus.REJECTED"
                           >
-                            <span class="text-red-500">已拒绝</span>
-                            <span v-if="user.description" class="text-gray-400">
+                            <span class="text-(--error-color)">已拒绝</span>
+                            <span
+                              v-if="user.description"
+                              class="text-(--text-placeholder)"
+                            >
                               ({{ user.description }})
                             </span>
                           </div>
@@ -423,7 +431,7 @@
                             class="mt-1 flex items-center text-sm"
                             v-if="user.nodeStatus === ProcessStatus.IN_PROGRESS"
                           >
-                            <span class="text-orange-500">处理中</span>
+                            <span class="text-(--warning-color)">处理中</span>
                             <Button
                               @click="handleDing(user)"
                               type="primary"
@@ -448,10 +456,12 @@
                 <!-- 空审批 -->
                 <div v-else-if="!item.handleInfos.length">
                   <div class="flex items-center">
-                    <div class="h-[40px] w-[40px] rounded bg-gray-200"></div>
+                    <div
+                      class="h-[40px] w-[40px] rounded bg-(--fill-darker)"
+                    ></div>
                     <div class="ml-3 flex-1">
                       <div class="text-base font-medium">- -</div>
-                      <div class="mt-1 text-sm text-gray-500">
+                      <div class="mt-1 text-sm text-(--text-regular)">
                         {{ item.nodeName }}
                       </div>
                     </div>
@@ -502,25 +512,25 @@
       >
         <div class="mb-3 font-medium">
           <span
-            class="text-orange-500"
+            class="text-(--warning-color)"
             v-if="isAgree === ProcessStatus.REVOKED"
           >
             【撤销】
           </span>
           <span
-            class="text-green-500"
+            class="text-(--success-color)"
             v-else-if="isAgree === ProcessStatus.COMPLETED"
           >
             【同意】
           </span>
 
-          <span class="text-red-500" v-else>【拒绝】</span>
+          <span class="text-(--error-color)" v-else>【拒绝】</span>
           审批意见
         </div>
         <div>
           <Input v-model="form.comment" :rows="2" type="textarea" />
         </div>
-        <div class="mt-3 text-sm text-gray-500">快速回复</div>
+        <div class="mt-3 text-sm text-(--text-regular)">快速回复</div>
         <div class="mt-2 flex flex-wrap gap-2">
           <Tag
             v-for="item in useTags"
@@ -637,7 +647,7 @@ const getStatus = (status: ProcessStatus): string => {
 }
 
 const getColor = (nodeStatus: ProcessStatus): string => {
-  return ProcessNodeColorMap[nodeStatus] || '#909399'
+  return ProcessNodeColorMap[nodeStatus] || 'var(--el-color-info)'
 }
 
 // ==================== 响应式数据 ====================
@@ -875,7 +885,7 @@ onBeforeUnmount(() => {
     }
 
     .content-container {
-      border: 2px solid #409eff;
+      border: 2px solid var(--el-color-primary);
       border-radius: 4px;
 
       .content-title {
@@ -885,14 +895,14 @@ onBeforeUnmount(() => {
         text-align: center;
         font-size: 16px;
         font-weight: bold;
-        color: #409eff;
-        border-bottom: 1px solid #409eff;
+        color: var(--el-color-primary);
+        border-bottom: 1px solid var(--el-color-primary);
       }
 
       .form-item {
         display: flex;
         min-height: 48px;
-        border-bottom: 1px solid #409eff;
+        border-bottom: 1px solid var(--el-color-primary);
 
         &:last-child {
           border-bottom: none;
@@ -904,7 +914,7 @@ onBeforeUnmount(() => {
           .form-label {
             width: 100%;
             border-right: none;
-            border-bottom: 1px solid #409eff;
+            border-bottom: 1px solid var(--el-color-primary);
           }
 
           .form-value {
@@ -920,9 +930,13 @@ onBeforeUnmount(() => {
           align-items: center;
           justify-content: center;
           font-size: 14px;
-          color: #409eff;
-          border-right: 1px solid #409eff;
-          background-color: rgba(64, 158, 255, 0.05);
+          color: var(--el-color-primary);
+          border-right: 1px solid var(--el-color-primary);
+          background-color: color-mix(
+            in srgb,
+            var(--el-color-primary) 5%,
+            transparent
+          );
           font-weight: 500;
         }
 

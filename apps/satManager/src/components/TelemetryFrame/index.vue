@@ -342,7 +342,7 @@ onMounted(() => {
     cursor: pointer;
 
     &:hover {
-      background-color: var(--PrimaryColor);
+      background-color: var(--primary-color);
       border-color: var(--border-dark);
       color: #ced0d7;
     }

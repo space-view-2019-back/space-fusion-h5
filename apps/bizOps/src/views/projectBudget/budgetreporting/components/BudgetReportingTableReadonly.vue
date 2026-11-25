@@ -228,7 +228,8 @@ const gridOptions = computed(() => {
 const cellStyle: VxeTablePropTypes.CellStyle<any> = ({ row, column }) => {
   if (row[`${column.field}_isNew`]) {
     return {
-      backgroundColor: '#04d86a11',
+      backgroundColor:
+        'color-mix(in srgb, var(--el-color-success) 7%, transparent)',
     }
   }
   return null

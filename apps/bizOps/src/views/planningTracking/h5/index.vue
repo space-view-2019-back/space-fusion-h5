@@ -255,14 +255,14 @@
                     {{ item.handleInfos[0].handleTime }}
                   </span>
                 </div>
-                <div class="text-[12px] text-gray-500">
+                <div class="text-[12px] text-(--text-regular)">
                   {{ item.nodeName }}
                 </div>
                 <div
                   class="text-[12px] text-(--text-placeholder)"
                   v-if="item.nodeStatus === ProcessStatus.COMPLETED"
                 >
-                  <span class="text-[#67c23a]">已同意</span>
+                  <span class="text-(--success-color)">已同意</span>
                   <span v-if="item.handleInfos[0].description">
                     ({{ item.handleInfos[0].description }})
                   </span>
@@ -271,13 +271,13 @@
                   class="text-[12px] text-(--text-placeholder)"
                   v-if="item.nodeStatus === ProcessStatus.REJECTED"
                 >
-                  <span class="text-[#f56c6c]">已拒绝</span>
+                  <span class="text-(--error-color)">已拒绝</span>
                   <span v-if="item.handleInfos[0].description">
                     ({{ item.handleInfos[0].description }})
                   </span>
                 </div>
                 <div v-if="item.nodeStatus === ProcessStatus.IN_PROGRESS">
-                  <span class="text-[#e6a23c]">处理中</span>
+                  <span class="text-(--warning-color)">处理中</span>
                   <Button
                     @click="handleDing(item)"
                     type="primary"
@@ -353,7 +353,7 @@
                   <div class="text-(--text-regular)">
                     {{ item.handleInfos.length }}位参与人
                   </div>
-                  <div class="text-[12px] text-gray-500">
+                  <div class="text-[12px] text-(--text-regular)">
                     {{ item.nodeName }}
                   </div>
                 </div>
@@ -383,14 +383,14 @@
                         {{ user.handleTime }}
                       </span>
                     </div>
-                    <div class="text-[12px] text-gray-500">
+                    <div class="text-[12px] text-(--text-regular)">
                       {{ user.nodeName }}
                     </div>
                     <div
                       class="text-[12px] text-(--text-placeholder)"
                       v-if="user.nodeStatus === ProcessStatus.COMPLETED"
                     >
-                      <span class="text-[#67c23a]">已同意</span>
+                      <span class="text-(--success-color)">已同意</span>
                       <span v-if="user.description">
                         ({{ user.description }})
                       </span>
@@ -399,13 +399,13 @@
                       class="text-[12px] text-(--text-placeholder)"
                       v-if="user.nodeStatus === ProcessStatus.REJECTED"
                     >
-                      <span class="text-[#f56c6c]">已拒绝</span>
+                      <span class="text-(--error-color)">已拒绝</span>
                       <span v-if="user.description">
                         ({{ user.description }})
                       </span>
                     </div>
                     <div v-if="user.nodeStatus === ProcessStatus.IN_PROGRESS">
-                      <span class="text-[#e6a23c]">处理中</span>
+                      <span class="text-(--warning-color)">处理中</span>
                       <Button
                         @click="handleDing(user)"
                         type="primary"
@@ -429,10 +429,12 @@
           <!-- 空审批 -->
           <div v-else-if="!item.handleInfos.length" class="h-full">
             <div class="flex h-full items-center">
-              <div class="h-[40px] w-[40px] rounded-[4px] bg-gray-200"></div>
+              <div
+                class="h-[40px] w-[40px] rounded-[4px] bg-(--fill-darker)"
+              ></div>
               <div class="ml-[10px] flex-1">
                 <div class="text-(--text-regular)">- -</div>
-                <div class="text-[12px] text-gray-500">
+                <div class="text-[12px] text-(--text-regular)">
                   {{ item.nodeName }}
                 </div>
               </div>
@@ -477,19 +479,19 @@
     <div v-if="examine && processInfo.nodeId" class="mb-[50px]" id="examine">
       <div class="form-value mb-[10px] items-center">
         <span
-          class="form-value text-[#e6a23c]"
+          class="form-value text-(--warning-color)"
           v-if="isAgree === ProcessStatus.REVOKED"
         >
           【撤销】
         </span>
         <span
-          class="form-value text-[#a9dfd8]"
+          class="form-value text-(--success-color)"
           v-else-if="isAgree === ProcessStatus.COMPLETED"
         >
           【同意】
         </span>
 
-        <span class="form-value text-[#f04631]" v-else>【拒绝】</span>
+        <span class="form-value text-(--error-color)" v-else>【拒绝】</span>
         审批意见
       </div>
       <div>
@@ -619,7 +621,7 @@ const getStatus = (status: ProcessStatus): string => {
  * 获取节点颜色
  */
 const getColor = (nodeStatus: ProcessStatus): string => {
-  return ProcessNodeColorMap[nodeStatus] || '#909399'
+  return ProcessNodeColorMap[nodeStatus] || 'var(--el-color-info)'
 }
 
 // ==================== Props 和 Emits ====================
@@ -905,10 +907,10 @@ const handleApplyNode = async () => {
   }
 
   .treat-info-container {
-    border: 2px solid #409eff;
+    border: 2px solid var(--el-color-primary);
 
     .form-item {
-      border-bottom: 1px solid #409eff;
+      border-bottom: 1px solid var(--el-color-primary);
 
       &:last-child {
         border-bottom: none;
@@ -917,8 +919,8 @@ const handleApplyNode = async () => {
 
     .form-label {
       font-size: var(--text-14);
-      color: #409eff;
-      border-right: 1px solid #409eff;
+      color: var(--el-color-primary);
+      border-right: 1px solid var(--el-color-primary);
     }
 
     .info-title {
@@ -926,8 +928,8 @@ const handleApplyNode = async () => {
       height: 48px;
       font-size: var(--text-16);
       line-height: 48px;
-      color: #409eff;
-      border-bottom: 1px solid #409eff;
+      color: var(--el-color-primary);
+      border-bottom: 1px solid var(--el-color-primary);
 
       .info-title-icon {
         position: absolute;

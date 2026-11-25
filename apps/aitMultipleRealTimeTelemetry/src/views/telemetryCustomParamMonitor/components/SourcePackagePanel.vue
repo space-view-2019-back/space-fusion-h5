@@ -18,7 +18,7 @@
       <div
         v-for="item in filteredCurrentPackages"
         :key="item.value"
-        class="package-list-item"
+        class="package-list-item text-[13px]"
         :class="{ focused: focusedPackageValue === item.value }"
         :title="item.label"
       >
@@ -328,7 +328,6 @@ const panelStyle = computed(() => {
   padding-left: 4px;
   border-right: 2px solid transparent;
   color: var(--text-regular);
-  font-size: var(--text-13);
   overflow: hidden;
   text-align: left;
 

@@ -123,7 +123,7 @@ const handleCreate = () => {
   gap: 16px;
   padding: 12px 16px;
   border-radius: 8px;
-  background: var(--fill-base, #fff);
+  background: var(--fill-base);
 }
 
 .search-bar__filters {

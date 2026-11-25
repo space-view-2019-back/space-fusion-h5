@@ -405,12 +405,12 @@ onBeforeUnmount(() => {
     height: 26px;
     padding: 0 8px;
     font-size: var(--text-10);
-    background-color: var(--button-icon-text-bg);
+    background-color: var(--fill-light);
     border-radius: 24px;
     transition: background-color 0.2s;
 
     &:hover {
-      background-color: var(--button-icon-text-hover-bg);
+      background-color: var(--fill-darker);
     }
   }
   .time-type-select {
@@ -478,11 +478,11 @@ onBeforeUnmount(() => {
   .btns {
     .query {
       margin-right: 12px;
-      background-color: var(--button-icon-text-bg);
+      background-color: var(--fill-light);
       transition: background-color 0.2s;
 
       &:hover {
-        background-color: var(--button-icon-text-hover-bg);
+        background-color: var(--fill-darker);
       }
     }
 

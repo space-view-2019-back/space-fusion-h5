@@ -1778,16 +1778,20 @@ const gridOptions = computed<VxeGridProps>(() => {
       }
 
       .overdue-row {
-        background-color: rgba(255, 77, 79, 0.08) !important;
+        background-color: color-mix(
+          in srgb,
+          var(--el-color-danger) 8%,
+          transparent
+        ) !important;
 
         td {
-          color: #ff4d4f !important;
+          color: var(--el-color-danger) !important;
         }
       }
     }
 
     .overdue-tag {
-      color: #ff4d4f;
+      color: var(--el-color-danger);
       font-weight: 600;
       margin-left: 4px;
     }

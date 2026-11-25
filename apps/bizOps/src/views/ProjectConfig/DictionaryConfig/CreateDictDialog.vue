@@ -37,7 +37,10 @@
         </div>
 
         <FormItem label="值类型" prop="type">
-          <div class="type-tabs" :class="{ 'type-tabs--readonly': mode === 'edit' }">
+          <div
+            class="type-tabs"
+            :class="{ 'type-tabs--readonly': mode === 'edit' }"
+          >
             <button
               v-for="item in typeCards"
               :key="item.value"
@@ -75,11 +78,11 @@
               </div>
               <div class="editor-rows">
                 <div class="editor-row editor-row--header">
-                  <span class="col-drag" />
+                  <span class="col-drag"></span>
                   <span class="col-index">#</span>
                   <span class="col-main">显示文案 (label)</span>
                   <span class="col-main">实际值 (value)</span>
-                  <span class="col-action" />
+                  <span class="col-action"></span>
                 </div>
                 <div ref="selectRowsRef" class="editor-rows__body">
                   <div
@@ -503,7 +506,7 @@ onUnmounted(() => {
   display: inline-flex;
   padding: 3px;
   border-radius: 8px;
-  background: var(--fill-dark, #f5f7fa);
+  background: var(--fill-dark);
 }
 
 .type-tabs--readonly {
@@ -518,7 +521,7 @@ onUnmounted(() => {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-regular, #606266);
+  color: var(--text-regular);
   font-size: 13px;
   line-height: 32px;
   cursor: pointer;
@@ -528,12 +531,12 @@ onUnmounted(() => {
     box-shadow 0.15s ease;
 
   &:hover:not(:disabled) {
-    color: var(--text-primary, #303133);
+    color: var(--text-primary);
   }
 
   &.active {
-    color: var(--primary-color, #409eff);
-    background: var(--fill-base, #fff);
+    color: var(--primary-color);
+    background: var(--fill-base);
     font-weight: 600;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   }
@@ -558,12 +561,12 @@ onUnmounted(() => {
 .editor-panel__title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #303133);
+  color: var(--text-primary);
 }
 
 .editor-panel__hint {
   font-size: 12px;
-  color: var(--text-placeholder, #909399);
+  color: var(--text-placeholder);
 }
 
 .editor-panel__add {
@@ -595,16 +598,16 @@ onUnmounted(() => {
 
   &--header {
     font-size: 12px;
-    color: var(--text-placeholder, #909399);
+    color: var(--text-placeholder);
   }
 
   &--ghost {
     opacity: 0.55;
-    background: var(--fill-dark, #f5f7fa);
+    background: var(--fill-dark);
   }
 
   &--chosen {
-    background: var(--fill-base, #fff);
+    background: var(--fill-base);
   }
 }
 
@@ -613,7 +616,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   width: 24px;
-  color: var(--text-regular, #909399);
+  color: var(--text-regular);
 }
 
 .drag-handle {
@@ -628,7 +631,7 @@ onUnmounted(() => {
 .col-index {
   text-align: center;
   font-size: 12px;
-  color: var(--text-regular, #909399);
+  color: var(--text-regular);
 }
 
 .col-action {
@@ -639,14 +642,14 @@ onUnmounted(() => {
   margin-top: 10px;
   padding: 8px 10px;
   border-radius: 6px;
-  background: var(--fill-dark, #f5f7fa);
-  border: 1px dashed var(--border-color, #dcdfe6);
+  background: var(--fill-dark);
+  border: 1px dashed var(--border-color);
 }
 
 .value-preview__label {
   margin-bottom: 4px;
   font-size: 12px;
-  color: var(--text-placeholder, #909399);
+  color: var(--text-placeholder);
 }
 
 .value-preview__code {
@@ -655,7 +658,7 @@ onUnmounted(() => {
   word-break: break-all;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-primary, #303133);
+  color: var(--text-primary);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 

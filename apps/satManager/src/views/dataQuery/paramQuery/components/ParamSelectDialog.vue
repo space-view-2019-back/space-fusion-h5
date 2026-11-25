@@ -1215,7 +1215,7 @@ onBeforeUnmount(() => {
       width: 30px;
       height: 18px;
       padding: 2px 8px;
-      background: var(--label-switch-background);
+      background: var(--fill-light);
       border-radius: 12px;
       transition: all 0.2s;
 

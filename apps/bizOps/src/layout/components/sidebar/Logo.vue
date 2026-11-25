@@ -22,8 +22,12 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2f6bff, #1d4ed8);
-  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--el-color-primary),
+    var(--el-color-primary-dark-2)
+  );
+  color: var(--text-white);
   display: grid;
   place-items: center;
   font-weight: 700;

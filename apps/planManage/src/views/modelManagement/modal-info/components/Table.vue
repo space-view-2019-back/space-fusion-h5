@@ -217,7 +217,7 @@ onBeforeUnmount(() => {
 
   :deep(.model-code) {
     border: 1px solid var(--tag-bg-success-8);
-    color: var(--success);
+    color: var(--success-color);
     background-color: var(--tag-bg-success-9);
   }
 }

@@ -427,7 +427,8 @@ defineExpose({
           font-size: 14px;
           color: var(--el-text-color-primary);
           font-weight: 500;
-          font-family: var(--el-font-family-monospace);
+          font-family:
+            ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;

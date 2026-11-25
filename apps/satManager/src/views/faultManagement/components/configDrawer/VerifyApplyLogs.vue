@@ -141,9 +141,6 @@ const getApplyStatus = (applyStatus: number) => {
 :deep(.el-timeline-item) {
   padding: 4px 10px;
   border: 1px solid transparent;
-  // &:hover {
-  //   background-color: var(--bg-hover);
-  // }
   .avatar {
     position: relative;
     width: 40px;
@@ -160,7 +157,6 @@ const getApplyStatus = (applyStatus: number) => {
       overflow: hidden;
     }
     .status-icon {
-      // background-color: var(--bg-white);
       border-radius: 50%;
       width: 14px;
       height: 14px;

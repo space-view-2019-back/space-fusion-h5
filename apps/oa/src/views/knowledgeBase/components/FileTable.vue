@@ -1280,7 +1280,7 @@ onBeforeUnmount(() => {
     }
 
     &.drop-target {
-      background-color: var(--primary-color-light);
+      background-color: var(--primary-color-8);
     }
   }
 }

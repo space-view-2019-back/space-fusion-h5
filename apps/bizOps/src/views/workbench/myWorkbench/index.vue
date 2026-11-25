@@ -43,7 +43,7 @@
         >
           <div class="project-top">
             <div class="project-name-row">
-              <span class="status-dot" :class="`tone-${p.tone}`" />
+              <span class="status-dot" :class="`tone-${p.tone}`"></span>
               <span class="project-name">{{ p.name }}</span>
             </div>
             <span class="type-tag">{{ p.type }}</span>
@@ -75,7 +75,7 @@
               class="progress-bar"
               :class="`tone-${p.tone}`"
               :style="{ width: `${progressWidth(p.receiveRate)}%` }"
-            />
+            ></div>
           </div>
         </article>
       </div>
@@ -135,11 +135,7 @@
 
       <div class="panel">
         <h3 class="section-title">风险速览</h3>
-        <div
-          ref="riskViewportRef"
-          class="list-viewport"
-          @scroll="onRiskScroll"
-        >
+        <div ref="riskViewportRef" class="list-viewport" @scroll="onRiskScroll">
           <div
             class="list-spacer"
             :style="{ height: `${riskVirtual.totalHeight}px` }"
@@ -159,7 +155,7 @@
                 @keydown.enter="go('/projects')"
               >
                 <div class="risk-main">
-                  <span class="status-dot" :class="r.level" />
+                  <span class="status-dot" :class="r.level"></span>
                   <div>
                     <div class="row-title">{{ r.projectName }}</div>
                     <div class="row-sub">{{ r.reason }}</div>
@@ -213,7 +209,7 @@ const { height: riskViewportHeight } = useElementSize(riskViewportRef)
 const contractScrollTop = ref(0)
 const riskScrollTop = ref(0)
 
-const sliceVirtual = <T>(
+const sliceVirtual = <T,>(
   items: T[],
   scrollTop: number,
   viewportHeight: number
@@ -271,15 +267,15 @@ const isProgressWarn = (text: string) => text === '逾期' || text === '未报'
 .page {
   --wb-gap: 14px;
   --wb-radius: 12px;
-  --wb-card: var(--fill-dark, #fff);
-  --wb-border: var(--border-dark, #e6eaf0);
-  --wb-text: var(--text-primary, #1f2329);
-  --wb-muted: var(--text-regular, #8a919f);
-  --wb-primary: var(--el-color-primary, #3b82f6);
-  --wb-warning: var(--el-color-warning, #f5a623);
-  --wb-danger: var(--el-color-danger, #e5484d);
-  --wb-orange: #f97316;
-  --wb-info: #38bdf8;
+  --wb-card: var(--fill-dark);
+  --wb-border: var(--border-dark);
+  --wb-text: var(--text-primary);
+  --wb-muted: var(--text-regular);
+  --wb-primary: var(--el-color-primary);
+  --wb-warning: var(--warning-color);
+  --wb-danger: var(--error-color);
+  --wb-orange: var(--el-color-warning);
+  --wb-info: var(--el-color-info);
 
   display: flex;
   flex-direction: column;
@@ -661,8 +657,8 @@ const isProgressWarn = (text: string) => text === '逾期' || text === '未报'
 }
 
 .kind-tag.in {
-  color: #16a34a;
-  background: color-mix(in srgb, #16a34a 12%, transparent);
+  color: var(--el-color-success);
+  background: color-mix(in srgb, var(--el-color-success) 12%, transparent);
 }
 
 .kind-tag.out {

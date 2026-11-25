@@ -89,7 +89,9 @@
             </div>
 
             <div class="subject-scroll">
-              <div v-if="!subjectList.length" class="empty">暂无合同标的信息</div>
+              <div v-if="!subjectList.length" class="empty">
+                暂无合同标的信息
+              </div>
 
               <div v-else class="subject-list">
                 <article
@@ -125,7 +127,10 @@
                     </div>
                     <div class="subject__price">
                       <span>含税单价</span>
-                      <b>￥{{ formatAmount(subject.taxAmount) }}<em>万</em></b>
+                      <b>
+                        ￥{{ formatAmount(subject.taxAmount) }}
+                        <em>万</em>
+                      </b>
                     </div>
                   </header>
 
@@ -513,7 +518,11 @@ watch(
   gap: 12px;
   padding: 14px 16px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--el-color-primary) 10%, var(--fill-light));
+  background: color-mix(
+    in srgb,
+    var(--el-color-primary) 10%,
+    var(--fill-light)
+  );
   border: 1px solid
     color-mix(in srgb, var(--el-color-primary) 28%, var(--border-dark));
 }
@@ -705,21 +714,21 @@ watch(
   }
 
   &--qty {
-    color: #3b82f6;
-    background: color-mix(in srgb, #3b82f6 14%, transparent);
-    border-color: color-mix(in srgb, #3b82f6 28%, transparent);
+    color: var(--el-color-primary);
+    background: color-mix(in srgb, var(--el-color-primary) 14%, transparent);
+    border-color: color-mix(in srgb, var(--el-color-primary) 28%, transparent);
   }
 
   &--rate {
-    color: #f59e0b;
-    background: color-mix(in srgb, #f59e0b 14%, transparent);
-    border-color: color-mix(in srgb, #f59e0b 28%, transparent);
+    color: var(--el-color-warning);
+    background: color-mix(in srgb, var(--el-color-warning) 14%, transparent);
+    border-color: color-mix(in srgb, var(--el-color-warning) 28%, transparent);
   }
 
   &--project {
-    color: #10b981;
-    background: color-mix(in srgb, #10b981 14%, transparent);
-    border-color: color-mix(in srgb, #10b981 28%, transparent);
+    color: var(--el-color-success);
+    background: color-mix(in srgb, var(--el-color-success) 14%, transparent);
+    border-color: color-mix(in srgb, var(--el-color-success) 28%, transparent);
   }
 }
 
@@ -730,7 +739,7 @@ watch(
   margin-top: 1px;
   border-radius: 50%;
   background: var(--el-color-primary);
-  color: #fff;
+  color: var(--text-white);
   font-size: 12px;
   font-weight: 700;
   display: inline-flex;

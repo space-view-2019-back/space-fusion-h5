@@ -884,7 +884,7 @@ function minutesFromNow(dateTimeString: string) {
     cursor: pointer;
 
     &:hover {
-      background-color: var(--PrimaryColor);
+      background-color: var(--primary-color);
       border-color: var(--border-dark);
       color: #ced0d7;
     }
@@ -896,7 +896,7 @@ function minutesFromNow(dateTimeString: string) {
 
     .progress-bar {
       width: 100%;
-      --p-progressbar-value-background: var(--PrimaryColor);
+      --p-progressbar-value-background: var(--primary-color);
       --p-progressbar-background: #ced0d7;
     }
   }

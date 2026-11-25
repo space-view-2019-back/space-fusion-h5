@@ -11,7 +11,11 @@
           <p class="muted">经管助手 · 可咨询经营、项目、审批等问题</p>
         </div>
       </div>
-      <el-button :icon="RefreshRight" :disabled="!iframeSrc" @click="reloadChat">
+      <el-button
+        :icon="RefreshRight"
+        :disabled="!iframeSrc"
+        @click="reloadChat"
+      >
         刷新会话
       </el-button>
     </div>
@@ -24,7 +28,7 @@
         :src="iframeSrc"
         title="经管助手"
         allow="microphone; clipboard-write"
-      />
+      ></iframe>
       <div v-else class="chat-empty">
         {{
           assistantBaseUrl
@@ -37,9 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-
 import { ChatDotRound, RefreshRight } from '@element-plus/icons-vue'
+
+import { ref } from 'vue'
 
 import { useAiAssistant } from '@/hooks/useAiAssistant'
 
@@ -92,7 +96,7 @@ const reloadChat = () => {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #fff;
+  color: var(--text-white);
   background: linear-gradient(
     135deg,
     var(--el-color-primary),
@@ -132,7 +136,7 @@ const reloadChat = () => {
   width: 100%;
   height: 100%;
   border: 0;
-  background: var(--el-bg-color, #fff);
+  background: var(--el-bg-color);
 }
 
 .chat-empty {

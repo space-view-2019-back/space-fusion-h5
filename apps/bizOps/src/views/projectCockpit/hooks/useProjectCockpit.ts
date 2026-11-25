@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
 
+import { useThemeTokens } from '@/hooks/useThemeTokens'
 import { projects } from '@/mock/projects'
 import type { ProjectItem } from '@/mock/projects'
 import { riskLevelLabels, risks } from '@/mock/risks'
@@ -17,6 +18,48 @@ import {
   getProjectPlanNodes,
   getProjectProgressReports,
 } from '../mock'
+
+/** 图表用主题变量：Canvas 画布拿不到 CSS 变量，需运行时解析为真实色值 */
+const THEME_TOKEN_NAMES = [
+  '--chart-1',
+  '--chart-2',
+  '--chart-3',
+  '--chart-4',
+  '--chart-5',
+  '--chart-6',
+  '--chart-text',
+  '--chart-title',
+  '--chart-subtitle',
+  '--chart-axis',
+  '--chart-split',
+  '--chart-border',
+  '--cockpit-accent',
+  '--cockpit-warn',
+  '--cockpit-danger',
+] as const
+
+/** 给色值附加透明度（Canvas 不支持 CSS 变量与 color-mix） */
+const withAlpha = (color: string, alpha: number) => {
+  const value = color.trim()
+  const hex = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(value)
+  if (hex) {
+    const digits = hex[1].length === 3 ? hex[1].replace(/./g, '$&$&') : hex[1]
+    const num = parseInt(digits, 16)
+    const r = (num >> 16) & 255
+    const g = (num >> 8) & 255
+    const b = num & 255
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`
+  }
+  const rgb = /^rgba?\(([^)]+)\)$/i.exec(value)
+  if (rgb) {
+    const parts = rgb[1]
+      .split(/[,\s/]+/)
+      .filter(Boolean)
+      .slice(0, 3)
+    if (parts.length === 3) return `rgba(${parts.join(', ')}, ${alpha})`
+  }
+  return value
+}
 
 /** 计划节点状态对应的标签色 */
 const planStatusType = (status: string) => {
@@ -45,6 +88,8 @@ const erpTagType = (status: string) => {
 export const useProjectCockpit = () => {
   const route = useRoute()
   const router = useRouter()
+
+  const tokens = useThemeTokens(THEME_TOKEN_NAMES)
 
   const selectable = computed(() => [...projects])
   const selectedId = ref(
@@ -124,23 +169,30 @@ export const useProjectCockpit = () => {
   const costBreakdownOption = computed(() => {
     const rows = costBreakdown.value
     const total = rows.reduce((s, r) => s + r.value, 0)
+    const t = tokens.value
     return {
-      color: ['#22d3ee', '#3d8bff', '#f5a623', '#34d399', '#a78bfa'],
+      color: [
+        t['--chart-1'],
+        t['--chart-2'],
+        t['--chart-3'],
+        t['--chart-4'],
+        t['--chart-5'],
+      ],
       tooltip: { trigger: 'item', formatter: '{b}: {c} 万 ({d}%)' },
       title: {
         text: `${Math.round(total * 10) / 10}`,
         subtext: '实际费用(万)',
         left: 'center',
         top: '36%',
-        textStyle: { color: '#e8f1ff', fontSize: 20, fontWeight: 700 },
-        subtextStyle: { color: '#93c5fd', fontSize: 11 },
+        textStyle: { color: t['--chart-title'], fontSize: 20, fontWeight: 700 },
+        subtextStyle: { color: t['--chart-subtitle'], fontSize: 11 },
       },
       legend: {
         bottom: 8,
         left: 'center',
         itemWidth: 10,
         itemHeight: 10,
-        textStyle: { color: '#9ec1ef', fontSize: 11 },
+        textStyle: { color: t['--chart-text'], fontSize: 11 },
         formatter: (name: string) => {
           const hit = rows.find((r) => r.name === name)
           return hit ? `${name} ${hit.value}` : name
@@ -151,7 +203,7 @@ export const useProjectCockpit = () => {
           type: 'pie',
           radius: ['42%', '64%'],
           center: ['50%', '44%'],
-          itemStyle: { borderColor: '#0a1f3a', borderWidth: 2 },
+          itemStyle: { borderColor: t['--chart-border'], borderWidth: 2 },
           label: { show: false },
           labelLine: { show: false },
           data: rows,
@@ -163,37 +215,40 @@ export const useProjectCockpit = () => {
   /** 开拓项目：项目费用支出趋势 */
   const costTrendOption = computed(() => {
     const rows = costTrend.value
+    const t = tokens.value
+    const c1 = t['--chart-1']
+    const c3 = t['--chart-3']
     return {
-      color: ['#22d3ee', '#3d8bff', '#f5a623'],
+      color: [c1, c3, c1],
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       legend: {
         top: 0,
         left: 'center',
         itemWidth: 10,
         itemHeight: 10,
-        textStyle: { color: '#9ec1ef', fontSize: 11 },
+        textStyle: { color: t['--chart-text'], fontSize: 11 },
       },
       grid: { left: 52, right: 52, top: 38, bottom: 30 },
       xAxis: {
         type: 'category',
         data: rows.map((r) => r.month.slice(2)),
-        axisLabel: { color: '#cfe3ff', fontSize: 11 },
-        axisLine: { lineStyle: { color: 'rgba(61,139,255,0.28)' } },
+        axisLabel: { color: t['--chart-text'], fontSize: 11 },
+        axisLine: { lineStyle: { color: t['--chart-axis'] } },
         axisTick: { show: false },
       },
       yAxis: [
         {
           type: 'value',
           name: '累计',
-          nameTextStyle: { color: '#8fb0dc' },
-          axisLabel: { color: '#8fb0dc' },
-          splitLine: { lineStyle: { color: 'rgba(61,139,255,0.14)' } },
+          nameTextStyle: { color: t['--chart-text'] },
+          axisLabel: { color: t['--chart-text'] },
+          splitLine: { lineStyle: { color: t['--chart-split'] } },
         },
         {
           type: 'value',
           name: '当月',
-          nameTextStyle: { color: '#8fb0dc' },
-          axisLabel: { color: '#8fb0dc' },
+          nameTextStyle: { color: t['--chart-text'] },
+          axisLabel: { color: t['--chart-text'] },
           splitLine: { show: false },
         },
       ],
@@ -204,9 +259,9 @@ export const useProjectCockpit = () => {
           smooth: true,
           symbolSize: 6,
           data: rows.map((r) => r.cumCost),
-          lineStyle: { width: 2, color: '#22d3ee' },
-          itemStyle: { color: '#22d3ee' },
-          areaStyle: { color: 'rgba(34,211,238,0.16)' },
+          lineStyle: { width: 2, color: c1 },
+          itemStyle: { color: c1 },
+          areaStyle: { color: withAlpha(c1, 0.16) },
         },
         {
           name: '累计支出计划',
@@ -214,7 +269,7 @@ export const useProjectCockpit = () => {
           smooth: true,
           symbol: 'none',
           data: rows.map((r) => r.cumPlan),
-          lineStyle: { width: 1.5, type: 'dashed', color: '#f5a623' },
+          lineStyle: { width: 1.5, type: 'dashed', color: c3 },
         },
         {
           name: '当月费用支出',
@@ -223,7 +278,7 @@ export const useProjectCockpit = () => {
           barMaxWidth: 20,
           data: rows.map((r) => r.cost),
           itemStyle: {
-            color: 'rgba(61,139,255,0.55)',
+            color: withAlpha(c1, 0.55),
             borderRadius: [3, 3, 0, 0],
           },
         },
@@ -232,112 +287,123 @@ export const useProjectCockpit = () => {
   })
 
   /** 正式项目：计划节点进度条 */
-  const planProgressOption = computed(() => ({
-    color: ['#22d3ee'],
-    tooltip: { trigger: 'axis', formatter: '{b}: {c}%' },
-    grid: { left: 92, right: 44, top: 6, bottom: 18 },
-    xAxis: {
-      type: 'value',
-      max: 100,
-      axisLabel: { color: '#8fb0dc', formatter: '{value}%' },
-      splitLine: { lineStyle: { color: 'rgba(61,139,255,0.14)' } },
-      axisLine: { show: false },
-    },
-    yAxis: {
-      type: 'category',
-      data: planNodes.value.map((n) => n.name),
-      inverse: true,
-      axisLabel: { color: '#cfe3ff' },
-      axisLine: { show: false },
-      axisTick: { show: false },
-    },
-    series: [
-      {
-        type: 'bar',
-        data: planNodes.value.map((n) => n.progress),
-        barWidth: 12,
-        itemStyle: {
-          borderRadius: [0, 6, 6, 0],
-          color: {
-            type: 'linear',
-            x: 0,
-            y: 0,
-            x2: 1,
-            y2: 0,
-            colorStops: [
-              { offset: 0, color: '#22d3ee' },
-              { offset: 1, color: '#3d8bff' },
-            ],
+  const planProgressOption = computed(() => {
+    const t = tokens.value
+    return {
+      color: [t['--chart-1']],
+      tooltip: { trigger: 'axis', formatter: '{b}: {c}%' },
+      grid: { left: 92, right: 44, top: 6, bottom: 18 },
+      xAxis: {
+        type: 'value',
+        max: 100,
+        axisLabel: { color: t['--chart-text'], formatter: '{value}%' },
+        splitLine: { lineStyle: { color: t['--chart-split'] } },
+        axisLine: { show: false },
+      },
+      yAxis: {
+        type: 'category',
+        data: planNodes.value.map((n) => n.name),
+        inverse: true,
+        axisLabel: { color: t['--chart-text'] },
+        axisLine: { show: false },
+        axisTick: { show: false },
+      },
+      series: [
+        {
+          type: 'bar',
+          data: planNodes.value.map((n) => n.progress),
+          barWidth: 12,
+          itemStyle: {
+            borderRadius: [0, 6, 6, 0],
+            color: {
+              type: 'linear',
+              x: 0,
+              y: 0,
+              x2: 1,
+              y2: 0,
+              colorStops: [
+                { offset: 0, color: t['--chart-1'] },
+                { offset: 1, color: t['--chart-4'] },
+              ],
+            },
+          },
+          label: {
+            show: true,
+            position: 'right',
+            color: t['--chart-title'],
+            formatter: '{c}%',
           },
         },
-        label: {
-          show: true,
-          position: 'right',
-          color: '#e8f1ff',
-          formatter: '{c}%',
-        },
-      },
-    ],
-  }))
+      ],
+    }
+  })
 
   /** 正式项目：预算 vs 财经占用 */
-  const subjectOption = computed(() => ({
-    color: ['#3d8bff', '#22d3ee'],
-    tooltip: { trigger: 'axis' },
-    legend: {
-      data: ['预算', '财经占用'],
-      textStyle: { color: '#9ec1ef' },
-      top: 0,
-    },
-    grid: { left: 46, right: 14, top: 34, bottom: 26 },
-    xAxis: {
-      type: 'category',
-      data: subjects.value.map((s) => s.name),
-      axisLabel: { color: '#cfe3ff', fontSize: 11, interval: 0 },
-      axisLine: { lineStyle: { color: 'rgba(61,139,255,0.28)' } },
-      axisTick: { show: false },
-    },
-    yAxis: {
-      type: 'value',
-      name: '万元',
-      nameTextStyle: { color: '#8fb0dc' },
-      axisLabel: { color: '#8fb0dc' },
-      splitLine: { lineStyle: { color: 'rgba(61,139,255,0.14)' } },
-    },
-    series: [
-      {
-        name: '预算',
-        type: 'bar',
-        barWidth: 12,
-        data: subjects.value.map((s) => s.budget),
+  const subjectOption = computed(() => {
+    const t = tokens.value
+    return {
+      color: [t['--chart-1'], t['--chart-2']],
+      tooltip: { trigger: 'axis' },
+      legend: {
+        data: ['预算', '财经占用'],
+        textStyle: { color: t['--chart-text'] },
+        top: 0,
       },
-      {
-        name: '财经占用',
-        type: 'bar',
-        barWidth: 12,
-        data: subjects.value.map((s) => s.used),
+      grid: { left: 46, right: 14, top: 34, bottom: 26 },
+      xAxis: {
+        type: 'category',
+        data: subjects.value.map((s) => s.name),
+        axisLabel: { color: t['--chart-text'], fontSize: 11, interval: 0 },
+        axisLine: { lineStyle: { color: t['--chart-axis'] } },
+        axisTick: { show: false },
       },
-    ],
-  }))
+      yAxis: {
+        type: 'value',
+        name: '万元',
+        nameTextStyle: { color: t['--chart-text'] },
+        axisLabel: { color: t['--chart-text'] },
+        splitLine: { lineStyle: { color: t['--chart-split'] } },
+      },
+      series: [
+        {
+          name: '预算',
+          type: 'bar',
+          barWidth: 12,
+          data: subjects.value.map((s) => s.budget),
+        },
+        {
+          name: '财经占用',
+          type: 'bar',
+          barWidth: 12,
+          data: subjects.value.map((s) => s.used),
+        },
+      ],
+    }
+  })
 
   /** 正式项目：财经支出三口径 */
   const financePieOption = computed(() => {
     const p = project.value
     if (!p) return {}
+    const t = tokens.value
     return {
-      color: ['#22d3ee', '#3d8bff', '#f5a623'],
+      color: [t['--chart-1'], t['--chart-2'], t['--chart-3']],
       tooltip: { trigger: 'item', formatter: '{b}: {c} 万 ({d}%)' },
       series: [
         {
           type: 'pie',
           radius: ['42%', '64%'],
           center: ['50%', '50%'],
-          itemStyle: { borderColor: '#0a1f3a', borderWidth: 2 },
-          label: { color: '#cfe3ff', formatter: '{b}\n{c}万', fontSize: 11 },
+          itemStyle: { borderColor: t['--chart-border'], borderWidth: 2 },
+          label: {
+            color: t['--chart-text'],
+            formatter: '{b}\n{c}万',
+            fontSize: 11,
+          },
           labelLine: {
             length: 10,
             length2: 0,
-            lineStyle: { color: 'rgba(148,180,220,0.55)' },
+            lineStyle: { color: withAlpha(t['--chart-text'], 0.55) },
           },
           data: [
             { name: '期初', value: p.financeOpening || 0 },
@@ -352,6 +418,11 @@ export const useProjectCockpit = () => {
   /** 正式项目：预算执行仪表 */
   const budgetGaugeOption = computed(() => {
     const v = rate.value ?? 0
+    const t = tokens.value
+    const accent = t['--cockpit-accent']
+    let gaugeColor = accent
+    if (v >= 90) gaugeColor = t['--cockpit-danger']
+    else if (v >= 80) gaugeColor = t['--cockpit-warn']
     return {
       series: [
         {
@@ -365,23 +436,28 @@ export const useProjectCockpit = () => {
           progress: {
             show: true,
             width: 12,
-            itemStyle: {
-              color: v >= 90 ? '#e5484d' : v >= 80 ? '#f5a623' : '#22d3ee',
-            },
+            itemStyle: { color: gaugeColor },
           },
           axisLine: {
-            lineStyle: { width: 12, color: [[1, 'rgba(61,139,255,0.18)']] },
+            lineStyle: {
+              width: 12,
+              color: [[1, withAlpha(accent, 0.18)]],
+            },
           },
           axisTick: { show: false },
           splitLine: { show: false },
           axisLabel: { show: false },
           pointer: { show: false },
           anchor: { show: false },
-          title: { offsetCenter: [0, '28%'], color: '#93c5fd', fontSize: 12 },
+          title: {
+            offsetCenter: [0, '28%'],
+            color: t['--chart-subtitle'],
+            fontSize: 12,
+          },
           detail: {
             valueAnimation: true,
             formatter: rate.value == null ? '未建预算' : '{value}%',
-            color: '#e8f1ff',
+            color: t['--chart-title'],
             fontSize: rate.value == null ? 14 : 22,
             offsetCenter: [0, '-8%'],
           },
@@ -396,26 +472,29 @@ export const useProjectCockpit = () => {
     const plan = receiveNodes.value.reduce((s, n) => s + n.planAmount, 0)
     const actual = receiveNodes.value.reduce((s, n) => s + n.actualAmount, 0)
     const remain = Math.max(plan - actual, 0)
+    const t = tokens.value
     return {
-      color: plan ? ['#22d3ee', '#3d8bff'] : ['rgba(148,163,184,0.22)'],
+      color: plan
+        ? [t['--chart-1'], t['--chart-2']]
+        : [withAlpha(t['--chart-6'], 0.22)],
       tooltip: { trigger: 'item', formatter: '{b}: {c} 万 ({d}%)' },
       title: {
         text: plan ? `${Math.round((actual / plan) * 1000) / 10}%` : '—',
         subtext: plan ? '收款执行' : '暂无收款节点',
         left: 'center',
         top: '38%',
-        textStyle: { color: '#e8f1ff', fontSize: 18, fontWeight: 700 },
-        subtextStyle: { color: '#93c5fd', fontSize: 11 },
+        textStyle: { color: t['--chart-title'], fontSize: 18, fontWeight: 700 },
+        subtextStyle: { color: t['--chart-subtitle'], fontSize: 11 },
       },
       series: [
         {
           type: 'pie',
           radius: ['52%', '72%'],
           center: ['50%', '46%'],
-          itemStyle: { borderColor: '#0a1f3a', borderWidth: 2 },
+          itemStyle: { borderColor: t['--chart-border'], borderWidth: 2 },
           label: plan
             ? {
-                color: '#cfe3ff',
+                color: t['--chart-text'],
                 fontSize: 11,
                 formatter: (p: { name: string; value: number }) =>
                   p.value > 0 ? `${p.name}\n${p.value}` : '',
@@ -437,26 +516,29 @@ export const useProjectCockpit = () => {
     const plan = payNodes.value.reduce((s, n) => s + n.planAmount, 0)
     const actual = payNodes.value.reduce((s, n) => s + n.actualAmount, 0)
     const remain = Math.max(plan - actual, 0)
+    const t = tokens.value
     return {
-      color: plan ? ['#34d399', '#f5a623'] : ['rgba(148,163,184,0.22)'],
+      color: plan
+        ? [t['--chart-2'], t['--chart-3']]
+        : [withAlpha(t['--chart-6'], 0.22)],
       tooltip: { trigger: 'item', formatter: '{b}: {c} 万 ({d}%)' },
       title: {
         text: plan ? `${Math.round((actual / plan) * 1000) / 10}%` : '—',
         subtext: plan ? '付款执行' : '暂无付款节点',
         left: 'center',
         top: '38%',
-        textStyle: { color: '#e8f1ff', fontSize: 18, fontWeight: 700 },
-        subtextStyle: { color: '#93c5fd', fontSize: 11 },
+        textStyle: { color: t['--chart-title'], fontSize: 18, fontWeight: 700 },
+        subtextStyle: { color: t['--chart-subtitle'], fontSize: 11 },
       },
       series: [
         {
           type: 'pie',
           radius: ['52%', '72%'],
           center: ['50%', '46%'],
-          itemStyle: { borderColor: '#0a1f3a', borderWidth: 2 },
+          itemStyle: { borderColor: t['--chart-border'], borderWidth: 2 },
           label: plan
             ? {
-                color: '#cfe3ff',
+                color: t['--chart-text'],
                 fontSize: 11,
                 formatter: (p: { name: string; value: number }) =>
                   p.value > 0 ? `${p.name}\n${p.value}` : '',
@@ -474,44 +556,47 @@ export const useProjectCockpit = () => {
   })
 
   /** 正式项目：收款节点计划 vs 已执行 */
-  const receiveNodeBarOption = computed(() => ({
-    color: ['#3d8bff', '#22d3ee'],
-    tooltip: { trigger: 'axis' },
-    legend: {
-      data: ['计划金额', '已执行'],
-      textStyle: { color: '#9ec1ef' },
-      top: 0,
-    },
-    grid: { left: 44, right: 12, top: 32, bottom: 26 },
-    xAxis: {
-      type: 'category',
-      data: receiveNodes.value.map((n) => n.name),
-      axisLabel: { color: '#cfe3ff', fontSize: 10, interval: 0 },
-      axisLine: { lineStyle: { color: 'rgba(61,139,255,0.28)' } },
-      axisTick: { show: false },
-    },
-    yAxis: {
-      type: 'value',
-      name: '万元',
-      nameTextStyle: { color: '#8fb0dc' },
-      axisLabel: { color: '#8fb0dc' },
-      splitLine: { lineStyle: { color: 'rgba(61,139,255,0.14)' } },
-    },
-    series: [
-      {
-        name: '计划金额',
-        type: 'bar',
-        barWidth: 12,
-        data: receiveNodes.value.map((n) => n.planAmount),
+  const receiveNodeBarOption = computed(() => {
+    const t = tokens.value
+    return {
+      color: [t['--chart-1'], t['--chart-2']],
+      tooltip: { trigger: 'axis' },
+      legend: {
+        data: ['计划金额', '已执行'],
+        textStyle: { color: t['--chart-text'] },
+        top: 0,
       },
-      {
-        name: '已执行',
-        type: 'bar',
-        barWidth: 12,
-        data: receiveNodes.value.map((n) => n.actualAmount),
+      grid: { left: 44, right: 12, top: 32, bottom: 26 },
+      xAxis: {
+        type: 'category',
+        data: receiveNodes.value.map((n) => n.name),
+        axisLabel: { color: t['--chart-text'], fontSize: 10, interval: 0 },
+        axisLine: { lineStyle: { color: t['--chart-axis'] } },
+        axisTick: { show: false },
       },
-    ],
-  }))
+      yAxis: {
+        type: 'value',
+        name: '万元',
+        nameTextStyle: { color: t['--chart-text'] },
+        axisLabel: { color: t['--chart-text'] },
+        splitLine: { lineStyle: { color: t['--chart-split'] } },
+      },
+      series: [
+        {
+          name: '计划金额',
+          type: 'bar',
+          barWidth: 12,
+          data: receiveNodes.value.map((n) => n.planAmount),
+        },
+        {
+          name: '已执行',
+          type: 'bar',
+          barWidth: 12,
+          data: receiveNodes.value.map((n) => n.actualAmount),
+        },
+      ],
+    }
+  })
 
   /** 正式项目：ERP 采购状态构成 */
   const erpStatusPieOption = computed(() => {
@@ -520,20 +605,28 @@ export const useProjectCockpit = () => {
       map.set(row.status, (map.get(row.status) || 0) + row.amount)
     }
     const data = [...map.entries()].map(([name, value]) => ({ name, value }))
+    const t = tokens.value
     return {
       color: data.length
-        ? ['#34d399', '#f5a623', '#3d8bff', '#94a3b8']
-        : ['rgba(148,163,184,0.22)'],
+        ? [t['--chart-2'], t['--chart-3'], t['--chart-1'], t['--chart-6']]
+        : [withAlpha(t['--chart-6'], 0.22)],
       tooltip: { trigger: 'item', formatter: '{b}: {c} 万 ({d}%)' },
-      legend: { bottom: 0, textStyle: { color: '#9ec1ef', fontSize: 11 } },
+      legend: {
+        bottom: 0,
+        textStyle: { color: t['--chart-text'], fontSize: 11 },
+      },
       series: [
         {
           type: 'pie',
           radius: ['42%', '64%'],
           center: ['50%', '44%'],
-          itemStyle: { borderColor: '#0a1f3a', borderWidth: 2 },
+          itemStyle: { borderColor: t['--chart-border'], borderWidth: 2 },
           label: data.length
-            ? { color: '#cfe3ff', formatter: '{b}\n{c}万', fontSize: 11 }
+            ? {
+                color: t['--chart-text'],
+                formatter: '{b}\n{c}万',
+                fontSize: 11,
+              }
             : { show: false },
           data: data.length ? data : [{ name: '暂无数据', value: 1 }],
         },

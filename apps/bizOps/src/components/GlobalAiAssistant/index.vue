@@ -27,8 +27,10 @@
           :src="iframeSrc"
           title="经管助手"
           allow="microphone; clipboard-write"
-        />
-        <div v-else class="global-ai-assistant__empty">登录后可使用经管助手</div>
+        ></iframe>
+        <div v-else class="global-ai-assistant__empty">
+          登录后可使用经管助手
+        </div>
       </div>
     </Transition>
 
@@ -48,9 +50,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-
 import { ChatDotRound, Close } from '@element-plus/icons-vue'
+
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useAiAssistant } from '@/hooks/useAiAssistant'
 
@@ -227,7 +229,7 @@ onBeforeUnmount(() => {
   height: 56px;
   border: none;
   border-radius: 50%;
-  color: #fff;
+  color: var(--text-white);
   background: var(--el-color-primary);
   box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
   cursor: grab;
@@ -260,7 +262,7 @@ onBeforeUnmount(() => {
   height: min(640px, calc(100vh - 48px));
   overflow: hidden;
   border-radius: 12px;
-  background: var(--el-bg-color, #fff);
+  background: var(--el-bg-color);
   box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
 
   &.is-below {
@@ -280,13 +282,13 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   height: 48px;
   padding: 0 12px 0 16px;
-  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .global-ai-assistant__title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--el-text-color-primary, #303133);
+  color: var(--el-text-color-primary);
 }
 
 .global-ai-assistant__close {
@@ -297,12 +299,12 @@ onBeforeUnmount(() => {
   height: 32px;
   border: none;
   border-radius: 6px;
-  color: var(--el-text-color-regular, #606266);
+  color: var(--el-text-color-regular);
   background: transparent;
   cursor: pointer;
 
   &:hover {
-    background: var(--el-fill-color-light, #f5f7fa);
+    background: var(--el-fill-color-light);
   }
 }
 
@@ -310,7 +312,7 @@ onBeforeUnmount(() => {
   flex: 1;
   width: 100%;
   border: 0;
-  background: var(--el-bg-color, #fff);
+  background: var(--el-bg-color);
 }
 
 .global-ai-assistant__empty {
@@ -319,7 +321,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  color: var(--el-text-color-secondary, #909399);
+  color: var(--el-text-color-secondary);
   font-size: 14px;
 }
 

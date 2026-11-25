@@ -75,7 +75,7 @@
     </label>
 
     <span
-      class="sat-label"
+      class="sat-label text-[13px]"
       :title="node.label"
       @click.stop="handleLabelClick"
     >
@@ -277,7 +277,6 @@ function handleRowClick() {
   min-width: 0;
   overflow: hidden;
   color: var(--text-primary);
-  font-size: var(--text-13, 13px);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;

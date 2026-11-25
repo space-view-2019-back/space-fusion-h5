@@ -308,7 +308,7 @@ onBeforeUnmount(() => {
 .chart-component {
   min-height: 280px;
   border-radius: 8px;
-  border: 1px solid var(--border-color-light);
+  border: 1px solid var(--border-lighter);
 }
 
 .param-name-list {

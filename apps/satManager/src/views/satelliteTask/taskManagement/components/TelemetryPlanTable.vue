@@ -488,7 +488,7 @@ onBeforeUnmount(() => {
       background: var(--warning-color-8) !important;
     }
     50% {
-      background: var(--warning-color-7) !important;
+      background: var(--warning-color) !important;
     }
   }
 

@@ -690,7 +690,7 @@ onBeforeUnmount(() => {
       width: 100% !important;
       max-height: 60%;
       border-left: none !important;
-      border-top: 1px solid var(--border-light);
+      border-top: 1px solid var(--border-lighter);
       transition: max-height 0.3s ease;
       padding: 12px;
 
@@ -807,7 +807,7 @@ onBeforeUnmount(() => {
     width: 480px;
     padding: 16px;
     overflow-y: auto;
-    border-left: 1px solid var(--border-light);
+    border-left: 1px solid var(--border-lighter);
 
     .mobile-toggle-btn {
       display: flex;

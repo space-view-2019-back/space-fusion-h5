@@ -1,7 +1,7 @@
 import { useStorage } from '@vueuse/core'
 import { VXETable } from 'vxe-table'
 
-import { ref, watch } from 'vue'
+import { watch } from 'vue'
 
 import { defineStore } from 'pinia'
 
@@ -35,30 +35,12 @@ export const useThemeStore = defineStore('theme', () => {
   // 主题：light-白天 / dark-黑夜 / satellite-卫星
   const theme = useStorage<string>('theme', ThemeEnum.DARK)
 
-  // 设置主要颜色
-  const PrimaryColor = ref('')
-  const setPrimaryColor = (type: ThemeEnum) => {
-    const colorMap: { [key: string]: string } = {
-      dark: '#a9dfd8',
-      satellite: '#a9dfd8',
-      light: '',
-      auto: '',
-    }
-    // 根据类型获取对应的颜色值
-    PrimaryColor.value = colorMap[type as string] || colorMap.auto
-  }
-
-  setPrimaryColor(ThemeEnum.LIGHT)
-
   watch(
     theme,
     (newTheme, oldTheme) => {
       if (newTheme !== oldTheme) {
         // 不支持卫星主题的应用：回落为暗色，避免共享 localStorage 污染
-        if (
-          newTheme === ThemeEnum.SATELLITE &&
-          !isSatelliteThemeSupported()
-        ) {
+        if (newTheme === ThemeEnum.SATELLITE && !isSatelliteThemeSupported()) {
           theme.value = ThemeEnum.DARK
           return
         }
@@ -70,7 +52,6 @@ export const useThemeStore = defineStore('theme', () => {
           // 主动切换时，播放动画
           transitionTheme(newTheme)
         }
-        setPrimaryColor(newTheme as ThemeEnum)
       }
     },
     {
@@ -179,7 +160,6 @@ export const useThemeStore = defineStore('theme', () => {
     setFontSize,
     theme,
     changeTheme,
-    PrimaryColor,
     applyTheme,
     applyThemeMode,
   }

@@ -3,4 +3,5 @@
 @import 'tailwindcss';
 @import './public.scss';
 @import './themes.scss';
+@import './vxe.scss';
 @import './variable.scss';

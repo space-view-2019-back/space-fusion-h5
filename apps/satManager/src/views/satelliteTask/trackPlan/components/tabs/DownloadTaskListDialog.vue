@@ -193,7 +193,7 @@ watch(visible, async (val) => {
 }
 
 .error-msg {
-  color: var(--danger-color);
+  color: var(--error-color);
 }
 
 .text-muted {

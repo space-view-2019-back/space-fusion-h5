@@ -37,7 +37,7 @@
         @scroll="syncScroll"
         @focus="focused = true"
         @blur="onBlur"
-      />
+      ></textarea>
     </div>
 
     <div class="json-code-editor__status" :class="{ error: !!errorMessage }">
@@ -216,7 +216,6 @@ defineExpose({
     return result.ok ? result.data : null
   },
 })
-
 </script>
 
 <style lang="scss" scoped>
@@ -244,12 +243,12 @@ defineExpose({
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--text-primary, #303133);
+  color: var(--text-primary);
 }
 
 .toolbar-hint {
   font-size: 12px;
-  color: var(--text-placeholder, #909399);
+  color: var(--text-placeholder);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -266,35 +265,35 @@ defineExpose({
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   height: 320px;
-  border: 1px solid var(--border-color, #ebeef5);
+  border: 1px solid var(--border-color);
   border-radius: 6px;
   overflow: hidden;
-  background: var(--fill-base, #fff);
+  background: var(--fill-base);
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 
   .json-code-editor.focused & {
-    border-color: var(--primary-color, #409eff);
+    border-color: var(--primary-color);
     box-shadow: 0 0 0 2px
-      color-mix(in srgb, var(--primary-color, #409eff) 16%, transparent);
+      color-mix(in srgb, var(--primary-color) 16%, transparent);
   }
 
   .json-code-editor.invalid & {
-    border-color: var(--el-color-danger, #f56c6c);
+    border-color: var(--el-color-danger);
   }
 
   .json-code-editor.invalid.focused & {
     box-shadow: 0 0 0 2px
-      color-mix(in srgb, var(--el-color-danger, #f56c6c) 16%, transparent);
+      color-mix(in srgb, var(--el-color-danger) 16%, transparent);
   }
 }
 
 .line-gutter {
   overflow: hidden;
   padding: 12px 0;
-  background: var(--fill-dark, #f5f7fa);
-  border-right: 1px solid var(--border-color, #ebeef5);
+  background: var(--fill-dark);
+  border-right: 1px solid var(--border-color);
   text-align: right;
   user-select: none;
   pointer-events: none;
@@ -305,7 +304,7 @@ defineExpose({
   padding-right: 10px;
   font-size: 12px;
   line-height: 21px;
-  color: var(--text-regular, #909399);
+  color: var(--text-regular);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -319,18 +318,18 @@ defineExpose({
   resize: none;
   padding: 12px;
   margin: 0;
-  background: var(--fill-base, #fff);
-  color: var(--text-primary, #303133);
+  background: var(--fill-base);
+  color: var(--text-primary);
   font-size: 13px;
   line-height: 21px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre;
   overflow: auto;
   tab-size: 2;
-  caret-color: var(--primary-color, #409eff);
+  caret-color: var(--primary-color);
 
   &::placeholder {
-    color: var(--text-placeholder, #c0c4cc);
+    color: var(--text-placeholder);
   }
 }
 
@@ -345,15 +344,15 @@ defineExpose({
 }
 
 .status-ok {
-  color: var(--el-color-success, #67c23a);
+  color: var(--el-color-success);
 }
 
 .status-error {
-  color: var(--el-color-danger, #f56c6c);
+  color: var(--el-color-danger);
 }
 
 .status-meta {
-  color: var(--text-placeholder, #909399);
+  color: var(--text-placeholder);
   flex-shrink: 0;
 }
 </style>

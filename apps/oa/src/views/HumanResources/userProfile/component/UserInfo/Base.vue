@@ -762,6 +762,8 @@
 
 <script setup lang="ts">
 import { Delete } from '@element-plus/icons-vue'
+import { useAppStore } from '@oa/store'
+import { useProfileStore } from '@oa/store/modules/profile'
 import dayjs from 'dayjs'
 
 import {
@@ -784,9 +786,6 @@ import {
   SelectV2,
   UserSelectSearch,
 } from '@monorepo/ui'
-
-import { useAppStore } from '@oa/store'
-import { useProfileStore } from '@oa/store/modules/profile'
 
 import {
   classificationTagOptions,
@@ -1098,35 +1097,6 @@ defineExpose({
     .vxe-select--panel {
       border-radius: 6px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
-  }
-}
-
-// 按钮样式优化
-:deep(.vxe-button) {
-  &.type--primary {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
-    border-radius: 6px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background: var(--primary-color-hover);
-      border-color: var(--primary-color-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    }
-  }
-
-  &.type--text {
-    &.status--danger {
-      color: #ff4757;
-
-      &:hover {
-        color: #ff3838;
-        background: #fff5f5;
-      }
     }
   }
 }

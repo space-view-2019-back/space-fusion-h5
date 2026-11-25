@@ -121,26 +121,26 @@ onMounted(() => {
 
 :deep(.model-code),
 :deep(.custom-tag-success) {
-  border: 1px solid var(--success-8);
-  color: var(--success);
-  background-color: var(--success-9);
+  border: 1px solid var(--tag-border-success);
+  color: var(--success-color);
+  background-color: var(--tag-bg-success-9);
 }
 
 :deep(.custom-tag-primary) {
-  border: 1px solid var(--primary-8);
+  border: 1px solid var(--primary-color-8);
   color: var(--el-color-primary);
-  background-color: var(--primary-9);
+  background-color: var(--primary-color-9);
 }
 
 :deep(.custom-tag-danger) {
-  border: 1px solid var(--danger-8);
-  color: var(--danger);
-  background-color: var(--danger-9);
+  border: 1px solid var(--color-error-8);
+  color: var(--color-error);
+  background-color: var(--color-error-9);
 }
 
 :deep(.custom-tag-warning) {
-  border: 1px solid var(--warning-8);
-  color: var(--warning);
-  background-color: var(--warning-9);
+  border: 1px solid var(--warning-color-8);
+  color: var(--warning-color);
+  background-color: var(--warning-color-9);
 }
 </style>

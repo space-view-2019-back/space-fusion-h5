@@ -1,4 +1,50 @@
 /**
+ * bizOps 应用级主题变量。
+ */
+
+/**
+ * 驾驶舱（公司经营总览 / 项目运行概览）配色。
+ * 全部由系统主题变量派生，切换主题时页面自动跟随，无需为每套主题单独维护色板。
+ */
+:root {
+  --cockpit-bg-from: var(--bg-page);
+  --cockpit-bg-to: var(--fill-dark);
+  --cockpit-glow: color-mix(in srgb, var(--el-color-primary) 24%, transparent);
+  --cockpit-glow-soft: color-mix(in srgb, var(--el-color-info) 12%, transparent);
+  --cockpit-panel: var(--fill-base);
+  --cockpit-panel-inner: var(--fill-light);
+  --cockpit-band-from: var(--fill-light);
+  --cockpit-band-to: var(--fill-base);
+  --cockpit-border: color-mix(in srgb, var(--el-color-primary) 32%, transparent);
+  --cockpit-border-soft: color-mix(
+    in srgb,
+    var(--el-color-primary) 20%,
+    transparent
+  );
+  --cockpit-title: var(--text-primary);
+  --cockpit-text: var(--text-primary);
+  --cockpit-text-muted: var(--text-placeholder);
+  --cockpit-text-label: var(--text-regular);
+  --cockpit-accent: var(--el-color-primary);
+  --cockpit-accent-soft: color-mix(
+    in srgb,
+    var(--el-color-primary) 14%,
+    transparent
+  );
+  --cockpit-hover: color-mix(in srgb, var(--el-color-primary) 16%, transparent);
+  --cockpit-head-bg: var(--fill-light);
+  --cockpit-row-line: color-mix(in srgb, var(--el-color-primary) 14%, transparent);
+  --cockpit-danger: var(--el-color-danger);
+  --cockpit-danger-soft: color-mix(
+    in srgb,
+    var(--el-color-danger) 18%,
+    var(--cockpit-panel)
+  );
+  --cockpit-warn: var(--el-color-warning);
+  --cockpit-ok: var(--el-color-success);
+}
+
+/**
  * 仅在 html 同时带 .dark 与 .satellite 时生效（主题三选一：light / dark / satellite）。
  * 本文件覆盖 packages/styles/themes.scss 中定义的全部变量，卫星主题不依赖全局主题的具体取值。
  */
@@ -98,6 +144,8 @@
   --reply-color: #16305a;
   --knowledge-card-bg: #10294c;
   --vxe-body-row: #10294c;
+  --border-color: #1b3a66;
+  --not-active-text-color: #7d93b5;
 
   /* Element 中性表面 */
   --el-bg-color: #10294c;

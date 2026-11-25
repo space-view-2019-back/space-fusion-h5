@@ -49,7 +49,7 @@
 
           <div class="quick-finder">
             <div class="quick-finder-row">
-              <span class="quick-finder-label">快速找参数</span>
+              <span class="quick-finder-label text-[13px]">快速找参数</span>
               <el-input
                 v-model.trim="quickParamSearchText"
                 class="selector-input quick-search-input"
@@ -330,7 +330,7 @@
             </div>
 
             <div v-if="!selectedPackageCards.length" class="empty-state">
-              <strong>还没有选择参数</strong>
+              <strong class="text-[13px]">还没有选择参数</strong>
               <span>从左侧勾选或单击参数后会显示在这里</span>
             </div>
           </div>
@@ -426,7 +426,7 @@
             <vxe-column field="name" title="分组名称" min-width="250">
               <template #default="{ row }">
                 <div class="group-meta">
-                  <div class="group-name">{{ row.name }}</div>
+                  <div class="group-name text-[13px]">{{ row.name }}</div>
                   <div class="group-desc">
                     卫星 {{ row.satelliteIds.length }} / 参数
                     {{
@@ -1047,15 +1047,6 @@ const handleConfirm = () => {
   min-width: 0;
 }
 
-.config-name {
-  overflow: hidden;
-  color: var(--text-primary);
-  font-size: var(--text-13);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .config-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1178,7 +1169,6 @@ const handleConfirm = () => {
 .quick-finder-label {
   flex: none;
   color: var(--text-primary);
-  font-size: var(--text-13);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1454,7 +1444,6 @@ const handleConfirm = () => {
 
   strong {
     color: var(--selector-text-muted);
-    font-size: var(--text-13);
   }
 }
 
@@ -1566,7 +1555,6 @@ const handleConfirm = () => {
 
 .group-name {
   color: var(--text-primary);
-  font-size: var(--text-13);
   max-width: 200px;
   white-space: nowrap;
   overflow: hidden;

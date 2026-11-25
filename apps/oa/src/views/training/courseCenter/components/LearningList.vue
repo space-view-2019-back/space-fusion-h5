@@ -560,7 +560,7 @@ onBeforeUnmount(() => {
     width: 480px;
     padding: 16px;
     overflow-y: auto;
-    border-left: 1px solid var(--border-light);
+    border-left: 1px solid var(--border-lighter);
 
     h2 {
       margin-top: 0;
@@ -586,7 +586,7 @@ onBeforeUnmount(() => {
 
         &.active {
           background-color: var(--primary-color-9) !important;
-          color: var(--primary);
+          color: var(--primary-color);
         }
 
         .chapter-title {

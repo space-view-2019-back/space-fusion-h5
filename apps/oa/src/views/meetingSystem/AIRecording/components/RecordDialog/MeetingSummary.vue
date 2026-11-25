@@ -861,7 +861,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   gap: 0;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-lighter);
   margin-bottom: 0px;
 }
 

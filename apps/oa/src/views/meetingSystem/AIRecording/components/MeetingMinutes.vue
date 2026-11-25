@@ -804,7 +804,7 @@ defineExpose({
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: var(--bg-color-overlay, rgba(255, 255, 255, 0.8));
+  background-color: color-mix(in srgb, var(--fill-base) 80%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -815,8 +815,8 @@ defineExpose({
     text-align: center;
     padding: 20px;
     border-radius: 8px;
-    background-color: var(--bg-color-page);
-    box-shadow: var(--shadow-3);
+    background-color: var(--bg-page);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 
     .loading-icon {
       font-size: 24px;
@@ -828,12 +828,12 @@ defineExpose({
     .error-icon {
       font-size: 24px;
       margin-bottom: 10px;
-      color: var(--color-danger);
+      color: var(--error-color);
     }
 
     p {
       margin: 0 0 15px 0;
-      color: var(--text-color-primary);
+      color: var(--text-primary);
       font-size: 14px;
     }
   }
