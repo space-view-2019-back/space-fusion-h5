@@ -38,7 +38,9 @@
       class="theme-button"
       @click="changeTheme"
     >
+      <Palette v-if="isSatelliteTheme" :size="14" color="var(--icon-primary)" />
       <svg-icon
+        v-else
         :icon-class="themeIconClass"
         color="var(--icon-primary)"
         size="16"
@@ -191,7 +193,7 @@
 
 <script lang="ts" setup>
 import { useFullscreen } from '@vueuse/core'
-import { Download, Expand, Shrink } from 'lucide-vue-next'
+import { Download, Expand, Palette, Shrink } from 'lucide-vue-next'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -226,10 +228,12 @@ const THEME_CYCLE = [
 
 const themeIconClass = computed(() => {
   const current = themeStore.theme
-  if (current === ThemeEnum.SATELLITE) return 'satellite-related'
   if (current === ThemeEnum.DARK) return 'moon'
   return 'sun'
 })
+const isSatelliteTheme = computed(
+  () => themeStore.theme === ThemeEnum.SATELLITE
+)
 
 const changeTheme = () => {
   if (supportSatelliteTheme) {
@@ -475,11 +479,13 @@ const logout = () => {
     background-color: var(--border-dark) !important;
   }
 
-  .svg-icon {
+  .svg-icon,
+  svg {
     transition: all 0.8s ease-in-out;
   }
 
-  &:hover .svg-icon {
+  &:hover .svg-icon,
+  &:hover svg {
     transform: rotate(90deg);
   }
 }
