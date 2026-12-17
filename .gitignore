@@ -57,3 +57,8 @@ tasks
 .playwright-cli/
 .lazy-boss-db/
 .lazy-boss/oxlint-report.json
+
+# === lazy-boss 默认忽略条目（勿提交；构建产物等语言/框架相关条目由用户自行配置）===
+.idea/
+.openidea/
+.vscode/
