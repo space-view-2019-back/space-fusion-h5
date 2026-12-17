@@ -14,26 +14,27 @@
     <div class="row">
       <div class="fields">
         <el-select
-          v-model="searchForm.businessType"
+          v-model="searchForm.projectCategory"
           clearable
-          placeholder="业务类型"
-          style="width: 140px"
+          placeholder="项目分类"
+          style="width: 160px"
         >
           <el-option
-            v-for="opt in businessTypeOptions"
+            v-for="opt in projectCategoryOptions"
             :key="String(opt.value)"
             :label="opt.label"
             :value="opt.value"
           />
         </el-select>
+
         <el-select
-          v-model="searchForm.projectTypeAttr"
+          v-model="searchForm.projectStatus"
           clearable
-          placeholder="类型属性"
-          style="width: 130px"
+          placeholder="项目状态"
+          style="width: 140px"
         >
           <el-option
-            v-for="opt in projectTypeAttrOptions"
+            v-for="opt in projectStatusOptions"
             :key="String(opt.value)"
             :label="opt.label"
             :value="opt.value"
@@ -43,14 +44,8 @@
         <el-input
           v-model="searchForm.projectQuery"
           clearable
-          placeholder="搜索项目名称/编号"
+          placeholder="搜索项目名称/代号"
           style="width: 220px"
-        />
-        <el-input
-          v-model="searchForm.fundingChannel"
-          clearable
-          placeholder="经费渠道"
-          style="width: 140px"
         />
         <el-select
           v-model="searchForm.projectLeaderId"
@@ -83,35 +78,35 @@
 </template>
 
 <script setup lang="ts">
+import {
+  PROJECT_CATEGORY_OPTIONS,
+  PROJECT_STATUS_OPTIONS,
+  PROJECT_TYPE_OPTIONS,
+} from '@bizOps/constants/projectEnums'
 import { Document } from '@element-plus/icons-vue'
 
 import { computed, reactive, ref, watch } from 'vue'
 
-import { useCustomDictStore, useUserStore } from '@/store'
+import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 export interface ProjectSearchForm {
   projectQuery: string
   projectType?: number | null
-  businessType?: number | null
-  projectTypeAttr?: number | null
   projectCategory?: number | null
-  fundingChannel: string
+  projectStatus?: number | null
   projectLeaderId?: string | number | null
 }
 
 const userStore = useUserStore()
-const customDictStore = useCustomDictStore()
 
 const tab = ref<string | number>('all')
 
 const searchForm = reactive<ProjectSearchForm>({
   projectQuery: '',
   projectType: null,
-  businessType: null,
-  projectTypeAttr: null,
   projectCategory: null,
-  fundingChannel: '',
+  projectStatus: null,
   projectLeaderId: null,
 })
 
@@ -165,18 +160,9 @@ const onLeaderVisibleChange = (visible: boolean) => {
   }
 }
 
-const projectTypeOptions = computed(() =>
-  customDictStore.getDictSelectOptions('projectType')
-)
-const businessTypeOptions = computed(() =>
-  customDictStore.getDictSelectOptions('businessType')
-)
-const projectTypeAttrOptions = computed(() =>
-  customDictStore.getDictSelectOptions('projectTypeAttr')
-)
-const projectCategoryOptions = computed(() =>
-  customDictStore.getDictSelectOptions('projectCategory')
-)
+const projectTypeOptions = computed(() => PROJECT_TYPE_OPTIONS)
+const projectCategoryOptions = computed(() => PROJECT_CATEGORY_OPTIONS)
+const projectStatusOptions = computed(() => PROJECT_STATUS_OPTIONS)
 
 const emitSearch = () => {
   eventbus.$emit('searchProject', { ...searchForm })
@@ -194,10 +180,8 @@ const reset = () => {
   tab.value = 'all'
   searchForm.projectQuery = ''
   searchForm.projectType = null
-  searchForm.businessType = null
-  searchForm.projectTypeAttr = null
   searchForm.projectCategory = null
-  searchForm.fundingChannel = ''
+  searchForm.projectStatus = null
   searchForm.projectLeaderId = null
 }
 

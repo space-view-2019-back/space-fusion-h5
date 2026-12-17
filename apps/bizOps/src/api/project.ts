@@ -1,16 +1,18 @@
 import request from '@/utils/request'
 
 /**
- * 获取模型选择列表
+ * 获取项目下拉选项，local 为 true 时仅返回本地项目
+ * 后端以查询参数接收 local，同时保留 body 字段兼容旧调用方式
  */
 export function getPlanSelectApi(local: boolean = true) {
-  return request.post<any[]>('/space-fusion-biz-ops/project/getPlanSelect', {
-    local,
-  })
+  return request.postJson<any[]>(
+    `/space-fusion-biz-ops/project/getPlanSelect?local=${local}`,
+    { local }
+  )
 }
 
 /**
- * 创建项目
+ * 创建项目（项目代号由后端按项目分类编号规则自动生成）
  */
 export function createProjectApi(
   data: ProjectCreateRequest
@@ -19,7 +21,7 @@ export function createProjectApi(
 }
 
 /**
- * 更新项目
+ * 更新项目（项目代号保持不变）
  */
 export function updateProjectApi(
   data: ProjectUpdateRequest
@@ -34,7 +36,7 @@ export function getProjectDetailApi(
   projectId: string | number
 ): Promise<ResponseData<ProjectDetail>> {
   return request.postJson('/space-fusion-biz-ops/project/detail', {
-    projectId,
+    projectId: String(projectId),
   })
 }
 
@@ -51,14 +53,15 @@ export function getProjectListApi(
  * 删除项目
  */
 export function deleteProjectApi(data: {
-  dataId: string
-  nodeVos: any[]
+  dataId: string | number
 }): Promise<ResponseData<boolean>> {
-  return request.postJson('/space-fusion-biz-ops/project/delete', data)
+  return request.postJson('/space-fusion-biz-ops/project/delete', {
+    dataId: String(data.dataId),
+  })
 }
 
 /**
- * 开拓转立项（转订单研制）
+ * 开拓转立项（projectType：1-开拓项目 → 2-立项项目）
  */
 export function applyEstablishedProjectApi(
   projectId: string | number
@@ -69,49 +72,23 @@ export function applyEstablishedProjectApi(
 }
 
 /**
- * 上传项目附件，返回文件 URL（用于 attachmentList）
- */
-export function addProjectRemoteFileApi(
-  file: File
-): Promise<ResponseData<string | ProjectAttachmentItem>> {
-  const formData = new FormData()
-  formData.append('file', file)
-  return request.postFile(
-    '/space-fusion-biz-ops/project/addRemoteFile',
-    formData
-  )
-}
-
-/**
  * 项目导入解析行（与后端 ProjectImportRowVO 对齐）
  * 解析模板按行返回字段，前端写入草稿；不落库。
  */
 export interface ProjectImportRowVO {
+  /** Excel 行号 */
   rowNum?: number
-  creationDate?: string
+  /** 项目名称 */
   projectName?: string
-  projectNumber?: string
-  /** 业务类型，中文原文 */
-  businessType?: string
-  /** 项目类型属性，中文原文 */
-  projectTypeAttr?: string
-  establishmentBasis?: string
-  taskSourceList?: string[]
-  undertakingUnit?: string
-  /** 项目负责人姓名原文，需前端匹配为用户 ID */
+  /** 项目分类：1-型号 2-单机产品销售 3-协外 4-预先研究 5-自主研发 */
+  projectCategory?: string | number
+  /** 用户，委托方/客户单位名称 */
+  userName?: string
+  /** 项目负责人姓名，模板填写的真实姓名原文 */
   projectLeaderName?: string
-  fundingChannel?: string
-  budgetEstimate?: number
-  estimatedTotalCost?: number
-  reservedCost?: number
-  devStartDate?: string
-  devEndDate?: string
-  devDurationDays?: number
-  deliverables?: string
-  startTime?: string
-  schedulePlan?: string
-  otherNotes?: string
-  /** 项目类型：1-市场开拓，2-签约转化 */
+  /** 用户初步诉求 */
+  userInitialDemand?: string
+  /** 项目类型：1-开拓项目，2-立项项目 */
   projectType?: string | number
 }
 
@@ -126,6 +103,74 @@ export function importProjectApi(
   return request.postFile('/space-fusion-biz-ops/project/import', formData)
 }
 
+/**
+ * 项目关闭类型：2-转订单 3-关闭
+ * 与后端 ProjectCloseDTO.closeType 枚举一致
+ */
+export type ProjectCloseType = 2 | 3
+
+/**
+ * 关闭项目（转订单 / 关闭）
+ * closeType=2 转订单时必须传 transferAmount（万元，最多2位小数）
+ */
+export function closeProjectApi(data: {
+  projectId: string | number
+  closeType: ProjectCloseType
+  transferAmount?: number
+}): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/project/close', {
+    projectId: String(data.projectId),
+    closeType: data.closeType,
+    transferAmount: data.transferAmount,
+  })
+}
+
+/** 项目进展填报记录（与后端 ProjectProgressVO 对齐） */
+export interface ProjectProgressItem {
+  /** 记录ID */
+  id?: string
+  /** 项目ID */
+  projectId?: string
+  /** 项目代号 */
+  projectNumber?: string
+  /** 当期进展 */
+  currentProgress?: string
+  /** 下期计划 */
+  nextPlan?: string
+  /** 填报时间 */
+  createdAt?: string
+  /** 填报人ID */
+  createdBy?: string
+  /** 填报人姓名 */
+  createdByName?: string
+}
+
+/**
+ * 查询项目进展填报历史（按填报时间倒序）
+ */
+export function listProjectProgressApi(
+  projectId: string | number
+): Promise<ResponseData<ProjectProgressItem[]>> {
+  return request.postJson('/space-fusion-biz-ops/project/progress/list', {
+    projectId: String(projectId),
+  })
+}
+
+/**
+ * 项目进展填报
+ */
+export function reportProjectProgressApi(data: {
+  projectId: string | number
+  currentProgress: string
+  nextPlan: string
+}): Promise<ResponseData<number>> {
+  return request.postJson('/space-fusion-biz-ops/project/progress/report', {
+    projectId: String(data.projectId),
+    currentProgress: data.currentProgress,
+    nextPlan: data.nextPlan,
+  })
+}
+
 // 分页结果类型
 export interface PageResult<T> {
   records: T[]
@@ -134,42 +179,22 @@ export interface PageResult<T> {
   size: number
 }
 
-/** 附件明细 */
-export interface ProjectAttachmentItem {
-  id?: number | string
-  fileName: string
-  fileUrl: string
-  fileSize?: number
-}
-
-/** 项目创建/更新公共字段 */
+/** 项目创建字段（与后端 ProjectCreateDTO 对齐） */
 export interface ProjectCreateRequest {
-  creationDate?: string
+  /** 项目名称，全系统唯一，最长200字 */
   projectName: string
-  projectNumber: string
-  projectType: number
-  businessType: number
-  projectTypeAttr: number
-  establishmentBasis: string
-  taskSourceList: string[]
-  undertakingUnit: string
-  projectLeaderId: string | number
-  fundingChannel: string
-  budgetEstimate: number
-  estimatedTotalCost: number
-  reservedCost?: number | null
-  reservedCostCalc?: number | null
-  devStartDate: string
-  devEndDate: string
-  devDurationDays?: number | null
-  devDurationDaysCalc?: number | null
-  deliverables: string
-  startTime?: string
+  /** 项目分类：1-型号 2-单机产品销售 3-协外 4-预先研究 5-自主研发 */
   projectCategory: number
-  schedulePlan?: string
-  otherNotes?: string
-  attachmentList?: ProjectAttachmentItem[]
-  nodeVos?: any[]
+  /** 用户，委托方/客户单位名称，最长200字 */
+  userName: string
+  /** 项目负责人人员ID */
+  projectLeaderId: string | number
+  /** 责任部门ID，必填 */
+  responsibleDeptId: string
+  /** 用户初步诉求，最长1000字 */
+  userInitialDemand?: string
+  /** 项目类型：1-开拓项目，2-立项项目 */
+  projectType: number
 }
 
 export interface ProjectUpdateRequest extends ProjectCreateRequest {
@@ -178,7 +203,15 @@ export interface ProjectUpdateRequest extends ProjectCreateRequest {
 
 export interface ProjectDetail extends ProjectCreateRequest {
   id: string | number
+  /** 项目代号，后端自动生成 */
+  projectNumber?: string
   projectLeaderName?: string
+  /** 责任部门名称（后端冗余存储，便于列表展示） */
+  responsibleDeptName?: string
+  /** 项目状态：1-推进中 2-转订单 3-关闭 */
+  projectStatus?: number | string
+  /** 转订单金额（万元），状态为转订单时写入 */
+  orderAmount?: number
   createdAt?: string
   createdBy?: number | string
   createdByName?: string
@@ -195,27 +228,22 @@ export interface ProjectDetail extends ProjectCreateRequest {
 
 export interface ProjectListItem {
   id: string | number
-  projectName: string
-  projectNumber: string
-  projectType?: number
-  businessType?: number
-  projectTypeAttr?: number
-  projectCategory?: number
-  taskSourceList?: string[]
-  undertakingUnit?: string
-  fundingChannel?: string
-  budgetEstimate?: number
-  estimatedTotalCost?: number
+  projectName?: string
+  projectNumber?: string
+  projectType?: number | string
+  projectCategory?: number | string
+  userName?: string
   projectLeaderId?: string | number
   projectLeaderName?: string
-  devStartDate?: string
-  devEndDate?: string
-  devDurationDays?: number
-  deliverables?: string
-  startTime?: string
-  creationDate?: string
-  schedulePlan?: string
-  otherNotes?: string
+  /** 责任部门ID */
+  responsibleDeptId?: string | number
+  /** 责任部门名称 */
+  responsibleDeptName?: string
+  /** 项目状态：1-推进中 2-转订单 3-关闭 */
+  projectStatus?: number | string
+  /** 转订单金额（万元），状态为转订单时写入 */
+  orderAmount?: number
+  userInitialDemand?: string
   createdAt?: string
   updatedAt?: string
   processId?: string
@@ -229,16 +257,20 @@ export interface ProjectListItem {
 export interface ProjectListRequest {
   current: number
   size: number
+  /** 关键字，按项目名称、项目代号模糊匹配 */
   projectQuery?: string
-  projectType?: number | null
-  businessType?: number | null
-  projectTypeAttr?: number | null
-  projectCategory?: number | null
-  fundingChannel?: string
+  /** 项目类型：1-开拓项目，2-立项项目 */
+  projectType?: number | string | null
+  /** 项目分类 */
+  projectCategory?: number | string | null
+  /** 项目状态：1-推进中 2-转订单 3-关闭 */
+  projectStatus?: number | string | null
+  /** 项目负责人人员ID，精确匹配 */
   projectLeaderId?: number | string | null
-  fromSync?: boolean
 }
 
 export type ProjectFormData = ProjectCreateRequest & {
   id?: string | number
+  projectNumber?: string
+  projectLeaderName?: string
 }

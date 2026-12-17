@@ -105,7 +105,7 @@ const AI_ASSISTANT_CONFIG = {
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
-  environment: 'PH',
+  environment: 'LOCAL',
   // AI助手使用线下或线上地址：'offline' | 'online'
   aiAssistantMode: 'offline',
   outputFile: '.env.development',

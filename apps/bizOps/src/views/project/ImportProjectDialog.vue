@@ -36,9 +36,9 @@ import {
   ProjectImportRowVO,
 } from '@bizOps/api/project'
 import {
-  BUSINESS_TYPE_OPTIONS,
-  PROJECT_DICT_LABELS,
-  PROJECT_TYPE_ATTR_OPTIONS,
+  getProjectEnumValue,
+  PROJECT_CATEGORY_OPTIONS,
+  PROJECT_TYPE_OPTIONS,
 } from '@bizOps/constants/projectEnums'
 import { useUserStore } from '@common/store'
 
@@ -48,13 +48,11 @@ import { ElMessage, type UploadUserFile } from 'element-plus'
 
 import { Button, Dialog, UploadList } from '@monorepo/ui'
 
-import { useCustomDictStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { saveLocalProjectDraft } from './utils/projectDraftStorage'
 
 const userStore = useUserStore()
-const customDictStore = useCustomDictStore()
 
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -87,57 +85,23 @@ const resolveUserIdByName = (name?: string): string => {
 
 /** 导入行 → 项目表单草稿数据 */
 const mapImportRowToFormData = (row: ProjectImportRowVO): ProjectFormData => {
-  const projectTypeRaw = row.projectType
-  const projectTypeNum =
-    projectTypeRaw === undefined || projectTypeRaw === null || projectTypeRaw === ''
-      ? undefined
-      : Number(projectTypeRaw)
-
-  const taskSourceList =
-    Array.isArray(row.taskSourceList) && row.taskSourceList.length
-      ? row.taskSourceList.map((item) => String(item || '').trim()).filter(Boolean)
-      : ['']
-
-  // Excel 填中文 label → 字典 value，供下拉回显
-  const businessType = customDictStore.getDictValueByLabel(
-    'businessType',
-    row.businessType,
-    BUSINESS_TYPE_OPTIONS
+  // Excel 填中文 label（或数字 code）→ 枚举 value，供下拉回显
+  const projectCategory = getProjectEnumValue(
+    PROJECT_CATEGORY_OPTIONS,
+    row.projectCategory
   )
-  const projectTypeAttr = customDictStore.getDictValueByLabel(
-    'projectTypeAttr',
-    row.projectTypeAttr,
-    PROJECT_TYPE_ATTR_OPTIONS
-  )
+  const projectType = getProjectEnumValue(PROJECT_TYPE_OPTIONS, row.projectType)
 
   return {
-    creationDate: row.creationDate || '',
     projectName: (row.projectName || '').trim(),
-    projectNumber: (row.projectNumber || '').trim(),
-    projectType: (Number.isNaN(projectTypeNum as number)
-      ? undefined
-      : projectTypeNum) as unknown as number,
-    businessType: businessType as unknown as number,
-    projectTypeAttr: projectTypeAttr as unknown as number,
-    projectCategory: undefined as unknown as number,
-    establishmentBasis: (row.establishmentBasis || '').trim(),
-    taskSourceList: taskSourceList.length ? taskSourceList : [''],
-    undertakingUnit: (row.undertakingUnit || '').trim(),
+    projectNumber: '',
+    projectType: projectType as unknown as number,
+    projectCategory: projectCategory as unknown as number,
+    userName: (row.userName || '').trim(),
     projectLeaderId: resolveUserIdByName(row.projectLeaderName),
-    fundingChannel: (row.fundingChannel || '').trim(),
-    budgetEstimate: row.budgetEstimate as unknown as number,
-    estimatedTotalCost: row.estimatedTotalCost as unknown as number,
-    reservedCost: row.reservedCost,
-    reservedCostCalc: undefined,
-    devStartDate: row.devStartDate || '',
-    devEndDate: row.devEndDate || '',
-    devDurationDays: row.devDurationDays,
-    devDurationDaysCalc: undefined,
-    deliverables: (row.deliverables || '').trim(),
-    startTime: row.startTime || '',
-    schedulePlan: (row.schedulePlan || '').trim(),
-    otherNotes: (row.otherNotes || '').trim(),
-    attachmentList: [],
+    // 责任部门需在创建时人工选择
+    responsibleDeptId: '',
+    userInitialDemand: (row.userInitialDemand || '').trim(),
     // 保留姓名原文，便于负责人未匹配时人工核对
     projectLeaderName: (row.projectLeaderName || '').trim(),
   } as ProjectFormData
@@ -160,7 +124,6 @@ const handleConfirm = async () => {
     if (!userStore.userList?.length) {
       await userStore.getUserListAndMap()
     }
-    await customDictStore.loadCustomDictList(PROJECT_DICT_LABELS)
 
     const { status, info } = await importProjectApi(file)
     if (!status) return

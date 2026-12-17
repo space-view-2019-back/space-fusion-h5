@@ -26,54 +26,19 @@
           size="mini"
         >
           <vxe-column type="seq" width="70" fixed="left" title="序号" />
-          <vxe-column field="id" title="系统编号" min-width="180" />
-          <vxe-column field="projectName" title="项目全称" min-width="200" />
-          <vxe-column field="projectNumber" title="项目名称" min-width="150" />
+          <vxe-column field="projectName" title="项目名称" min-width="200" />
+          <vxe-column field="projectNumber" title="项目代号" min-width="150" />
           <vxe-column field="projectType" title="项目类型" min-width="120">
             <template #default="{ row }">
               {{ formatProjectType(row.projectType) }}
             </template>
           </vxe-column>
-          <vxe-column field="businessType" title="业务类型" min-width="160">
-            <template #default="{ row }">
-              {{ formatBusinessType(row.businessType) }}
-            </template>
-          </vxe-column>
-          <vxe-column field="projectTypeAttr" title="类型属性" min-width="100">
-            <template #default="{ row }">
-              {{ formatProjectTypeAttr(row.projectTypeAttr) }}
-            </template>
-          </vxe-column>
-          <vxe-column field="projectCategory" title="项目类别" min-width="120">
+          <vxe-column field="projectCategory" title="项目分类" min-width="140">
             <template #default="{ row }">
               {{ formatProjectCategory(row.projectCategory) }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="undertakingUnit"
-            title="承研单位"
-            min-width="160"
-          />
-          <vxe-column field="fundingChannel" title="经费渠道" min-width="120" />
-          <vxe-column
-            field="budgetEstimate"
-            title="经费概算(万元)"
-            min-width="130"
-          />
-          <vxe-column
-            field="estimatedTotalCost"
-            title="预计总成本(万元)"
-            min-width="140"
-          />
-          <vxe-column field="taskSourceList" title="任务来源" min-width="160">
-            <template #default="{ row }">
-              {{
-                Array.isArray(row.taskSourceList)
-                  ? row.taskSourceList.join('、')
-                  : row.taskSourceList || '--'
-              }}
-            </template>
-          </vxe-column>
+          <vxe-column field="userName" title="用户" min-width="160" />
           <vxe-column
             field="projectLeaderId"
             title="项目负责人"
@@ -83,18 +48,49 @@
               {{ getLeaderName(row.projectLeaderId) || '—' }}
             </template>
           </vxe-column>
-          <vxe-column field="devStartDate" title="研制开始" min-width="120" />
-          <vxe-column field="devEndDate" title="研制结束" min-width="120" />
           <vxe-column
-            field="devDurationDays"
-            title="时长(天)"
-            min-width="100"
+            field="responsibleDeptName"
+            title="责任部门"
+            min-width="140"
+          >
+            <template #default="{ row }">
+              {{
+                row.responsibleDeptName ||
+                row.responsibleDept ||
+                getDeptName(row.responsibleDeptId) ||
+                '—'
+              }}
+            </template>
+          </vxe-column>
+          <vxe-column field="projectStatus" title="项目状态" min-width="120">
+            <template #default="{ row }">
+              {{ formatProjectStatus(row.projectStatus) }}
+            </template>
+          </vxe-column>
+          <vxe-column
+            field="orderAmount"
+            title="转订单金额(万元)"
+            min-width="140"
+          >
+            <template #default="{ row }">
+              {{
+                row.orderAmount === undefined ||
+                row.orderAmount === null ||
+                row.orderAmount === ''
+                  ? '—'
+                  : row.orderAmount
+              }}
+            </template>
+          </vxe-column>
+          <vxe-column
+            field="userInitialDemand"
+            title="用户初步诉求"
+            min-width="200"
           />
-          <vxe-column field="startTime" title="启动时间" min-width="120" />
-          <vxe-column field="creationDate" title="创建日期" min-width="120" />
+          <vxe-column field="createdAt" title="创建时间" min-width="180" />
           <vxe-column field="versionId" title="版本号" min-width="180" />
           <vxe-column field="updatedAt" title="更新时间" min-width="180" />
-          <vxe-column title="操作" width="280" fixed="right" align="center">
+          <vxe-column title="操作" width="320" fixed="right" align="center">
             <template #default="{ row }">
               <el-button
                 type="primary"
@@ -124,14 +120,30 @@
                 版本列表
               </el-button>
               <el-button
-                v-if="isMarketExpansionProject(row)"
+                v-if="isDevelopmentProject(row)"
                 type="warning"
                 link
                 size="small"
-                @click="handleConvertToOrder(row)"
+                @click="handleApplyEstablished(row)"
               >
-                签约转化
+                转立项
               </el-button>
+              <el-dropdown
+                v-if="isInProgress(row)"
+                trigger="click"
+                @command="(command) => handleRowCommand(command, row)"
+              >
+                <el-button type="primary" link size="small">更多</el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="progress">
+                      填报进展
+                    </el-dropdown-item>
+                    <el-dropdown-item command="order">转订单</el-dropdown-item>
+                    <el-dropdown-item command="close">关闭</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
               <el-button
                 type="primary"
                 link
@@ -157,65 +169,23 @@
       </div>
     </div>
 
-    <!-- 审批信息对话框 -->
-    <Dialog
-      v-model:visible="approvalInfoDialogVisible"
-      :title="`审批信息（${deleteRowData?.projectName}）`"
-      width="800px"
-      class="approval-info-dialog"
-      :close-on-click-modal="false"
-    >
-      <div class="max-h-[calc(60vh)] overflow-y-auto pl-6">
-        <Form ref="approvalInfoFormRef" :model="configList">
-          <template v-for="(item, index) in configList" :key="item.id">
-            <CustomFormItem
-              showType="dialog"
-              form-type=""
-              :prop="item.required ? `${index}.value` : ''"
-              :label="item.nodeName"
-              :rules="
-                item.required
-                  ? [
-                      {
-                        required: true,
-                        message: '请选择',
-                        validator: getValidator(item),
-                      },
-                    ]
-                  : []
-              "
-            >
-              <UserSelectSearch
-                :disabled="
-                  !(
-                    item.nodeType == NodeType.APPROVER_SINGLE ||
-                    item.nodeType == NodeType.APPROVER_MULTIPLE ||
-                    item.nodeType == NodeType.CC_USER
-                  )
-                "
-                v-model="item.value"
-                :options="userStore.userList"
-                :inputFull="true"
-                :userDialogTitle="item.nodeName"
-                :Base="{ userNicknameMap: userStore.idNicknameMap }"
-                @update:model-value="validateField(item, index)"
-              />
-            </CustomFormItem>
-          </template>
-        </Form>
-      </div>
-      <template #footer>
-        <el-button @click="approvalInfoDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleConfirmApprovalInfo">
-          确定
-        </el-button>
-      </template>
-    </Dialog>
-
     <ProjectDetailDialog
       v-model:visible="detailDialogVisible"
       :project-id="detailProjectId"
       :preview="detailPreview"
+    />
+    <CloseProjectDialog
+      v-model:visible="closeDialogVisible"
+      :project-id="closeTarget.id"
+      :project-name="closeTarget.name"
+      :close-type="closeTarget.closeType"
+      @success="updateTable"
+    />
+    <ProjectProgressDialog
+      v-model:visible="progressDialogVisible"
+      :project-id="progressTarget.id"
+      :project-name="progressTarget.name"
+      @success="updateTable"
     />
     <ApprovalDetailDialog />
     <VersionListDialog />
@@ -232,32 +202,31 @@ import {
   applyEstablishedProjectApi,
   deleteProjectApi,
   getProjectListApi,
+  ProjectCloseType,
   ProjectListItem,
 } from '@bizOps/api/project'
-import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
-import { NodeType, ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
+import { ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
 import { VxeTableInstance } from 'vxe-table'
 
 import { onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-import { CustomFormItem, Dialog, Form, UserSelectSearch } from '@monorepo/ui'
-
-import { useAppStore, useUserStore } from '@/store'
+import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import ApprovalDetailDialog from './ApprovalDetailDialog.vue'
+import CloseProjectDialog from './CloseProjectDialog.vue'
 import ProjectDetailDialog from './ProjectDetailDialog.vue'
 import {
-  formatBusinessType,
   formatProjectCategory,
+  formatProjectStatus,
   formatProjectType,
-  formatProjectTypeAttr,
 } from './projectFieldDisplay'
+import ProjectProgressDialog from './ProjectProgressDialog.vue'
+import { useDeptOptions } from './utils/deptOptions'
 import VersionListDialog from './VersionListDialog.vue'
 
-const appStore = useAppStore()
 const userStore = useUserStore()
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
@@ -268,10 +237,8 @@ const total = ref(0)
 const searchParams = reactive({
   projectQuery: '',
   projectType: null as number | null,
-  businessType: null as number | null,
-  projectTypeAttr: null as number | null,
   projectCategory: null as number | null,
-  fundingChannel: '',
+  projectStatus: null as number | null,
   projectLeaderId: null as string | number | null,
 })
 
@@ -283,10 +250,8 @@ onMounted(async () => {
     if (val && typeof val === 'object') {
       searchParams.projectQuery = val.projectQuery || ''
       searchParams.projectType = val.projectType ?? null
-      searchParams.businessType = val.businessType ?? null
-      searchParams.projectTypeAttr = val.projectTypeAttr ?? null
       searchParams.projectCategory = val.projectCategory ?? null
-      searchParams.fundingChannel = val.fundingChannel || ''
+      searchParams.projectStatus = val.projectStatus ?? null
       searchParams.projectLeaderId = val.projectLeaderId ?? null
     } else if (typeof val === 'string') {
       searchParams.projectQuery = val
@@ -314,10 +279,8 @@ const updateTable = async () => {
       size: LIST_PAGE_SIZE,
       projectQuery: searchParams.projectQuery || undefined,
       projectType: searchParams.projectType ?? undefined,
-      businessType: searchParams.businessType ?? undefined,
-      projectTypeAttr: searchParams.projectTypeAttr ?? undefined,
       projectCategory: searchParams.projectCategory ?? undefined,
-      fundingChannel: searchParams.fundingChannel || undefined,
+      projectStatus: searchParams.projectStatus ?? undefined,
       projectLeaderId: searchParams.projectLeaderId ?? undefined,
     })
     if (status) {
@@ -333,19 +296,8 @@ const updateTable = async () => {
 }
 
 const emitSummary = () => {
-  const rows = tableData.value || []
-  const budget = rows.reduce(
-    (sum, row) => sum + (Number(row.budgetEstimate) || 0),
-    0
-  )
-  const cost = rows.reduce(
-    (sum, row) => sum + (Number(row.estimatedTotalCost) || 0),
-    0
-  )
   eventbus.$emit('projectListSummary', {
     count: total.value,
-    budget: Math.round(budget * 10) / 10,
-    cost: Math.round(cost * 10) / 10,
   })
 }
 
@@ -394,18 +346,66 @@ const handleVersionList = async (
   }
 }
 
-/** 项目类型 label 为「市场开拓」时展示转订单 */
-const isMarketExpansionProject = (row: ProjectListItem) => {
-  return formatProjectType(row.projectType) === '市场开拓'
+/** 开拓项目（projectType=1）才允许转立项 */
+const isDevelopmentProject = (row: ProjectListItem) => {
+  return Number(row.projectType) === 1
+}
+
+/** 推进中（projectStatus=1）的项目才允许填报进展 / 转订单 / 关闭 */
+const isInProgress = (row: ProjectListItem) => {
+  return Number(row.projectStatus) === 1
+}
+
+/** 关闭项目（转订单 / 关闭）弹窗 */
+const closeDialogVisible = ref(false)
+const closeTarget = reactive({
+  id: '' as string | number,
+  name: '',
+  closeType: 3 as ProjectCloseType,
+})
+
+const handleClose = (row: ProjectListItem, closeType: ProjectCloseType) => {
+  closeTarget.id = row.id
+  closeTarget.name = row.projectName || ''
+  closeTarget.closeType = closeType
+  closeDialogVisible.value = true
+}
+
+/** 项目进展填报弹窗 */
+const progressDialogVisible = ref(false)
+const progressTarget = reactive({
+  id: '' as string | number,
+  name: '',
+})
+
+const handleReportProgress = (row: ProjectListItem) => {
+  progressTarget.id = row.id
+  progressTarget.name = row.projectName || ''
+  progressDialogVisible.value = true
+}
+
+/** 「更多」下拉命令分发 */
+const handleRowCommand = (command: string, row: ProjectListItem) => {
+  if (command === 'progress') {
+    handleReportProgress(row)
+    return
+  }
+  if (command === 'order') {
+    handleClose(row, 2)
+    return
+  }
+  if (command === 'close') {
+    handleClose(row, 3)
+  }
 }
 
 /**
- * 转订单研制
+ * 开拓转立项
  */
-const handleConvertToOrder = async (row: ProjectListItem) => {
+const handleApplyEstablished = async (row: ProjectListItem) => {
   try {
     await ElMessageBox.confirm(
-      `确定将项目【${row.projectName}】转为订单研制吗？`,
+      `确定将项目【${row.projectName}】转为立项项目吗？`,
       '提示',
       {
         type: 'warning',
@@ -415,12 +415,12 @@ const handleConvertToOrder = async (row: ProjectListItem) => {
     )
     const { status } = await applyEstablishedProjectApi(row.id)
     if (status) {
-      ElMessage.success('转订单成功')
+      ElMessage.success('转立项成功')
       await updateTable()
     }
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('转订单失败:', error)
+      console.error('转立项失败:', error)
     }
   }
 }
@@ -452,33 +452,42 @@ const handleEdit = async (row: ProjectListItem) => {
 /**
  * 删除项目
  */
-const deleteRowData = ref<ProjectListItem | null>(null)
 const handleDelete = async (row: ProjectListItem) => {
   try {
-    deleteRowData.value = row
+    await ElMessageBox.confirm(
+      `确定删除项目【${row.projectName}】吗？`,
+      '提示',
+      {
+        type: 'warning',
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+      }
+    )
     row.deleteLoading = true
-    try {
-      // 获取审批信息配置
-      approvalInfoDialogVisible.value = true
-      await getTemplateConfigData()
-    } catch (error) {
-      console.error('获取审批信息失败:', error)
-    } finally {
-      row.deleteLoading = false
+    const { status } = await deleteProjectApi({ dataId: row.id })
+    if (status) {
+      ElMessage.success('删除成功')
+      // 刷新表格
+      await updateTable()
     }
   } catch (error) {
     if (error !== 'cancel') {
       console.error('删除项目失败:', error)
     }
+  } finally {
+    row.deleteLoading = false
   }
 }
 
 /**
  * 获取负责人姓名
  */
-const getLeaderName = (leaderId: number) => {
+const getLeaderName = (leaderId: string | number) => {
   return userStore.idNicknameMap[leaderId]
 }
+
+/** 责任部门名称（后端未返回名称时按部门ID回查） */
+const { getDeptName } = useDeptOptions()
 
 type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
 
@@ -506,108 +515,6 @@ const getStatus = (status: ProcessStatus): string => {
 const formatDateTime = (dateTime: string) => {
   if (!dateTime) return ''
   return new Date(dateTime).toLocaleString('zh-CN')
-}
-
-/**
- * 审批信息对话框相关
- */
-const approvalInfoDialogVisible = ref(false)
-const configList = ref<any[]>([])
-const approvalInfoFormRef = ref()
-
-const getTemplateConfigData = async () => {
-  const { status, info } = await getTemplateConfigApi({
-    templateType: 5,
-    subTemplateType: 502,
-    systemId: appStore.systemId,
-    loginId: userStore.userInfo!.userId,
-  })
-  if (status) {
-    configList.value = info.map((item: any) => {
-      const isMultiple =
-        item.nodeType === NodeType.APPROVER_MULTIPLE ||
-        item.nodeType === NodeType.CC_USER
-      const newItem = {
-        ...item,
-        value: isMultiple ? [] : '',
-      }
-      if (item.handleInfos.length > 0) {
-        const _handleInfos = item.handleInfos.map((e: any) => e.id)
-        newItem.value =
-          _handleInfos.length > 1
-            ? _handleInfos
-            : isMultiple
-              ? _handleInfos
-              : _handleInfos[0]
-      }
-      return newItem
-    })
-  }
-}
-
-const getValidator = (item: any) => {
-  return (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
-    if (
-      item.nodeType === NodeType.APPROVER_MULTIPLE ||
-      item.nodeType === NodeType.CC_USER
-    ) {
-      if (Array.isArray(item.value) && item.value?.length) {
-        callback()
-      } else {
-        callback(new Error('请选择'))
-      }
-    } else {
-      if (item.value) {
-        callback()
-      } else {
-        callback(new Error('请选择'))
-      }
-    }
-  }
-}
-
-const validateField = (item: any, index: number) => {
-  setTimeout(() => {
-    approvalInfoFormRef.value?.validateField(
-      item.required ? `${index}.value` : ''
-    )
-  }, 50)
-}
-
-/**
- * 确认审批信息并删除
- */
-const handleConfirmApprovalInfo = async () => {
-  if (!approvalInfoFormRef.value) return
-  if (!deleteRowData.value) return
-
-  approvalInfoFormRef.value.validate(async (valid: boolean) => {
-    if (valid) {
-      configList.value.forEach((item: any) => {
-        item.handleInfos = Array.isArray(item.value)
-          ? item.value.map((e: string) => {
-              return {
-                id: e,
-              }
-            })
-          : [{ id: item.value }]
-      })
-
-      const deleteParams = {
-        dataId: deleteRowData.value!.id,
-        nodeVos: configList.value,
-      }
-
-      const { status } = await deleteProjectApi(deleteParams as any)
-      if (status) {
-        ElMessage.success('删除成功')
-        approvalInfoDialogVisible.value = false
-        deleteRowData.value = null
-        // 刷新表格
-        await updateTable()
-      }
-    }
-  })
 }
 </script>
 
@@ -689,15 +596,5 @@ const handleConfirmApprovalInfo = async () => {
 :deep(.vxe-table--border-line),
 :deep(.vxe-table--header-border-line) {
   border-color: var(--border-dark) !important;
-}
-
-.approval-info-dialog {
-  :deep(.el-dialog__body) {
-    height: auto;
-    max-height: calc(60vh - 120px);
-    min-height: 300px;
-    overflow-y: auto;
-    padding: 20px;
-  }
 }
 </style>

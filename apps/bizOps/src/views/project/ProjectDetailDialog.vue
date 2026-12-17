@@ -17,130 +17,80 @@
               <span class="meta-tag meta-tag--type">
                 {{ formatProjectType(detail.projectType) }}
               </span>
-              <span class="meta-tag meta-tag--biz">
-                {{ formatBusinessType(detail.businessType) }}
-              </span>
-              <span class="meta-tag meta-tag--attr">
-                {{ formatProjectTypeAttr(detail.projectTypeAttr) }}
+              <span class="meta-tag meta-tag--category">
+                {{ formatProjectCategory(detail.projectCategory) }}
               </span>
             </div>
           </div>
         </div>
 
-        <div
-          ref="amountFocusRef"
-          class="amount-focus"
-          :class="{ 'is-stacked': amountStacked }"
-        >
-          <div class="metric metric--primary">
-            <span class="metric__label">经费概算</span>
-            <b class="metric__value">
-              ￥{{ formatAmount(detail.budgetEstimate) }}
-              <em>万</em>
-            </b>
-          </div>
-          <div class="metric">
-            <span class="metric__label">预计总成本</span>
-            <b class="metric__value">
-              ￥{{ formatAmount(detail.estimatedTotalCost) }}
-              <em>万</em>
-            </b>
-          </div>
-          <div class="metric">
-            <span class="metric__label">预留费用</span>
-            <b class="metric__value">
-              ￥{{ formatAmount(detail.reservedCost) }}
-              <em>万</em>
-            </b>
-          </div>
-          <div class="metric">
-            <span class="metric__label">研制时长</span>
-            <b class="metric__value">
-              {{ displayText(detail.devDurationDays) }}
-              <em>天</em>
-            </b>
-          </div>
-        </div>
-
         <dl class="kv-list">
+          <div class="kv">
+            <dt>用户</dt>
+            <dd>{{ displayText(detail.userName) }}</dd>
+          </div>
           <div class="kv">
             <dt>项目负责人</dt>
             <dd>{{ leaderName }}</dd>
           </div>
           <div class="kv">
-            <dt>承研单位</dt>
-            <dd>{{ displayText(detail.undertakingUnit) }}</dd>
+            <dt>责任部门</dt>
+            <dd>{{ responsibleDeptName }}</dd>
           </div>
           <div class="kv">
-            <dt>经费渠道</dt>
-            <dd>{{ displayText(detail.fundingChannel) }}</dd>
+            <dt>项目状态</dt>
+            <dd>{{ formatProjectStatus(detail.projectStatus) }}</dd>
           </div>
           <div class="kv">
-            <dt>创建日期</dt>
-            <dd>{{ displayText(detail.creationDate) }}</dd>
+            <dt>转订单金额</dt>
+            <dd>{{ orderAmountText }}</dd>
           </div>
           <div class="kv">
-            <dt>项目启动时间</dt>
-            <dd>{{ displayText(detail.startTime) }}</dd>
+            <dt>创建时间</dt>
+            <dd>{{ displayText(detail.createdAt) }}</dd>
           </div>
           <div class="kv">
-            <dt>研制开始时间</dt>
-            <dd>{{ displayText(detail.devStartDate) }}</dd>
-          </div>
-          <div class="kv">
-            <dt>研制结束时间</dt>
-            <dd>{{ displayText(detail.devEndDate) }}</dd>
+            <dt>更新时间</dt>
+            <dd>{{ displayText(detail.updatedAt) }}</dd>
           </div>
           <div class="kv">
             <dt>版本号</dt>
             <dd class="mono">{{ displayText(detail.versionId) }}</dd>
           </div>
           <div class="kv">
-            <dt>更新时间</dt>
-            <dd>{{ displayText(detail.updatedAt) }}</dd>
+            <dt>审批状态</dt>
+            <dd>{{ processStatusText }}</dd>
           </div>
         </dl>
 
-        <div class="section-title">补充信息</div>
+        <div class="section-title">用户初步诉求</div>
 
         <div class="extra-list">
           <div class="extra-item">
-            <div class="extra-item__label">任务来源</div>
-            <div class="extra-item__value">
-              <template v-if="taskSourceItems.length">
-                <span
-                  v-for="(item, index) in taskSourceItems"
-                  :key="index"
-                  class="meta-tag meta-tag--task"
-                >
-                  {{ item }}
-                </span>
-              </template>
-              <span v-else class="muted">—</span>
+            <div class="extra-item__value pre">
+              {{ displayText(detail.userInitialDemand) }}
             </div>
           </div>
-          <div class="extra-item">
-            <div class="extra-item__label">立项依据</div>
-            <div class="extra-item__value pre">
-              {{ displayText(supplement.establishmentBasis) }}
+        </div>
+
+        <div class="section-title">项目进展</div>
+
+        <div v-loading="progressLoading" class="extra-list">
+          <div v-if="!progressList.length" class="empty">暂无进展记录</div>
+          <div
+            v-for="item in progressList"
+            :key="item.id"
+            class="progress-item"
+          >
+            <div class="progress-item__meta">
+              <span>{{ displayText(item.createdAt) }}</span>
+              <span>{{ displayText(item.createdByName) }}</span>
             </div>
-          </div>
-          <div class="extra-item">
-            <div class="extra-item__label">交付物</div>
-            <div class="extra-item__value pre">
-              {{ displayText(supplement.deliverables) }}
+            <div class="progress-item__text">
+              当期进展：{{ displayText(item.currentProgress) }}
             </div>
-          </div>
-          <div class="extra-item">
-            <div class="extra-item__label">进度安排</div>
-            <div class="extra-item__value pre">
-              {{ displayText(supplement.schedulePlan) }}
-            </div>
-          </div>
-          <div class="extra-item">
-            <div class="extra-item__label">其他说明</div>
-            <div class="extra-item__value pre">
-              {{ displayText(supplement.otherNotes) }}
+            <div class="progress-item__text">
+              下期计划：{{ displayText(item.nextPlan) }}
             </div>
           </div>
         </div>
@@ -154,21 +104,25 @@
 <script lang="ts" setup>
 import {
   getProjectDetailApi,
+  listProjectProgressApi,
   ProjectDetail,
   ProjectListItem,
+  ProjectProgressItem,
 } from '@bizOps/api/project'
+import { ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
 
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { Dialog } from '@monorepo/ui'
 
 import { useUserStore } from '@/store'
 
 import {
-  formatBusinessType,
+  formatProjectCategory,
+  formatProjectStatus,
   formatProjectType,
-  formatProjectTypeAttr,
 } from './projectFieldDisplay'
+import { useDeptOptions } from './utils/deptOptions'
 
 const props = defineProps<{
   visible: boolean
@@ -183,42 +137,6 @@ const emit = defineEmits<{
 const userStore = useUserStore()
 const loading = ref(false)
 const detail = ref<(ProjectDetail & Record<string, any>) | null>(null)
-const amountFocusRef = ref<HTMLElement | null>(null)
-const amountStacked = ref(false)
-let amountFocusObserver: ResizeObserver | null = null
-
-/** 一行等宽放不下时，经费概算单独成行；内容不换行、不截断 */
-const updateAmountLayout = () => {
-  const el = amountFocusRef.value
-  if (!el) return
-
-  const metrics = Array.from(el.querySelectorAll('.metric')) as HTMLElement[]
-  if (metrics.length < 2) return
-
-  const styles = getComputedStyle(el)
-  const padX =
-    (parseFloat(styles.paddingLeft) || 0) +
-    (parseFloat(styles.paddingRight) || 0)
-  const primary = metrics[0]
-  const primaryValue = primary.querySelector(
-    '.metric__value'
-  ) as HTMLElement | null
-  const primaryLabel = primary.querySelector(
-    '.metric__label'
-  ) as HTMLElement | null
-  const primaryWidth = Math.max(
-    primaryValue?.scrollWidth || 0,
-    primaryLabel?.scrollWidth || 0
-  )
-  const available = el.clientWidth - padX
-  // 默认一格 50%；经费概算超出半宽时单独占满一行
-  const halfWidth = available / 2
-  const nextStacked = primaryWidth > halfWidth - 8
-
-  if (amountStacked.value !== nextStacked) {
-    amountStacked.value = nextStacked
-  }
-}
 
 const visibleModel = computed({
   get: () => props.visible,
@@ -239,82 +157,54 @@ const leaderName = computed(() => {
   return userStore.idNicknameMap[id] || '未知'
 })
 
-/** 兼容数组 / JSON 字符串 / 顿号分隔字符串 */
-const normalizeTaskSourceList = (value: unknown): string[] => {
-  if (Array.isArray(value)) {
-    return value
-      .map((item) => {
-        if (item == null) return ''
-        if (typeof item === 'string' || typeof item === 'number') {
-          return String(item).trim()
-        }
-        if (typeof item === 'object') {
-          const obj = item as Record<string, unknown>
-          return String(obj.label || obj.name || obj.value || '').trim()
-        }
-        return ''
-      })
-      .filter(Boolean)
-  }
-  if (typeof value === 'string' && value.trim()) {
-    const text = value.trim()
-    try {
-      const parsed = JSON.parse(text)
-      if (Array.isArray(parsed)) return normalizeTaskSourceList(parsed)
-    } catch {
-      // ignore
-    }
-    return text
-      .split(/[,，、;；\n]/)
-      .map((item) => item.trim())
-      .filter(Boolean)
-  }
-  return []
-}
+/** 责任部门名称（后端未返回名称时按部门ID回查） */
+const { getDeptName } = useDeptOptions()
 
-const pickText = (...values: unknown[]) => {
-  for (const value of values) {
-    if (value == null) continue
-    const text = String(value).trim()
-    if (text) return text
-  }
-  return ''
-}
-
-const taskSourceItems = computed(() => {
+const responsibleDeptName = computed(() => {
   const d = detail.value
-  if (!d) return []
-  return normalizeTaskSourceList(
-    d.taskSourceList ?? d.taskSources ?? d.taskSource
+  if (!d) return '—'
+  return (
+    d.responsibleDeptName ||
+    d.responsibleDept ||
+    getDeptName(d.responsibleDeptId) ||
+    '—'
   )
 })
 
-const supplement = computed(() => {
-  const d = detail.value || {}
-  return {
-    establishmentBasis: pickText(
-      d.establishmentBasis,
-      d.establishBasis,
-      d.basis
-    ),
-    deliverables: pickText(d.deliverables, d.deliverable),
-    schedulePlan: pickText(d.schedulePlan, d.schedule, d.progressPlan),
-    otherNotes: pickText(d.otherNotes, d.remark, d.notes),
+/** 转订单金额（万元），未转订单时显示占位 */
+const orderAmountText = computed(() => {
+  const amount = detail.value?.orderAmount
+  if (amount === undefined || amount === null || amount === '') return '—'
+  return `${amount} 万元`
+})
+
+/** 项目进展填报历史 */
+const progressList = ref<ProjectProgressItem[]>([])
+const progressLoading = ref(false)
+
+const loadProgress = async (id: string | number) => {
+  progressLoading.value = true
+  try {
+    const { status, info } = await listProjectProgressApi(id)
+    progressList.value = status && Array.isArray(info) ? info : []
+  } catch (error) {
+    console.error('查询项目进展失败:', error)
+    progressList.value = []
+  } finally {
+    progressLoading.value = false
   }
+}
+
+const processStatusText = computed(() => {
+  const status = detail.value?.processStatus
+  if (status === undefined || status === null || status === '') return '—'
+  // 后端审批状态为字符串数字，统一转数字再取文案
+  return ProcessStatusMap[Number(status) as ProcessStatus] || String(status)
 })
 
 const displayText = (value: unknown) => {
   if (value == null || value === '') return '—'
   return String(value)
-}
-
-const formatAmount = (value: unknown) => {
-  const num = Number(value)
-  if (Number.isNaN(num)) return '0'
-  return num.toLocaleString('zh-CN', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  })
 }
 
 const loadDetail = async (id: string | number) => {
@@ -329,21 +219,6 @@ const loadDetail = async (id: string | number) => {
       detail.value = {
         ...(props.preview || {}),
         ...payload,
-        // 显式保留补充字段，避免被 preview 空值覆盖异常场景
-        taskSourceList:
-          payload.taskSourceList ??
-          (props.preview as any)?.taskSourceList ??
-          [],
-        establishmentBasis:
-          payload.establishmentBasis ??
-          (props.preview as any)?.establishmentBasis ??
-          '',
-        deliverables:
-          payload.deliverables ?? (props.preview as any)?.deliverables ?? '',
-        schedulePlan:
-          payload.schedulePlan ?? (props.preview as any)?.schedulePlan ?? '',
-        otherNotes:
-          payload.otherNotes ?? (props.preview as any)?.otherNotes ?? '',
       }
     }
   } catch (error) {
@@ -358,7 +233,7 @@ watch(
   ([visible, projectId]) => {
     if (!visible) {
       detail.value = null
-      amountStacked.value = false
+      progressList.value = []
       return
     }
     if (props.preview) {
@@ -366,31 +241,15 @@ watch(
     }
     if (projectId != null && projectId !== '') {
       loadDetail(projectId)
+      loadProgress(projectId)
     }
   },
   { immediate: true }
 )
 
-watch(
-  () => [props.visible, detail.value, loading.value] as const,
-  async ([visible]) => {
-    if (!visible || loading.value) return
-    await nextTick()
-    await updateAmountLayout()
-
-    amountFocusObserver?.disconnect()
-    if (amountFocusRef.value && typeof ResizeObserver !== 'undefined') {
-      amountFocusObserver = new ResizeObserver(() => {
-        updateAmountLayout()
-      })
-      amountFocusObserver.observe(amountFocusRef.value)
-    }
-  }
-)
-
 onBeforeUnmount(() => {
-  amountFocusObserver?.disconnect()
-  amountFocusObserver = null
+  detail.value = null
+  progressList.value = []
 })
 </script>
 
@@ -426,78 +285,6 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.amount-focus {
-  display: grid;
-  /* 默认每个最小/基础宽度 50%，一行最多两个 */
-  grid-template-columns: repeat(2, minmax(50%, 1fr));
-  gap: 12px 16px;
-  padding: 14px 18px;
-  border-radius: 10px;
-  background: color-mix(
-    in srgb,
-    var(--el-color-primary) 10%,
-    var(--fill-light)
-  );
-  border: 1px solid
-    color-mix(in srgb, var(--el-color-primary) 28%, var(--border-dark));
-
-  &.is-stacked {
-    .metric--primary {
-      grid-column: 1 / -1;
-      min-width: 100%;
-      padding-right: 0;
-      padding-bottom: 10px;
-      border-right: none;
-      border-bottom: 1px dashed
-        color-mix(in srgb, var(--el-color-primary) 25%, var(--border-dark));
-    }
-  }
-}
-
-.metric {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 50%;
-  box-sizing: border-box;
-  padding-right: 12px;
-  border-right: 1px dashed
-    color-mix(in srgb, var(--el-color-primary) 25%, var(--border-dark));
-
-  &:nth-child(2n) {
-    padding-right: 0;
-    border-right: none;
-  }
-
-  &__label {
-    font-size: 12px;
-    color: var(--text-regular);
-    line-height: 1.4;
-    white-space: nowrap;
-  }
-
-  &__value {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--text-primary);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-
-    em {
-      margin-left: 2px;
-      font-style: normal;
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-regular);
-    }
-  }
-
-  &--primary .metric__value {
-    color: var(--el-color-primary);
-  }
 }
 
 .kv-list {
@@ -558,19 +345,7 @@ onBeforeUnmount(() => {
   grid-template-columns: 88px 1fr;
   gap: 12px;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--border-lighter);
   align-items: start;
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  &__label {
-    font-size: 13px;
-    color: var(--text-regular);
-    line-height: 1.6;
-    padding-top: 1px;
-  }
 
   &__value {
     display: flex;
@@ -585,6 +360,32 @@ onBeforeUnmount(() => {
       display: block;
       white-space: pre-wrap;
     }
+  }
+}
+
+.progress-item {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-lighter);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--text-regular);
+  }
+
+  &__text {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 }
 
@@ -608,22 +409,10 @@ onBeforeUnmount(() => {
     border-color: color-mix(in srgb, var(--el-color-primary) 28%, transparent);
   }
 
-  &--biz {
+  &--category {
     color: var(--el-color-warning);
     background: color-mix(in srgb, var(--el-color-warning) 14%, transparent);
     border-color: color-mix(in srgb, var(--el-color-warning) 28%, transparent);
-  }
-
-  &--attr {
-    color: var(--el-color-success);
-    background: color-mix(in srgb, var(--el-color-success) 14%, transparent);
-    border-color: color-mix(in srgb, var(--el-color-success) 28%, transparent);
-  }
-
-  &--task {
-    color: var(--el-color-info);
-    background: color-mix(in srgb, var(--el-color-info) 14%, transparent);
-    border-color: color-mix(in srgb, var(--el-color-info) 28%, transparent);
   }
 }
 

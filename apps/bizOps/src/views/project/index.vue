@@ -7,14 +7,6 @@
         <b>{{ summary.count }}</b>
         <span>项目数</span>
       </div>
-      <div class="s-item">
-        <b>{{ formatMoney(summary.budget) }}</b>
-        <span>经费概算合计(万)</span>
-      </div>
-      <div class="s-item">
-        <b>{{ formatMoney(summary.cost) }}</b>
-        <span>预计总成本合计(万)</span>
-      </div>
     </div>
 
     <div class="table-area">
@@ -27,12 +19,10 @@
 </template>
 
 <script setup lang="ts">
-import { PROJECT_DICT_LABELS } from '@bizOps/constants/projectEnums'
 import { useUserStore } from '@common/store'
 
 import { onMounted, onUnmounted, reactive } from 'vue'
 
-import { useCustomDictStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import CreateProjectDialog from './CreateProjectDialog.vue'
@@ -42,23 +32,10 @@ import ProjectTable from './ProjectTable.vue'
 import SearchBar from './SearchBar.vue'
 
 const userStore = useUserStore()
-const customDictStore = useCustomDictStore()
 
 const summary = reactive({
   count: 0,
-  budget: 0,
-  cost: 0,
 })
-
-/** 金额千分位展示，如 1,234.5；整数不带小数 */
-const formatMoney = (val: number) => {
-  const num = Number(val || 0)
-  const hasDecimal = !Number.isInteger(num)
-  return num.toLocaleString('zh-CN', {
-    minimumFractionDigits: hasDecimal ? 1 : 0,
-    maximumFractionDigits: 1,
-  })
-}
 
 const onSummary = (val: Partial<typeof summary>) => {
   Object.assign(summary, val)
@@ -66,7 +43,7 @@ const onSummary = (val: Partial<typeof summary>) => {
 
 onMounted(() => {
   userStore.getUserListAndMap()
-  customDictStore.loadCustomDictList(PROJECT_DICT_LABELS)
+  userStore.getDeptList()
   eventbus.$on('projectListSummary', onSummary)
 })
 
@@ -124,7 +101,7 @@ onUnmounted(() => {
 
 .summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
   flex-shrink: 0;
 }
