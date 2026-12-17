@@ -73,7 +73,7 @@
               </Tag>
             </div>
 
-            <div class="form-item">
+<div class="form-item">
               <div class="form-label">项目名称</div>
               <div class="form-value">
                 <div>{{ processInfo.obj.projectName }}</div>
@@ -87,7 +87,7 @@
             </div>
 
             <div class="form-item">
-              <div class="form-label">项目编号</div>
+              <div class="form-label">项目代号</div>
               <div class="form-value">
                 <div>{{ processInfo.obj.projectNumber }}</div>
                 <div
@@ -117,43 +117,7 @@
             </div>
 
             <div class="form-item">
-              <div class="form-label">业务类型</div>
-              <div class="form-value">
-                <div>{{ formatBusinessType(processInfo.obj.businessType) }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'businessType')"
-                >
-                  {{
-                    formatBusinessType(
-                      getDiffValue(processInfo.obj.id, 'businessType')
-                    )
-                  }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">项目类型属性</div>
-              <div class="form-value">
-                <div>
-                  {{ formatProjectTypeAttr(processInfo.obj.projectTypeAttr) }}
-                </div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'projectTypeAttr')"
-                >
-                  {{
-                    formatProjectTypeAttr(
-                      getDiffValue(processInfo.obj.id, 'projectTypeAttr')
-                    )
-                  }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">项目类别</div>
+              <div class="form-label">项目分类</div>
               <div class="form-value">
                 <div>
                   {{ formatProjectCategory(processInfo.obj.projectCategory) }}
@@ -167,6 +131,19 @@
                       getDiffValue(processInfo.obj.id, 'projectCategory')
                     )
                   }}
+                </div>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <div class="form-label">用户</div>
+              <div class="form-value">
+                <div>{{ processInfo.obj.userName || '--' }}</div>
+                <div
+                  class="diff-value"
+                  v-if="getDiffValue(processInfo.obj.id, 'userName')"
+                >
+                  {{ getDiffValue(processInfo.obj.id, 'userName') }}
                 </div>
               </div>
             </div>
@@ -195,208 +172,39 @@
             </div>
 
             <div class="form-item">
-              <div class="form-label">承研单位</div>
+              <div class="form-label">用户初步诉求</div>
               <div class="form-value">
-                <div>{{ processInfo.obj.undertakingUnit || '--' }}</div>
+                <div>{{ processInfo.obj.userInitialDemand || '--' }}</div>
                 <div
                   class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'undertakingUnit')"
+                  v-if="getDiffValue(processInfo.obj.id, 'userInitialDemand')"
                 >
-                  {{ getDiffValue(processInfo.obj.id, 'undertakingUnit') }}
+                  {{ getDiffValue(processInfo.obj.id, 'userInitialDemand') }}
                 </div>
               </div>
             </div>
 
             <div class="form-item">
-              <div class="form-label">经费渠道</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.fundingChannel || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'fundingChannel')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'fundingChannel') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">任务来源</div>
+              <div class="form-label">责任部门</div>
               <div class="form-value">
                 <div>
-                  {{ formatTaskSourceList(processInfo.obj.taskSourceList) }}
-                </div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'taskSourceList')"
-                >
                   {{
-                    formatTaskSourceList(
-                      getDiffValue(processInfo.obj.id, 'taskSourceList')
-                    )
+                    processInfo.obj.responsibleDeptName ||
+                    processInfo.obj.responsibleDept ||
+                    '--'
                   }}
                 </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">经费概算(万元)</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.budgetEstimate ?? '--' }}</div>
                 <div
                   class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'budgetEstimate')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'budgetEstimate') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">预计总成本(万元)</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.estimatedTotalCost ?? '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'estimatedTotalCost')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'estimatedTotalCost') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">预留费用(万元)</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.reservedCost ?? '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'reservedCost')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'reservedCost') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">研制开始时间</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.devStartDate || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'devStartDate')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'devStartDate') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">研制结束时间</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.devEndDate || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'devEndDate')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'devEndDate') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">时长(天)</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.devDurationDays ?? '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'devDurationDays')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'devDurationDays') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">项目启动时间</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.startTime || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'startTime')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'startTime') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">立项依据</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.establishmentBasis || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'establishmentBasis')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'establishmentBasis') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">交付物</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.deliverables || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'deliverables')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'deliverables') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">进度安排</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.schedulePlan || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'schedulePlan')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'schedulePlan') }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">附件明细</div>
-              <div class="form-value">
-                <div>
-                  {{ formatAttachmentList(processInfo.obj.attachmentList) }}
-                </div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'attachmentList')"
+                  v-if="
+                    getDiffValue(processInfo.obj.id, 'responsibleDeptName') ||
+                    getDiffValue(processInfo.obj.id, 'responsibleDept')
+                  "
                 >
                   {{
-                    formatAttachmentList(
-                      getDiffValue(processInfo.obj.id, 'attachmentList')
-                    )
+                    getDiffValue(processInfo.obj.id, 'responsibleDeptName') ||
+                    getDiffValue(processInfo.obj.id, 'responsibleDept')
                   }}
-                </div>
-              </div>
-            </div>
-
-            <div class="form-item">
-              <div class="form-label">其他说明</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.otherNotes || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'otherNotes')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'otherNotes') }}
                 </div>
               </div>
             </div>
@@ -766,12 +574,8 @@ import {
 import eventbus from '@/utils/eventbus'
 
 import {
-  formatAttachmentList,
-  formatBusinessType,
   formatProjectCategory,
   formatProjectType,
-  formatProjectTypeAttr,
-  formatTaskSourceList,
 } from './projectFieldDisplay'
 
 type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'

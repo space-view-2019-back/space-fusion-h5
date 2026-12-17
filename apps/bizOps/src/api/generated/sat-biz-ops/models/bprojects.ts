@@ -19,28 +19,16 @@ import type { DiffJsonData } from './diff-json-data';
 
 export interface BProjects {
     'id'?: string;
-    'creationDate'?: string;
     'projectName'?: string;
     'projectNumber'?: string;
-    'businessType'?: string;
-    'projectTypeAttr'?: string;
-    'establishmentBasis'?: string;
-    'undertakingUnit'?: string;
+    'projectCategory'?: BProjectsProjectCategoryEnum;
+    'userName'?: string;
     'projectLeaderId'?: string;
-    'fundingChannel'?: string;
-    'budgetEstimate'?: number;
-    'estimatedTotalCost'?: number;
-    'reservedCost'?: number;
-    'reservedCostCalc'?: number;
-    'devStartDate'?: string;
-    'devEndDate'?: string;
-    'devDurationDays'?: number;
-    'devDurationDaysCalc'?: number;
-    'deliverables'?: string;
-    'startTime'?: string;
-    'schedulePlan'?: string;
-    'otherNotes'?: string;
+    'responsibleDeptId'?: string;
+    'userInitialDemand'?: string;
     'projectType'?: BProjectsProjectTypeEnum;
+    'projectStatus'?: BProjectsProjectStatusEnum;
+    'orderAmount'?: number;
     'createdAt'?: string;
     'createdBy'?: string;
     'updatedAt'?: string;
@@ -52,12 +40,28 @@ export interface BProjects {
     'diffJsonData'?: { [key: string]: DiffJsonData; };
 }
 
+export const BProjectsProjectCategoryEnum = {
+    MODEL: '1',
+    SINGLE_PRODUCT: '2',
+    EXTERNAL: '3',
+    PRE_RESEARCH: '4',
+    INDEPENDENT_RD: '5',
+} as const;
+
+export type BProjectsProjectCategoryEnum = typeof BProjectsProjectCategoryEnum[keyof typeof BProjectsProjectCategoryEnum];
 export const BProjectsProjectTypeEnum = {
     DEVELOPMENT: '1',
     ESTABLISHED: '2',
 } as const;
 
 export type BProjectsProjectTypeEnum = typeof BProjectsProjectTypeEnum[keyof typeof BProjectsProjectTypeEnum];
+export const BProjectsProjectStatusEnum = {
+    IN_PROGRESS: '1',
+    ORDER_TRANSFERRED: '2',
+    CLOSED: '3',
+} as const;
+
+export type BProjectsProjectStatusEnum = typeof BProjectsProjectStatusEnum[keyof typeof BProjectsProjectStatusEnum];
 export const BProjectsDelFlagEnum = {
     NORMAL: '0',
     REMOVE: '1',

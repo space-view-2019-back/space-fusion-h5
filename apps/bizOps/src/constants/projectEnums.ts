@@ -6,37 +6,35 @@ export interface ProjectEnumOption {
 }
 
 /**
- * 项目模块使用的自定义字典标签（下拉框与回显统一取自自定义字典）
+ * 项目类型：1-开拓项目，2-立项项目
+ * 与后端 ProjectPageVO.projectType 枚举一致
  */
-export const PROJECT_DICT_LABELS = [
-  'projectType',
-  'businessType',
-  'projectTypeAttr',
-  'projectCategory',
-]
-
-/** 项目类型 */
 export const PROJECT_TYPE_OPTIONS: ProjectEnumOption[] = [
-  { label: '市场开拓', value: 1 },
-  { label: '签约转化', value: 2 },
+  { label: '开拓项目', value: 1 },
+  { label: '立项项目', value: 2 },
 ]
 
-/** 业务类型（后续会扩充，勿写死 1~N 循环） */
-export const BUSINESS_TYPE_OPTIONS: ProjectEnumOption[] = [
-  { label: '航天技术应用-民品', value: 1 },
-]
-
-/** 项目类型属性 */
-export const PROJECT_TYPE_ATTR_OPTIONS: ProjectEnumOption[] = [
-  { label: '其他', value: 1 },
-  { label: '研发', value: 2 },
-  { label: '技改', value: 3 },
-]
-
-/** 项目类别 */
+/**
+ * 项目分类：1-型号 2-单机产品销售 3-协外 4-预先研究 5-自主研发
+ * 与后端 ProjectCreateDTO.projectCategory 枚举一致，
+ * 同时决定后端生成项目代号的编号规则
+ */
 export const PROJECT_CATEGORY_OPTIONS: ProjectEnumOption[] = [
-  { label: '技术服务', value: 1 },
-  { label: '产品销售', value: 2 },
+  { label: '型号', value: 1 },
+  { label: '单机产品销售', value: 2 },
+  { label: '协外', value: 3 },
+  { label: '预先研究', value: 4 },
+  { label: '自主研发', value: 5 },
+]
+
+/**
+ * 项目状态：1-推进中 2-转订单 3-关闭
+ * 与后端 ProjectVO.projectStatus 枚举一致
+ */
+export const PROJECT_STATUS_OPTIONS: ProjectEnumOption[] = [
+  { label: '推进中', value: 1 },
+  { label: '转订单', value: 2 },
+  { label: '关闭', value: 3 },
 ]
 
 export function getProjectEnumLabel(
@@ -47,4 +45,22 @@ export function getProjectEnumLabel(
   const num = Number(code)
   const hit = options.find((item) => item.value === num)
   return hit?.label ?? String(code)
+}
+
+/**
+ * 中文 label → 枚举 value（导入模板回填用）
+ * 兼容后端直接返回数字 code 的情况
+ */
+export function getProjectEnumValue(
+  options: ProjectEnumOption[],
+  raw?: number | string | null
+): number | undefined {
+  if (raw === undefined || raw === null || raw === '') return undefined
+  const text = String(raw).trim()
+  if (!text) return undefined
+  if (/^\d+$/.test(text)) {
+    const num = Number(text)
+    return options.some((item) => item.value === num) ? num : undefined
+  }
+  return options.find((item) => item.label === text)?.value
 }

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "generate:api-biz-ops": "openapi-generator-cli generate -i http://10.67.206.11:32101/space-fusion-biz-ops/v3/api-docs -g typescript-axios -o src/api/generated/sat-biz-ops -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
+    "generate:api-biz-ops": "openapi-generator-cli generate -i http://10.67.206.152:32101/space-fusion-biz-ops/v3/api-docs -g typescript-axios -o src/api/generated/sat-biz-ops -c openapi-generator.config.json --skip-validate-spec --type-mappings long=string",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix"
   },
   "dependencies": {

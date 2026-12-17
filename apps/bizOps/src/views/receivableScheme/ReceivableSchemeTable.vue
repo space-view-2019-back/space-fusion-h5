@@ -153,7 +153,7 @@
         </template>
       </vxe-column>
       <vxe-column type="seq" width="70" fixed="left" title="序号" />
-      <vxe-column field="schemeName" title="方案名称" min-width="150" />
+      <vxe-column field="schemeName" title="收付款计划名称" min-width="150" />
       <vxe-column field="createdBy" title="创建人" min-width="120">
         <template #default="{ row }">
           <Tag type="primary" effect="plain" size="small">

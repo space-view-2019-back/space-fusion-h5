@@ -7,6 +7,18 @@ export const Layout = () => import('@/layout/index.vue')
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
   {
+    path: '/activeProject',
+    component: Layout,
+    children: [
+      {
+        path: '',
+        name: '在研项目',
+        component: () => import('@/views/activeProject/index.vue'),
+        meta: { title: '在研项目' },
+      },
+    ],
+  },
+  {
     path: '/404',
     component: () => import('@/views/error-page/404.vue'),
     meta: { hidden: true },

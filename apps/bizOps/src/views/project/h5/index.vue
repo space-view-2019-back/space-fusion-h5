@@ -64,10 +64,8 @@
       </div>
 
       <!-- 项目名称 -->
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div
-          class="form-label flex w-[30%] items-center justify-center text-center"
-        >
+<div class="form-item flex min-h-[36px] justify-between">
+        <div class="form-label flex w-[30%] items-center justify-center text-center">
           项目名称
         </div>
         <div
@@ -85,7 +83,7 @@
 
       <div class="form-item flex min-h-[36px] justify-between">
         <div class="form-label flex w-[30%] items-center justify-center">
-          项目编号
+          项目代号
         </div>
         <div
           class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
@@ -121,51 +119,7 @@
 
       <div class="form-item flex min-h-[36px] justify-between">
         <div class="form-label flex w-[30%] items-center justify-center">
-          业务类型
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ formatBusinessType(processInfo.obj.businessType) }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'businessType')"
-          >
-            {{
-              formatBusinessType(
-                getDiffValue(processInfo.obj.id, 'businessType')
-              )
-            }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          项目类型属性
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>
-            {{ formatProjectTypeAttr(processInfo.obj.projectTypeAttr) }}
-          </div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'projectTypeAttr')"
-          >
-            {{
-              formatProjectTypeAttr(
-                getDiffValue(processInfo.obj.id, 'projectTypeAttr')
-              )
-            }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          项目类别
+          项目分类
         </div>
         <div
           class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
@@ -182,6 +136,23 @@
                 getDiffValue(processInfo.obj.id, 'projectCategory')
               )
             }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-item flex min-h-[36px] justify-between">
+        <div class="form-label flex w-[30%] items-center justify-center">
+          用户
+        </div>
+        <div
+          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
+        >
+          <div>{{ processInfo.obj.userName || '-' }}</div>
+          <div
+            class="text-(--text-placeholder)"
+            v-if="getDiffValue(processInfo.obj.id, 'userName')"
+          >
+            {{ getDiffValue(processInfo.obj.id, 'userName') }}
           </div>
         </div>
       </div>
@@ -211,265 +182,48 @@
         </div>
       </div>
 
-      <div class="form-item flex min-h-[36px] justify-between">
+      <div class="form-item flex min-h-[60px] justify-between">
         <div class="form-label flex w-[30%] items-center justify-center">
-          承研单位
+          用户初步诉求
         </div>
         <div
           class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
         >
-          <div>{{ processInfo.obj.undertakingUnit || '-' }}</div>
+          <div>{{ processInfo.obj.userInitialDemand || '-' }}</div>
           <div
             class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'undertakingUnit')"
+            v-if="getDiffValue(processInfo.obj.id, 'userInitialDemand')"
           >
-            {{ getDiffValue(processInfo.obj.id, 'undertakingUnit') }}
+            {{ getDiffValue(processInfo.obj.id, 'userInitialDemand') }}
           </div>
         </div>
       </div>
 
       <div class="form-item flex min-h-[36px] justify-between">
         <div class="form-label flex w-[30%] items-center justify-center">
-          经费渠道
+          责任部门
         </div>
         <div
           class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
         >
-          <div>{{ processInfo.obj.fundingChannel || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'fundingChannel')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'fundingChannel') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          任务来源
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ formatTaskSourceList(processInfo.obj.taskSourceList) }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'taskSourceList')"
-          >
+          <div>
             {{
-              formatTaskSourceList(
-                getDiffValue(processInfo.obj.id, 'taskSourceList')
-              )
+              processInfo.obj.responsibleDeptName ||
+              processInfo.obj.responsibleDept ||
+              '-'
             }}
           </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          经费概算(万元)
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.budgetEstimate ?? '-' }}</div>
           <div
             class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'budgetEstimate')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'budgetEstimate') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          预计总成本(万元)
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.estimatedTotalCost ?? '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'estimatedTotalCost')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'estimatedTotalCost') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          预留费用(万元)
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.reservedCost ?? '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'reservedCost')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'reservedCost') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          研制开始时间
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.devStartDate || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'devStartDate')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'devStartDate') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          研制结束时间
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.devEndDate || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'devEndDate')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'devEndDate') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          时长(天)
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.devDurationDays ?? '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'devDurationDays')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'devDurationDays') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          项目启动时间
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.startTime || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'startTime')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'startTime') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[60px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          立项依据
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.establishmentBasis || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'establishmentBasis')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'establishmentBasis') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[60px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          交付物
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.deliverables || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'deliverables')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'deliverables') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[60px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          进度安排
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.schedulePlan || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'schedulePlan')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'schedulePlan') }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[60px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          附件明细
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ formatAttachmentList(processInfo.obj.attachmentList) }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'attachmentList')"
+            v-if="
+              getDiffValue(processInfo.obj.id, 'responsibleDeptName') ||
+              getDiffValue(processInfo.obj.id, 'responsibleDept')
+            "
           >
             {{
-              formatAttachmentList(
-                getDiffValue(processInfo.obj.id, 'attachmentList')
-              )
+              getDiffValue(processInfo.obj.id, 'responsibleDeptName') ||
+              getDiffValue(processInfo.obj.id, 'responsibleDept')
             }}
-          </div>
-        </div>
-      </div>
-
-      <div class="form-item flex min-h-[60px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          其他说明
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.otherNotes || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'otherNotes')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'otherNotes') }}
           </div>
         </div>
       </div>
@@ -777,8 +531,6 @@ import {
   revokeProcessApi,
   sendDingApi,
 } from '@common/api/space-cloud-office-platform/documentManage'
-import { PROJECT_DICT_LABELS } from '@bizOps/constants/projectEnums'
-import { useCustomDictStore } from '@bizOps/store/modules/customDict'
 import { useUserStore } from '@common/store'
 import {
   ProcessNodeColorMap,
@@ -794,12 +546,8 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, ConfirmDialog, Input, Tag, TimeLine } from '@monorepo/ui'
 
 import {
-  formatAttachmentList,
-  formatBusinessType,
   formatProjectCategory,
   formatProjectType,
-  formatProjectTypeAttr,
-  formatTaskSourceList,
 } from '../projectFieldDisplay'
 
 type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
@@ -894,25 +642,11 @@ const props = withDefaults(
           projectName: '',
           projectNumber: '',
           projectType: undefined,
-          businessType: undefined,
-          projectTypeAttr: undefined,
           projectCategory: undefined,
-          undertakingUnit: '',
-          fundingChannel: '',
-          taskSourceList: [],
-          budgetEstimate: undefined,
-          estimatedTotalCost: undefined,
-          reservedCost: undefined,
-          establishmentBasis: '',
+          userName: '',
           projectLeaderId: '',
-          devStartDate: '',
-          devEndDate: '',
-          devDurationDays: undefined,
-          deliverables: '',
-          schedulePlan: '',
-          attachmentList: [],
-          otherNotes: '',
-          startTime: '',
+          userInitialDemand: '',
+          responsibleDeptName: '',
           diffJsonData: {},
         },
         processNodeList: [],
@@ -933,12 +667,9 @@ const emit = defineEmits<{
 
 // ==================== Hooks ====================
 const User = useUserStore()
-const CustomDict = useCustomDictStore()
 
 onBeforeMount(() => {
   User.getUserListAndMap()
-  // 加载项目相关字典（回显走字典文案，未加载则回退静态枚举）
-  CustomDict.loadCustomDictList(PROJECT_DICT_LABELS)
 })
 // ==================== 响应式数据 ====================
 const _visible = ref(false)

@@ -1,6 +1,6 @@
 # AppropriationRequestControllerApi
 
-All URIs are relative to *http://10.67.206.11:32101/space-fusion-biz-ops*
+All URIs are relative to *http://10.67.206.152:32101/space-fusion-biz-ops*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|

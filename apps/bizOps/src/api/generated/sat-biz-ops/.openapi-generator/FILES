@@ -21,8 +21,6 @@ docs/AppropriationRequestControllerApi.md
 docs/AppropriationRequestPageQueryDTO.md
 docs/AppropriationRequestSaveDTO.md
 docs/AppropriationRequestVO.md
-docs/AttachmentDTO.md
-docs/AttachmentVO.md
 docs/BAppropriationRequest.md
 docs/BBudgetImportBatch.md
 docs/BBudgetTemplate.md
@@ -67,6 +65,7 @@ docs/CommonResponseListBudgetConfigVO.md
 docs/CommonResponseListContractImportRowVO.md
 docs/CommonResponseListContractNodeChangeRecordVO.md
 docs/CommonResponseListProjectImportRowVO.md
+docs/CommonResponseListProjectProgressVO.md
 docs/CommonResponseListVueSelectVO.md
 docs/CommonResponseLong.md
 docs/CommonResponseMapStringCustomDictVO.md
@@ -147,6 +146,7 @@ docs/PageProjectPageVO.md
 docs/PageRContractFavorite.md
 docs/PageReceiptNoticeVO.md
 docs/PaymentInfo.md
+docs/ProjectCloseDTO.md
 docs/ProjectControllerApi.md
 docs/ProjectControllerImportProjectsRequest.md
 docs/ProjectCreateDTO.md
@@ -154,6 +154,8 @@ docs/ProjectDetailRequestDTO.md
 docs/ProjectImportRowVO.md
 docs/ProjectPageQueryDTO.md
 docs/ProjectPageVO.md
+docs/ProjectProgressReportDTO.md
+docs/ProjectProgressVO.md
 docs/ProjectUpdateDTO.md
 docs/ProjectVO.md
 docs/ProofFileDTO.md
@@ -179,8 +181,6 @@ index.ts
 models/appropriation-request-page-query-dto.ts
 models/appropriation-request-save-dto.ts
 models/appropriation-request-vo.ts
-models/attachment-dto.ts
-models/attachment-vo.ts
 models/bappropriation-request.ts
 models/bbudget-import-batch.ts
 models/bbudget-template.ts
@@ -220,6 +220,7 @@ models/common-response-list-budget-config-vo.ts
 models/common-response-list-contract-import-row-vo.ts
 models/common-response-list-contract-node-change-record-vo.ts
 models/common-response-list-project-import-row-vo.ts
+models/common-response-list-project-progress-vo.ts
 models/common-response-list-vue-select-vo.ts
 models/common-response-long.ts
 models/common-response-map-string-custom-dict-vo.ts
@@ -296,12 +297,15 @@ models/page-project-page-vo.ts
 models/page-rcontract-favorite.ts
 models/page-receipt-notice-vo.ts
 models/payment-info.ts
+models/project-close-dto.ts
 models/project-controller-import-projects-request.ts
 models/project-create-dto.ts
 models/project-detail-request-dto.ts
 models/project-import-row-vo.ts
 models/project-page-query-dto.ts
 models/project-page-vo.ts
+models/project-progress-report-dto.ts
+models/project-progress-vo.ts
 models/project-update-dto.ts
 models/project-vo.ts
 models/proof-file-dto.ts
