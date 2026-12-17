@@ -59,6 +59,11 @@ const BACKEND_ENVIRONMENTS = {
     apiUrl: 'http://127.0.0.1:32101',
     websocketUrl: 'ws://127.0.0.1:32101',
   },
+  GQ: {
+    name: '吕广强本地',
+    apiUrl: 'http://10.67.206.152:32101',
+    websocketUrl: 'ws://10.67.206.152:32101',
+  },
   WH: {
     name: '王欢本地',
     apiUrl: 'http://10.67.206.150:32101',
@@ -105,7 +110,7 @@ const AI_ASSISTANT_CONFIG = {
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
-  environment: 'LOCAL',
+  environment: 'GQ',
   // AI助手使用线下或线上地址：'offline' | 'online'
   aiAssistantMode: 'offline',
   outputFile: '.env.development',
