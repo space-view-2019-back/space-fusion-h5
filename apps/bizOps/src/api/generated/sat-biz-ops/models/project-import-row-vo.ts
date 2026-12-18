@@ -13,6 +13,9 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { ProjectWeeklyProgressDTO } from './project-weekly-progress-dto';
 
 /**
  * 项目导入解析行，字段与项目创建DTO一致
@@ -22,6 +25,10 @@ export interface ProjectImportRowVO {
      * Excel 行号
      */
     'rowNum'?: number;
+    /**
+     * 项目代号，选填；传入时命中已有项目则复用该记录并转为在研，不传则系统自动生成
+     */
+    'projectNumber'?: string;
     /**
      * 项目名称
      */
@@ -39,6 +46,18 @@ export interface ProjectImportRowVO {
      */
     'projectLeaderName'?: string;
     /**
+     * 项目负责人ID，由负责人姓名解析得到
+     */
+    'projectLeaderId'?: string;
+    /**
+     * 责任部门名称，模板填写的部门名称原文
+     */
+    'responsibleDeptName'?: string;
+    /**
+     * 责任部门ID，由部门名称解析得到
+     */
+    'responsibleDeptId'?: string;
+    /**
      * 用户初步诉求
      */
     'userInitialDemand'?: string;
@@ -46,6 +65,38 @@ export interface ProjectImportRowVO {
      * 项目类型：1-开拓项目，2-立项项目
      */
     'projectType'?: ProjectImportRowVOProjectTypeEnum;
+    /**
+     * 合同总额（万元），在研字段
+     */
+    'contractAmount'?: number;
+    /**
+     * 是否签署合同，在研字段
+     */
+    'signedContract'?: boolean;
+    /**
+     * 交付时间，在研字段，格式 yyyy-MM-dd
+     */
+    'deliveryDate'?: string;
+    /**
+     * 直接成本支出上限额（万元），在研字段
+     */
+    'directCostLimit'?: number;
+    /**
+     * 人工支出上限额（万元），在研字段
+     */
+    'laborCostLimit'?: number;
+    /**
+     * 间接分摊支出上限额（万元），在研字段
+     */
+    'indirectAllocationLimit'?: number;
+    /**
+     * 目标利润（万元），在研字段
+     */
+    'targetProfit'?: number;
+    /**
+     * 周进展列表，来源为模板动态列「本周工作进展（截至X月X日）」
+     */
+    'weeklyProgress'?: Array<ProjectWeeklyProgressDTO>;
 }
 
 export const ProjectImportRowVOProjectCategoryEnum = {

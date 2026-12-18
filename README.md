@@ -79,6 +79,8 @@ cd apps/satManager
 pnpm run generate:api:all      # 生成 basic/telemetry/space/instruction/information
 ```
 
+生成器本体是一个 Java 包，`openapi-generator-cli` 靠调用 `java` 命令驱动它。生成前本机需安装 JDK 11 及以上并保证 `java` 在 PATH 中可用，否则报 `'java' 不是内部或外部命令`。
+
 ## 开发约定
 
 - 路径别名：`@common`（公共模块）、`@monorepo/ui|utils|styles|svgIcon|auth`（共享包）、`@oa`/`@satManager` 等（各应用 src）

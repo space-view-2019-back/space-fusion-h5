@@ -4,7 +4,8 @@ All URIs are relative to *http://10.67.206.152:32101/space-fusion-biz-ops*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**projectControllerApplyEstablished**](#projectcontrollerapplyestablished) | **POST** /project/applyEstablished | 开拓转立项申请|
+|[**projectControllerApplyEstablished**](#projectcontrollerapplyestablished) | **POST** /project/applyEstablished | 开拓转签约转化申请|
+|[**projectControllerBatchSave**](#projectcontrollerbatchsave) | **POST** /project/batchSave | 项目批量保存|
 |[**projectControllerCloseProject**](#projectcontrollercloseproject) | **POST** /project/close | 项目关闭|
 |[**projectControllerCreateProject**](#projectcontrollercreateproject) | **POST** /project/create | 创建项目|
 |[**projectControllerDeleteProject**](#projectcontrollerdeleteproject) | **POST** /project/delete | 删除项目|
@@ -14,12 +15,13 @@ All URIs are relative to *http://10.67.206.152:32101/space-fusion-biz-ops*
 |[**projectControllerListProgress**](#projectcontrollerlistprogress) | **POST** /project/progress/list | 查询项目进展填报历史|
 |[**projectControllerPageQuery**](#projectcontrollerpagequery) | **POST** /project/pageQuery | 分页查询项目列表|
 |[**projectControllerReportProgress**](#projectcontrollerreportprogress) | **POST** /project/progress/report | 填报项目进展|
+|[**projectControllerSelectList**](#projectcontrollerselectlist) | **GET** /project/selectList | 项目下拉列表|
 |[**projectControllerUpdateProject**](#projectcontrollerupdateproject) | **POST** /project/update | 更新项目|
 
 # **projectControllerApplyEstablished**
 > CommonResponseBoolean projectControllerApplyEstablished(projectDetailRequestDTO)
 
-将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
+将开拓项目（projectType=1）转为签约转化项目（projectType=2，即在研项目）；当前未接入新审批流，提交即直接完成转换
 
 ### Example
 
@@ -50,6 +52,57 @@ const { status, data } = await apiInstance.projectControllerApplyEstablished(
 ### Return type
 
 **CommonResponseBoolean**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **projectControllerBatchSave**
+> CommonResponseListLong projectControllerBatchSave(projectBatchSaveRowDTO)
+
+批量保存导入解析出的项目行；除用户初步诉求外全部必填，在研扩展字段在项目类型为2时必填，负责人与责任部门只接受ID；任一行校验不通过则整批不保存并返回全部错误
+
+### Example
+
+```typescript
+import {
+    ProjectControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ProjectControllerApi(configuration);
+
+let projectBatchSaveRowDTO: Array<ProjectBatchSaveRowDTO>; //
+
+const { status, data } = await apiInstance.projectControllerBatchSave(
+    projectBatchSaveRowDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **projectBatchSaveRowDTO** | **Array<ProjectBatchSaveRowDTO>**|  | |
+
+
+### Return type
+
+**CommonResponseListLong**
 
 ### Authorization
 
@@ -123,7 +176,7 @@ No authorization required
 # **projectControllerCreateProject**
 > CommonResponseLong projectControllerCreateProject(projectCreateDTO)
 
-根据项目创建信息新增项目，项目代号按项目分类的编号规则自动生成
+根据项目创建信息新增项目；传入项目代号时：命中已有项目则复用该记录并转为在研（补写合同/成本字段），未命中则以该代号新建；不传代号则按编号规则自动生成
 
 ### Example
 
@@ -227,7 +280,7 @@ No authorization required
 # **projectControllerDetail**
 > CommonResponseProjectVO projectControllerDetail(projectDetailRequestDTO)
 
-根据项目ID查询项目详情
+根据项目ID查询项目详情；在研项目额外返回合同总额、是否签署合同、交付时间、支出上限额与目标利润
 
 ### Example
 
@@ -279,7 +332,7 @@ No authorization required
 # **projectControllerGetPlanSelect**
 > CommonResponseListVueSelectVO projectControllerGetPlanSelect()
 
-查询项目下拉选项，local 为 true 时仅返回本地项目
+查询项目下拉选项，local 为 true 时仅返回本地项目；projectType 传入时按项目类型过滤（1-开拓项目，2-签约转化），不传返回全部类型
 
 ### Example
 
@@ -293,9 +346,11 @@ const configuration = new Configuration();
 const apiInstance = new ProjectControllerApi(configuration);
 
 let local: boolean; // (optional) (default to undefined)
+let projectType: number; // (optional) (default to undefined)
 
 const { status, data } = await apiInstance.projectControllerGetPlanSelect(
-    local
+    local,
+    projectType
 );
 ```
 
@@ -304,6 +359,7 @@ const { status, data } = await apiInstance.projectControllerGetPlanSelect(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **local** | [**boolean**] |  | (optional) defaults to undefined|
+| **projectType** | [**number**] |  | (optional) defaults to undefined|
 
 
 ### Return type
@@ -330,7 +386,7 @@ No authorization required
 # **projectControllerImportProjects**
 > CommonResponseListProjectImportRowVO projectControllerImportProjects()
 
-解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+解析项目导入模板，按行返回驼峰字段数据（字段集与项目创建DTO一致：项目代号、名称、分类、用户、负责人、责任部门、诉求、项目类型及在研扩展字段），前端用于填充项目草稿；不落库
 
 ### Example
 
@@ -434,7 +490,7 @@ No authorization required
 # **projectControllerPageQuery**
 > CommonResponsePageProjectPageVO projectControllerPageQuery(projectPageQueryDTO)
 
-按查询条件分页查询项目列表
+按查询条件分页查询项目列表；项目类型传 2（签约转化）即查询在研项目列表
 
 ### Example
 
@@ -525,6 +581,50 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **projectControllerSelectList**
+> CommonResponseListVueSelectVO projectControllerSelectList()
+
+查询项目下拉选项，返回项目名称、项目ID与项目代号
+
+### Example
+
+```typescript
+import {
+    ProjectControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ProjectControllerApi(configuration);
+
+const { status, data } = await apiInstance.projectControllerSelectList();
+```
+
+### Parameters
+This endpoint does not have any parameters.
+
+
+### Return type
+
+**CommonResponseListVueSelectVO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: */*
 
 

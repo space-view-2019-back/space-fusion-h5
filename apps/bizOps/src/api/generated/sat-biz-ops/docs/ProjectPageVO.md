@@ -19,6 +19,13 @@ Name | Type | Description | Notes
 **projectType** | **string** | 项目类型，必填；枚举：1-开拓项目，2-立项项目 | [optional] [default to undefined]
 **projectStatus** | **string** | 项目状态；枚举：1-推进中 2-转订单 3-关闭 | [optional] [default to undefined]
 **orderAmount** | **number** | 转订单金额（万元），非必填；状态为转订单时写入 | [optional] [default to undefined]
+**contractAmount** | **number** | 合同总额（万元），在研字段 | [optional] [default to undefined]
+**signedContract** | **boolean** | 是否签署合同，在研字段；true-是，false-否 | [optional] [default to undefined]
+**deliveryDate** | **string** | 交付时间，在研字段 | [optional] [default to undefined]
+**directCostLimit** | **number** | 直接成本支出上限额（万元），在研字段；为空表示不设上限 | [optional] [default to undefined]
+**laborCostLimit** | **number** | 人工支出上限额（万元），在研字段；为空表示不设上限 | [optional] [default to undefined]
+**indirectAllocationLimit** | **number** | 间接分摊支出上限额（万元），在研字段；为空表示不设上限 | [optional] [default to undefined]
+**targetProfit** | **number** | 目标利润（万元），在研字段 | [optional] [default to undefined]
 **createdAt** | **string** | 创建时间 | [optional] [default to undefined]
 **updatedAt** | **string** | 更新时间 | [optional] [default to undefined]
 **fromSync** | **boolean** | 是否来源于同步数据 | [optional] [default to undefined]
@@ -46,6 +53,13 @@ const instance: ProjectPageVO = {
     projectType,
     projectStatus,
     orderAmount,
+    contractAmount,
+    signedContract,
+    deliveryDate,
+    directCostLimit,
+    laborCostLimit,
+    indirectAllocationLimit,
+    targetProfit,
     createdAt,
     updatedAt,
     fromSync,

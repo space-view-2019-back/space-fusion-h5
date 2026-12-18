@@ -71,6 +71,34 @@ export interface ProjectPageVO {
      */
     'orderAmount'?: number;
     /**
+     * 合同总额（万元），在研字段
+     */
+    'contractAmount'?: number;
+    /**
+     * 是否签署合同，在研字段；true-是，false-否
+     */
+    'signedContract'?: boolean;
+    /**
+     * 交付时间，在研字段
+     */
+    'deliveryDate'?: string;
+    /**
+     * 直接成本支出上限额（万元），在研字段；为空表示不设上限
+     */
+    'directCostLimit'?: number;
+    /**
+     * 人工支出上限额（万元），在研字段；为空表示不设上限
+     */
+    'laborCostLimit'?: number;
+    /**
+     * 间接分摊支出上限额（万元），在研字段；为空表示不设上限
+     */
+    'indirectAllocationLimit'?: number;
+    /**
+     * 目标利润（万元），在研字段
+     */
+    'targetProfit'?: number;
+    /**
      * 创建时间
      */
     'createdAt'?: string;

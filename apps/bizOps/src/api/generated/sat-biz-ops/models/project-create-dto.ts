@@ -13,39 +13,78 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { ProjectWeeklyProgressDTO } from './project-weekly-progress-dto';
 
 /**
  * 项目创建DTO
  */
 export interface ProjectCreateDTO {
     /**
-     * 项目名称，必填，最长200字，全系统唯一
+     * 项目代号，非必填；传入时命中已有项目则复用该记录并转为在研，未命中则以该代号新建；不传则系统自动生成
      */
-    'projectName': string;
+    'projectNumber'?: string;
     /**
-     * 项目分类，必填；枚举：1-型号 2-单机产品销售 3-协外 4-预先研究 5-自主研发；决定项目代号生成规则
+     * 项目名称，新建时必填，最长200字，全系统唯一
      */
-    'projectCategory': ProjectCreateDTOProjectCategoryEnum;
+    'projectName'?: string;
     /**
-     * 用户，必填；委托方/客户单位名称，最长200字
+     * 项目分类，新建时必填；枚举：1-型号 2-单机产品销售 3-协外 4-预先研究 5-自主研发；决定项目代号生成规则
      */
-    'userName': string;
+    'projectCategory'?: ProjectCreateDTOProjectCategoryEnum;
     /**
-     * 项目负责人人员ID，必填；项目第一责任人
+     * 用户，新建时必填；委托方/客户单位名称，最长200字
      */
-    'projectLeaderId': string;
+    'userName'?: string;
     /**
-     * 责任部门ID，必填；部门主数据ID
+     * 项目负责人人员ID，新建时必填；项目第一责任人
      */
-    'responsibleDeptId': string;
+    'projectLeaderId'?: string;
+    /**
+     * 责任部门ID，新建时必填；部门主数据ID
+     */
+    'responsibleDeptId'?: string;
     /**
      * 用户初步诉求，非必填；客户提出的原始需求描述，最长1000字
      */
     'userInitialDemand'?: string;
     /**
-     * 项目类型，必填；枚举：1-开拓项目，2-立项项目
+     * 项目类型，新建时必填；枚举：1-开拓项目 2-立项项目（签约转化，即在研）；命中已有项目代号时强制置为签约转化
      */
-    'projectType': ProjectCreateDTOProjectTypeEnum;
+    'projectType'?: ProjectCreateDTOProjectTypeEnum;
+    /**
+     * 合同总额（万元），在研字段，非必填；最多两位小数
+     */
+    'contractAmount'?: number;
+    /**
+     * 是否签署合同，在研字段，非必填；true-是，false-否
+     */
+    'signedContract'?: boolean;
+    /**
+     * 交付时间，在研字段，非必填，格式 yyyy-MM-dd
+     */
+    'deliveryDate'?: string;
+    /**
+     * 直接成本支出上限额（万元），在研字段，非必填；为空表示不设上限
+     */
+    'directCostLimit'?: number;
+    /**
+     * 人工支出上限额（万元），在研字段，非必填；为空表示不设上限
+     */
+    'laborCostLimit'?: number;
+    /**
+     * 间接分摊支出上限额（万元），在研字段，非必填；为空表示不设上限
+     */
+    'indirectAllocationLimit'?: number;
+    /**
+     * 目标利润（万元），在研字段，非必填
+     */
+    'targetProfit'?: number;
+    /**
+     * 周进展列表，非必填；来源为导入模板动态列「本周工作进展（截至X月X日）」
+     */
+    'weeklyProgress'?: Array<ProjectWeeklyProgressDTO>;
 }
 
 export const ProjectCreateDTOProjectCategoryEnum = {

@@ -21,6 +21,9 @@ Name | Type | Description | Notes
 **projectCategory** | **string** | 项目分类，非必填；枚举：1-型号 2-单机产品销售 3-协外 4-预先研究 5-自主研发 | [optional] [default to undefined]
 **projectStatus** | **string** | 项目状态，非必填；枚举：1-推进中 2-转订单 3-关闭 | [optional] [default to undefined]
 **projectLeaderId** | **string** | 项目负责人人员ID，非必填；精确匹配 | [optional] [default to undefined]
+**signedContract** | **boolean** | 是否签署合同，非必填；在研字段，精确匹配，true-是，false-否 | [optional] [default to undefined]
+**deliveryDateStart** | **string** | 交付时间开始日期，非必填；在研字段，范围过滤，含当天，格式 yyyy-MM-dd | [optional] [default to undefined]
+**deliveryDateEnd** | **string** | 交付时间结束日期，非必填；在研字段，范围过滤，含当天，格式 yyyy-MM-dd | [optional] [default to undefined]
 **pages** | **string** |  | [optional] [default to undefined]
 
 ## Example
@@ -44,6 +47,9 @@ const instance: ProjectPageQueryDTO = {
     projectCategory,
     projectStatus,
     projectLeaderId,
+    signedContract,
+    deliveryDateStart,
+    deliveryDateEnd,
     pages,
 };
 ```

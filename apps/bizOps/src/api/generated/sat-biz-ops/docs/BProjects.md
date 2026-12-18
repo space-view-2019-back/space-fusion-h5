@@ -16,6 +16,13 @@ Name | Type | Description | Notes
 **projectType** | **string** |  | [optional] [default to undefined]
 **projectStatus** | **string** |  | [optional] [default to undefined]
 **orderAmount** | **number** |  | [optional] [default to undefined]
+**contractAmount** | **number** |  | [optional] [default to undefined]
+**signedContract** | **boolean** |  | [optional] [default to undefined]
+**deliveryDate** | **string** |  | [optional] [default to undefined]
+**directCostLimit** | **number** |  | [optional] [default to undefined]
+**laborCostLimit** | **number** |  | [optional] [default to undefined]
+**indirectAllocationLimit** | **number** |  | [optional] [default to undefined]
+**targetProfit** | **number** |  | [optional] [default to undefined]
 **createdAt** | **string** |  | [optional] [default to undefined]
 **createdBy** | **string** |  | [optional] [default to undefined]
 **updatedAt** | **string** |  | [optional] [default to undefined]
@@ -43,6 +50,13 @@ const instance: BProjects = {
     projectType,
     projectStatus,
     orderAmount,
+    contractAmount,
+    signedContract,
+    deliveryDate,
+    directCostLimit,
+    laborCostLimit,
+    indirectAllocationLimit,
+    targetProfit,
     createdAt,
     createdBy,
     updatedAt,

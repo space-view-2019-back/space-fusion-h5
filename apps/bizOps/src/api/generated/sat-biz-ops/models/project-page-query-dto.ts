@@ -57,6 +57,18 @@ export interface ProjectPageQueryDTO {
      * 项目负责人人员ID，非必填；精确匹配
      */
     'projectLeaderId'?: string;
+    /**
+     * 是否签署合同，非必填；在研字段，精确匹配，true-是，false-否
+     */
+    'signedContract'?: boolean;
+    /**
+     * 交付时间开始日期，非必填；在研字段，范围过滤，含当天，格式 yyyy-MM-dd
+     */
+    'deliveryDateStart'?: string;
+    /**
+     * 交付时间结束日期，非必填；在研字段，范围过滤，含当天，格式 yyyy-MM-dd
+     */
+    'deliveryDateEnd'?: string;
     'pages'?: string;
 }
 

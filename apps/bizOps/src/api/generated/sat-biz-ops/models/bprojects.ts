@@ -29,6 +29,13 @@ export interface BProjects {
     'projectType'?: BProjectsProjectTypeEnum;
     'projectStatus'?: BProjectsProjectStatusEnum;
     'orderAmount'?: number;
+    'contractAmount'?: number;
+    'signedContract'?: boolean;
+    'deliveryDate'?: string;
+    'directCostLimit'?: number;
+    'laborCostLimit'?: number;
+    'indirectAllocationLimit'?: number;
+    'targetProfit'?: number;
     'createdAt'?: string;
     'createdBy'?: string;
     'updatedAt'?: string;

@@ -24,6 +24,8 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { CommonResponseBoolean } from '../models';
 // @ts-ignore
+import type { CommonResponseListLong } from '../models';
+// @ts-ignore
 import type { CommonResponseListProjectImportRowVO } from '../models';
 // @ts-ignore
 import type { CommonResponseListProjectProgressVO } from '../models';
@@ -35,6 +37,8 @@ import type { CommonResponseLong } from '../models';
 import type { CommonResponsePageProjectPageVO } from '../models';
 // @ts-ignore
 import type { CommonResponseProjectVO } from '../models';
+// @ts-ignore
+import type { ProjectBatchSaveRowDTO } from '../models';
 // @ts-ignore
 import type { ProjectCloseDTO } from '../models';
 // @ts-ignore
@@ -57,8 +61,8 @@ import type { RemoveProcessDTO } from '../models';
 export const ProjectControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
-         * @summary 开拓转立项申请
+         * 将开拓项目（projectType=1）转为签约转化项目（projectType=2，即在研项目）；当前未接入新审批流，提交即直接完成转换
+         * @summary 开拓转签约转化申请
          * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -85,6 +89,41 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(projectDetailRequestDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 批量保存导入解析出的项目行；除用户初步诉求外全部必填，在研扩展字段在项目类型为2时必填，负责人与责任部门只接受ID；任一行校验不通过则整批不保存并返回全部错误
+         * @summary 项目批量保存
+         * @param {Array<ProjectBatchSaveRowDTO>} projectBatchSaveRowDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectControllerBatchSave: async (projectBatchSaveRowDTO: Array<ProjectBatchSaveRowDTO>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectBatchSaveRowDTO' is not null or undefined
+            assertParamExists('projectControllerBatchSave', 'projectBatchSaveRowDTO', projectBatchSaveRowDTO)
+            const localVarPath = `/project/batchSave`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(projectBatchSaveRowDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -127,7 +166,7 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 根据项目创建信息新增项目，项目代号按项目分类的编号规则自动生成
+         * 根据项目创建信息新增项目；传入项目代号时：命中已有项目则复用该记录并转为在研（补写合同/成本字段），未命中则以该代号新建；不传代号则按编号规则自动生成
          * @summary 创建项目
          * @param {ProjectCreateDTO} projectCreateDTO 
          * @param {*} [options] Override http request option.
@@ -197,7 +236,7 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 根据项目ID查询项目详情
+         * 根据项目ID查询项目详情；在研项目额外返回合同总额、是否签署合同、交付时间、支出上限额与目标利润
          * @summary 查询项目详情
          * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
          * @param {*} [options] Override http request option.
@@ -232,13 +271,14 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 查询项目下拉选项，local 为 true 时仅返回本地项目
+         * 查询项目下拉选项，local 为 true 时仅返回本地项目；projectType 传入时按项目类型过滤（1-开拓项目，2-签约转化），不传返回全部类型
          * @summary 项目下拉列表（计划）
          * @param {boolean} [local] 
+         * @param {number} [projectType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerGetPlanSelect: async (local?: boolean, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        projectControllerGetPlanSelect: async (local?: boolean, projectType?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/project/getPlanSelect`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -255,6 +295,10 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
                 localVarQueryParameter['local'] = local;
             }
 
+            if (projectType !== undefined) {
+                localVarQueryParameter['projectType'] = projectType;
+            }
+
             localVarHeaderParameter['Accept'] = '*/*';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -267,7 +311,7 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+         * 解析项目导入模板，按行返回驼峰字段数据（字段集与项目创建DTO一致：项目代号、名称、分类、用户、负责人、责任部门、诉求、项目类型及在研扩展字段），前端用于填充项目草稿；不落库
          * @summary 项目导入解析
          * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
          * @param {*} [options] Override http request option.
@@ -335,7 +379,7 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 按查询条件分页查询项目列表
+         * 按查询条件分页查询项目列表；项目类型传 2（签约转化）即查询在研项目列表
          * @summary 分页查询项目列表
          * @param {ProjectPageQueryDTO} projectPageQueryDTO 
          * @param {*} [options] Override http request option.
@@ -405,6 +449,36 @@ export const ProjectControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
+         * 查询项目下拉选项，返回项目名称、项目ID与项目代号
+         * @summary 项目下拉列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectControllerSelectList: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/project/selectList`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = '*/*';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 根据项目更新信息修改项目，项目代号保持不变
          * @summary 更新项目
          * @param {ProjectUpdateDTO} projectUpdateDTO 
@@ -449,8 +523,8 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ProjectControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
-         * @summary 开拓转立项申请
+         * 将开拓项目（projectType=1）转为签约转化项目（projectType=2，即在研项目）；当前未接入新审批流，提交即直接完成转换
+         * @summary 开拓转签约转化申请
          * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -459,6 +533,19 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerApplyEstablished(projectDetailRequestDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProjectControllerApi.projectControllerApplyEstablished']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 批量保存导入解析出的项目行；除用户初步诉求外全部必填，在研扩展字段在项目类型为2时必填，负责人与责任部门只接受ID；任一行校验不通过则整批不保存并返回全部错误
+         * @summary 项目批量保存
+         * @param {Array<ProjectBatchSaveRowDTO>} projectBatchSaveRowDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async projectControllerBatchSave(projectBatchSaveRowDTO: Array<ProjectBatchSaveRowDTO>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListLong>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerBatchSave(projectBatchSaveRowDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProjectControllerApi.projectControllerBatchSave']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -475,7 +562,7 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 根据项目创建信息新增项目，项目代号按项目分类的编号规则自动生成
+         * 根据项目创建信息新增项目；传入项目代号时：命中已有项目则复用该记录并转为在研（补写合同/成本字段），未命中则以该代号新建；不传代号则按编号规则自动生成
          * @summary 创建项目
          * @param {ProjectCreateDTO} projectCreateDTO 
          * @param {*} [options] Override http request option.
@@ -501,7 +588,7 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 根据项目ID查询项目详情
+         * 根据项目ID查询项目详情；在研项目额外返回合同总额、是否签署合同、交付时间、支出上限额与目标利润
          * @summary 查询项目详情
          * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
          * @param {*} [options] Override http request option.
@@ -514,20 +601,21 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 查询项目下拉选项，local 为 true 时仅返回本地项目
+         * 查询项目下拉选项，local 为 true 时仅返回本地项目；projectType 传入时按项目类型过滤（1-开拓项目，2-签约转化），不传返回全部类型
          * @summary 项目下拉列表（计划）
          * @param {boolean} [local] 
+         * @param {number} [projectType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async projectControllerGetPlanSelect(local?: boolean, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListVueSelectVO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerGetPlanSelect(local, options);
+        async projectControllerGetPlanSelect(local?: boolean, projectType?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListVueSelectVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerGetPlanSelect(local, projectType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProjectControllerApi.projectControllerGetPlanSelect']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+         * 解析项目导入模板，按行返回驼峰字段数据（字段集与项目创建DTO一致：项目代号、名称、分类、用户、负责人、责任部门、诉求、项目类型及在研扩展字段），前端用于填充项目草稿；不落库
          * @summary 项目导入解析
          * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
          * @param {*} [options] Override http request option.
@@ -553,7 +641,7 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 按查询条件分页查询项目列表
+         * 按查询条件分页查询项目列表；项目类型传 2（签约转化）即查询在研项目列表
          * @summary 分页查询项目列表
          * @param {ProjectPageQueryDTO} projectPageQueryDTO 
          * @param {*} [options] Override http request option.
@@ -579,6 +667,18 @@ export const ProjectControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 查询项目下拉选项，返回项目名称、项目ID与项目代号
+         * @summary 项目下拉列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async projectControllerSelectList(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListVueSelectVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerSelectList(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProjectControllerApi.projectControllerSelectList']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 根据项目更新信息修改项目，项目代号保持不变
          * @summary 更新项目
          * @param {ProjectUpdateDTO} projectUpdateDTO 
@@ -601,14 +701,24 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
     const localVarFp = ProjectControllerApiFp(configuration)
     return {
         /**
-         * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
-         * @summary 开拓转立项申请
+         * 将开拓项目（projectType=1）转为签约转化项目（projectType=2，即在研项目）；当前未接入新审批流，提交即直接完成转换
+         * @summary 开拓转签约转化申请
          * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         projectControllerApplyEstablished(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean> {
             return localVarFp.projectControllerApplyEstablished(projectDetailRequestDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 批量保存导入解析出的项目行；除用户初步诉求外全部必填，在研扩展字段在项目类型为2时必填，负责人与责任部门只接受ID；任一行校验不通过则整批不保存并返回全部错误
+         * @summary 项目批量保存
+         * @param {Array<ProjectBatchSaveRowDTO>} projectBatchSaveRowDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectControllerBatchSave(projectBatchSaveRowDTO: Array<ProjectBatchSaveRowDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListLong> {
+            return localVarFp.projectControllerBatchSave(projectBatchSaveRowDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 将项目状态置为转订单（需传转订单金额）或关闭，仅推进中的项目可关闭
@@ -621,7 +731,7 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
             return localVarFp.projectControllerCloseProject(projectCloseDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 根据项目创建信息新增项目，项目代号按项目分类的编号规则自动生成
+         * 根据项目创建信息新增项目；传入项目代号时：命中已有项目则复用该记录并转为在研（补写合同/成本字段），未命中则以该代号新建；不传代号则按编号规则自动生成
          * @summary 创建项目
          * @param {ProjectCreateDTO} projectCreateDTO 
          * @param {*} [options] Override http request option.
@@ -641,7 +751,7 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
             return localVarFp.projectControllerDeleteProject(removeProcessDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 根据项目ID查询项目详情
+         * 根据项目ID查询项目详情；在研项目额外返回合同总额、是否签署合同、交付时间、支出上限额与目标利润
          * @summary 查询项目详情
          * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
          * @param {*} [options] Override http request option.
@@ -651,17 +761,18 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
             return localVarFp.projectControllerDetail(projectDetailRequestDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 查询项目下拉选项，local 为 true 时仅返回本地项目
+         * 查询项目下拉选项，local 为 true 时仅返回本地项目；projectType 传入时按项目类型过滤（1-开拓项目，2-签约转化），不传返回全部类型
          * @summary 项目下拉列表（计划）
          * @param {boolean} [local] 
+         * @param {number} [projectType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerGetPlanSelect(local?: boolean, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO> {
-            return localVarFp.projectControllerGetPlanSelect(local, options).then((request) => request(axios, basePath));
+        projectControllerGetPlanSelect(local?: boolean, projectType?: number, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO> {
+            return localVarFp.projectControllerGetPlanSelect(local, projectType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+         * 解析项目导入模板，按行返回驼峰字段数据（字段集与项目创建DTO一致：项目代号、名称、分类、用户、负责人、责任部门、诉求、项目类型及在研扩展字段），前端用于填充项目草稿；不落库
          * @summary 项目导入解析
          * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
          * @param {*} [options] Override http request option.
@@ -681,7 +792,7 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
             return localVarFp.projectControllerListProgress(projectDetailRequestDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 按查询条件分页查询项目列表
+         * 按查询条件分页查询项目列表；项目类型传 2（签约转化）即查询在研项目列表
          * @summary 分页查询项目列表
          * @param {ProjectPageQueryDTO} projectPageQueryDTO 
          * @param {*} [options] Override http request option.
@@ -701,6 +812,15 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
             return localVarFp.projectControllerReportProgress(projectProgressReportDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 查询项目下拉选项，返回项目名称、项目ID与项目代号
+         * @summary 项目下拉列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectControllerSelectList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO> {
+            return localVarFp.projectControllerSelectList(options).then((request) => request(axios, basePath));
+        },
+        /**
          * 根据项目更新信息修改项目，项目代号保持不变
          * @summary 更新项目
          * @param {ProjectUpdateDTO} projectUpdateDTO 
@@ -718,13 +838,22 @@ export const ProjectControllerApiFactory = function (configuration?: Configurati
  */
 export interface ProjectControllerApiInterface {
     /**
-     * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
-     * @summary 开拓转立项申请
+     * 将开拓项目（projectType=1）转为签约转化项目（projectType=2，即在研项目）；当前未接入新审批流，提交即直接完成转换
+     * @summary 开拓转签约转化申请
      * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     projectControllerApplyEstablished(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
+
+    /**
+     * 批量保存导入解析出的项目行；除用户初步诉求外全部必填，在研扩展字段在项目类型为2时必填，负责人与责任部门只接受ID；任一行校验不通过则整批不保存并返回全部错误
+     * @summary 项目批量保存
+     * @param {Array<ProjectBatchSaveRowDTO>} projectBatchSaveRowDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    projectControllerBatchSave(projectBatchSaveRowDTO: Array<ProjectBatchSaveRowDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListLong>;
 
     /**
      * 将项目状态置为转订单（需传转订单金额）或关闭，仅推进中的项目可关闭
@@ -736,7 +865,7 @@ export interface ProjectControllerApiInterface {
     projectControllerCloseProject(projectCloseDTO: ProjectCloseDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
 
     /**
-     * 根据项目创建信息新增项目，项目代号按项目分类的编号规则自动生成
+     * 根据项目创建信息新增项目；传入项目代号时：命中已有项目则复用该记录并转为在研（补写合同/成本字段），未命中则以该代号新建；不传代号则按编号规则自动生成
      * @summary 创建项目
      * @param {ProjectCreateDTO} projectCreateDTO 
      * @param {*} [options] Override http request option.
@@ -754,7 +883,7 @@ export interface ProjectControllerApiInterface {
     projectControllerDeleteProject(removeProcessDTO: RemoveProcessDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
 
     /**
-     * 根据项目ID查询项目详情
+     * 根据项目ID查询项目详情；在研项目额外返回合同总额、是否签署合同、交付时间、支出上限额与目标利润
      * @summary 查询项目详情
      * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
      * @param {*} [options] Override http request option.
@@ -763,16 +892,17 @@ export interface ProjectControllerApiInterface {
     projectControllerDetail(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseProjectVO>;
 
     /**
-     * 查询项目下拉选项，local 为 true 时仅返回本地项目
+     * 查询项目下拉选项，local 为 true 时仅返回本地项目；projectType 传入时按项目类型过滤（1-开拓项目，2-签约转化），不传返回全部类型
      * @summary 项目下拉列表（计划）
      * @param {boolean} [local] 
+     * @param {number} [projectType] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    projectControllerGetPlanSelect(local?: boolean, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
+    projectControllerGetPlanSelect(local?: boolean, projectType?: number, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
     /**
-     * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+     * 解析项目导入模板，按行返回驼峰字段数据（字段集与项目创建DTO一致：项目代号、名称、分类、用户、负责人、责任部门、诉求、项目类型及在研扩展字段），前端用于填充项目草稿；不落库
      * @summary 项目导入解析
      * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
      * @param {*} [options] Override http request option.
@@ -790,7 +920,7 @@ export interface ProjectControllerApiInterface {
     projectControllerListProgress(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListProjectProgressVO>;
 
     /**
-     * 按查询条件分页查询项目列表
+     * 按查询条件分页查询项目列表；项目类型传 2（签约转化）即查询在研项目列表
      * @summary 分页查询项目列表
      * @param {ProjectPageQueryDTO} projectPageQueryDTO 
      * @param {*} [options] Override http request option.
@@ -808,6 +938,14 @@ export interface ProjectControllerApiInterface {
     projectControllerReportProgress(projectProgressReportDTO: ProjectProgressReportDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseLong>;
 
     /**
+     * 查询项目下拉选项，返回项目名称、项目ID与项目代号
+     * @summary 项目下拉列表
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    projectControllerSelectList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
+
+    /**
      * 根据项目更新信息修改项目，项目代号保持不变
      * @summary 更新项目
      * @param {ProjectUpdateDTO} projectUpdateDTO 
@@ -823,14 +961,25 @@ export interface ProjectControllerApiInterface {
  */
 export class ProjectControllerApi extends BaseAPI implements ProjectControllerApiInterface {
     /**
-     * 将开拓项目（projectType=1）转为立项项目（projectType=2）；当前未接入新审批流，提交即直接完成转换
-     * @summary 开拓转立项申请
+     * 将开拓项目（projectType=1）转为签约转化项目（projectType=2，即在研项目）；当前未接入新审批流，提交即直接完成转换
+     * @summary 开拓转签约转化申请
      * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public projectControllerApplyEstablished(projectDetailRequestDTO: ProjectDetailRequestDTO, options?: RawAxiosRequestConfig) {
         return ProjectControllerApiFp(this.configuration).projectControllerApplyEstablished(projectDetailRequestDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 批量保存导入解析出的项目行；除用户初步诉求外全部必填，在研扩展字段在项目类型为2时必填，负责人与责任部门只接受ID；任一行校验不通过则整批不保存并返回全部错误
+     * @summary 项目批量保存
+     * @param {Array<ProjectBatchSaveRowDTO>} projectBatchSaveRowDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public projectControllerBatchSave(projectBatchSaveRowDTO: Array<ProjectBatchSaveRowDTO>, options?: RawAxiosRequestConfig) {
+        return ProjectControllerApiFp(this.configuration).projectControllerBatchSave(projectBatchSaveRowDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -845,7 +994,7 @@ export class ProjectControllerApi extends BaseAPI implements ProjectControllerAp
     }
 
     /**
-     * 根据项目创建信息新增项目，项目代号按项目分类的编号规则自动生成
+     * 根据项目创建信息新增项目；传入项目代号时：命中已有项目则复用该记录并转为在研（补写合同/成本字段），未命中则以该代号新建；不传代号则按编号规则自动生成
      * @summary 创建项目
      * @param {ProjectCreateDTO} projectCreateDTO 
      * @param {*} [options] Override http request option.
@@ -867,7 +1016,7 @@ export class ProjectControllerApi extends BaseAPI implements ProjectControllerAp
     }
 
     /**
-     * 根据项目ID查询项目详情
+     * 根据项目ID查询项目详情；在研项目额外返回合同总额、是否签署合同、交付时间、支出上限额与目标利润
      * @summary 查询项目详情
      * @param {ProjectDetailRequestDTO} projectDetailRequestDTO 
      * @param {*} [options] Override http request option.
@@ -878,18 +1027,19 @@ export class ProjectControllerApi extends BaseAPI implements ProjectControllerAp
     }
 
     /**
-     * 查询项目下拉选项，local 为 true 时仅返回本地项目
+     * 查询项目下拉选项，local 为 true 时仅返回本地项目；projectType 传入时按项目类型过滤（1-开拓项目，2-签约转化），不传返回全部类型
      * @summary 项目下拉列表（计划）
      * @param {boolean} [local] 
+     * @param {number} [projectType] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public projectControllerGetPlanSelect(local?: boolean, options?: RawAxiosRequestConfig) {
-        return ProjectControllerApiFp(this.configuration).projectControllerGetPlanSelect(local, options).then((request) => request(this.axios, this.basePath));
+    public projectControllerGetPlanSelect(local?: boolean, projectType?: number, options?: RawAxiosRequestConfig) {
+        return ProjectControllerApiFp(this.configuration).projectControllerGetPlanSelect(local, projectType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 解析项目导入模板，按行返回驼峰字段数据，前端用于填充项目草稿；不落库
+     * 解析项目导入模板，按行返回驼峰字段数据（字段集与项目创建DTO一致：项目代号、名称、分类、用户、负责人、责任部门、诉求、项目类型及在研扩展字段），前端用于填充项目草稿；不落库
      * @summary 项目导入解析
      * @param {ProjectControllerImportProjectsRequest} [projectControllerImportProjectsRequest] 
      * @param {*} [options] Override http request option.
@@ -911,7 +1061,7 @@ export class ProjectControllerApi extends BaseAPI implements ProjectControllerAp
     }
 
     /**
-     * 按查询条件分页查询项目列表
+     * 按查询条件分页查询项目列表；项目类型传 2（签约转化）即查询在研项目列表
      * @summary 分页查询项目列表
      * @param {ProjectPageQueryDTO} projectPageQueryDTO 
      * @param {*} [options] Override http request option.
@@ -930,6 +1080,16 @@ export class ProjectControllerApi extends BaseAPI implements ProjectControllerAp
      */
     public projectControllerReportProgress(projectProgressReportDTO: ProjectProgressReportDTO, options?: RawAxiosRequestConfig) {
         return ProjectControllerApiFp(this.configuration).projectControllerReportProgress(projectProgressReportDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 查询项目下拉选项，返回项目名称、项目ID与项目代号
+     * @summary 项目下拉列表
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public projectControllerSelectList(options?: RawAxiosRequestConfig) {
+        return ProjectControllerApiFp(this.configuration).projectControllerSelectList(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

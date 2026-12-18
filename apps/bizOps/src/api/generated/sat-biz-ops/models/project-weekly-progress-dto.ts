@@ -15,24 +15,24 @@
 
 
 /**
- * 项目附件明细
+ * 项目周进展DTO
  */
-export interface AttachmentVO {
+export interface ProjectWeeklyProgressDTO {
     /**
-     * 附件ID
+     * 周期起始日（含），非必填；不传则按截止日往前6天推算
      */
-    'id'?: string;
+    'periodStartDate'?: string;
     /**
-     * 文件名
+     * 周期截止日（含），必填
      */
-    'fileName'?: string;
+    'periodEndDate': string;
     /**
-     * 文件访问地址
+     * 周进展内容，最长2000字；为空则不落库
      */
-    'fileUrl'?: string;
+    'content'?: string;
     /**
-     * 文件大小（字节）
+     * 原始列名，仅导入解析回显用
      */
-    'fileSize'?: string;
+    'headerText'?: string;
 }
 
