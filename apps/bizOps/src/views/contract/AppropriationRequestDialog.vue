@@ -136,55 +136,61 @@
         :model="form"
         :rules="rules"
         label-width="120px"
-        label-position="right"
+        label-position="left"
       >
-        <FormItem label="拨款金额" prop="appropriationAmount">
-          <InputNumber
-            v-model="form.appropriationAmount"
-            :min="0"
-            :precision="6"
-            placeholder="请输入本次拨款金额"
-            style="width: 100%"
+        <div class="form-grid">
+          <FormItem label="拨款金额" prop="appropriationAmount">
+            <InputNumber
+              v-model="form.appropriationAmount"
+              :min="0"
+              :precision="6"
+              placeholder="请输入本次拨款金额"
+              style="width: 100%"
+            >
+              <template #prefix>
+                <span>￥</span>
+              </template>
+              <template #suffix>万</template>
+            </InputNumber>
+          </FormItem>
+          <FormItem label="发票类型" prop="invoiceType">
+            <SelectV2
+              v-model="form.invoiceType"
+              :options="invoiceTypeOptions"
+              placeholder="请选择发票类型"
+              clearable
+              filterable
+              style="width: 100%"
+              @change="handleInvoiceTypeChange"
+            />
+          </FormItem>
+          <FormItem label="税率" prop="taxRate">
+            <InputNumber
+              v-model="form.taxRate"
+              :min="0"
+              :max="100"
+              :precision="2"
+              placeholder="请输入税率"
+              style="width: 100%"
+            >
+              <template #suffix>%</template>
+            </InputNumber>
+          </FormItem>
+          <FormItem
+            label="拨款描述"
+            prop="appropriationDescription"
+            class="form-grid__full"
           >
-            <template #prefix>
-              <span>￥</span>
-            </template>
-            <template #suffix>万</template>
-          </InputNumber>
-        </FormItem>
-        <FormItem label="发票类型" prop="invoiceType">
-          <SelectV2
-            v-model="form.invoiceType"
-            :options="invoiceTypeOptions"
-            placeholder="请选择发票类型"
-            clearable
-            filterable
-            style="width: 100%"
-            @change="handleInvoiceTypeChange"
-          />
-        </FormItem>
-        <FormItem label="税率" prop="taxRate">
-          <InputNumber
-            v-model="form.taxRate"
-            :min="0"
-            :max="100"
-            :precision="2"
-            placeholder="请输入税率"
-            style="width: 100%"
-          >
-            <template #suffix>%</template>
-          </InputNumber>
-        </FormItem>
-        <FormItem label="拨款描述" prop="appropriationDescription">
-          <Input
-            v-model="form.appropriationDescription"
-            type="textarea"
-            :rows="3"
-            placeholder="选填，最多1000字"
-            maxlength="1000"
-            show-word-limit
-          />
-        </FormItem>
+            <Input
+              v-model="form.appropriationDescription"
+              type="textarea"
+              :rows="3"
+              placeholder="选填，最多1000字"
+              maxlength="1000"
+              show-word-limit
+            />
+          </FormItem>
+        </div>
       </Form>
     </div>
     <template #footer>
@@ -507,6 +513,10 @@ watch(
 </script>
 
 <style scoped lang="scss">
+@use '../../styles/formGrid.scss';
+
+@use '../../styles/formLabelAlign.scss';
+
 .receipt-dialog {
   display: flex;
   flex-direction: column;

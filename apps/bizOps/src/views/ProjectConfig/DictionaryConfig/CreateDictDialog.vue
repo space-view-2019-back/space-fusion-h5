@@ -15,8 +15,8 @@
         label-width="88px"
         label-position="left"
       >
-        <div class="form-row">
-          <FormItem class="form-col" label="字典名称" prop="name">
+        <div class="form-grid">
+          <FormItem label="字典名称" prop="name">
             <Input
               v-model="form.name"
               clearable
@@ -25,7 +25,7 @@
               :disabled="mode === 'edit'"
             />
           </FormItem>
-          <FormItem class="form-col" label="显示标签" prop="label">
+          <FormItem label="显示标签" prop="label">
             <Input
               v-model="form.label"
               clearable
@@ -34,113 +34,117 @@
               :disabled="mode === 'edit'"
             />
           </FormItem>
-        </div>
 
-        <FormItem label="值类型" prop="type">
-          <div
-            class="type-tabs"
-            :class="{ 'type-tabs--readonly': mode === 'edit' }"
-          >
-            <button
-              v-for="item in typeCards"
-              :key="item.value"
-              type="button"
-              class="type-tab"
-              :class="{ active: form.type === item.value }"
-              :disabled="mode === 'edit'"
-              @click="handleTypeChange(item.value)"
+          <FormItem label="值类型" prop="type" class="form-grid__full">
+            <div
+              class="type-tabs"
+              :class="{ 'type-tabs--readonly': mode === 'edit' }"
             >
-              {{ item.label }}
-            </button>
-          </div>
-        </FormItem>
+              <button
+                v-for="item in typeCards"
+                :key="item.value"
+                type="button"
+                class="type-tab"
+                :class="{ active: form.type === item.value }"
+                :disabled="mode === 'edit'"
+                @click="handleTypeChange(item.value)"
+              >
+                {{ item.label }}
+              </button>
+            </div>
+          </FormItem>
 
-        <FormItem :label="valueFieldLabel" prop="value">
-          <!-- 文本类型 -->
-          <template v-if="form.type === CustomDictTypeEnum.TXT">
-            <Input
-              v-model="form.value"
-              type="textarea"
-              :rows="4"
-              clearable
-              placeholder="请输入文本值"
-            />
-          </template>
+          <FormItem
+            :label="valueFieldLabel"
+            prop="value"
+            class="form-grid__full"
+          >
+            <!-- 文本类型 -->
+            <template v-if="form.type === CustomDictTypeEnum.TXT">
+              <Input
+                v-model="form.value"
+                type="textarea"
+                :rows="4"
+                clearable
+                placeholder="请输入文本值"
+              />
+            </template>
 
-          <!-- 下拉列表：可视化选项编辑 -->
-          <template v-else-if="form.type === CustomDictTypeEnum.SELECT">
-            <div class="editor-panel">
-              <div class="editor-panel__head">
-                <span class="editor-panel__title">选项列表</span>
-                <span class="editor-panel__hint">
-                  拖拽左侧手柄调整顺序，保存时自动转为 JSON
-                </span>
-              </div>
-              <div class="editor-rows">
-                <div class="editor-row editor-row--header">
-                  <span class="col-drag"></span>
-                  <span class="col-index">#</span>
-                  <span class="col-main">显示文案 (label)</span>
-                  <span class="col-main">实际值 (value)</span>
-                  <span class="col-action"></span>
+            <!-- 下拉列表：可视化选项编辑 -->
+            <template v-else-if="form.type === CustomDictTypeEnum.SELECT">
+              <div class="editor-panel">
+                <div class="editor-panel__head">
+                  <span class="editor-panel__title">选项列表</span>
+                  <span class="editor-panel__hint">
+                    拖拽左侧手柄调整顺序，保存时自动转为 JSON
+                  </span>
                 </div>
-                <div ref="selectRowsRef" class="editor-rows__body">
-                  <div
-                    v-for="(opt, index) in selectOptions"
-                    :key="opt.uid"
-                    class="editor-row"
-                  >
-                    <span class="col-drag drag-handle" title="拖拽排序">
-                      <el-icon><Rank /></el-icon>
-                    </span>
-                    <span class="col-index">{{ index + 1 }}</span>
-                    <Input
-                      v-model="opt.label"
-                      clearable
-                      placeholder="如：名称"
-                      @input="syncSelectValue"
-                    />
-                    <Input
-                      v-model="opt.value"
-                      clearable
-                      placeholder="如：name"
-                      @input="syncSelectValue"
-                    />
-                    <Button
-                      type="danger"
-                      link
-                      :icon="Delete"
-                      :disabled="selectOptions.length <= 1"
-                      @click="removeSelectOption(index)"
-                    />
+                <div class="editor-rows">
+                  <div class="editor-row editor-row--header">
+                    <span class="col-drag"></span>
+                    <span class="col-index">#</span>
+                    <span class="col-main">显示文案 (label)</span>
+                    <span class="col-main">实际值 (value)</span>
+                    <span class="col-action"></span>
+                  </div>
+                  <div ref="selectRowsRef" class="editor-rows__body">
+                    <div
+                      v-for="(opt, index) in selectOptions"
+                      :key="opt.uid"
+                      class="editor-row"
+                    >
+                      <span class="col-drag drag-handle" title="拖拽排序">
+                        <el-icon><Rank /></el-icon>
+                      </span>
+                      <span class="col-index">{{ index + 1 }}</span>
+                      <Input
+                        v-model="opt.label"
+                        clearable
+                        placeholder="如：名称"
+                        @input="syncSelectValue"
+                      />
+                      <Input
+                        v-model="opt.value"
+                        clearable
+                        placeholder="如：name"
+                        @input="syncSelectValue"
+                      />
+                      <Button
+                        type="danger"
+                        link
+                        :icon="Delete"
+                        :disabled="selectOptions.length <= 1"
+                        @click="removeSelectOption(index)"
+                      />
+                    </div>
                   </div>
                 </div>
+                <Button
+                  class="editor-panel__add"
+                  type="primary"
+                  link
+                  :icon="Plus"
+                  @click="addSelectOption"
+                >
+                  添加选项
+                </Button>
               </div>
-              <Button
-                class="editor-panel__add"
-                type="primary"
-                link
-                :icon="Plus"
-                @click="addSelectOption"
-              >
-                添加选项
-              </Button>
-            </div>
-          </template>
+            </template>
 
-          <!-- 对象类：轻量 JSON 代码编辑器 -->
-          <template v-else>
-            <JsonCodeEditor ref="jsonEditorRef" v-model="form.value" />
-          </template>
+            <!-- 对象类：轻量 JSON 代码编辑器 -->
+            <template v-else>
+              <JsonCodeEditor ref="jsonEditorRef" v-model="form.value" />
+            </template>
 
-          <!-- <div
+            <!-- <div
             v-if="form.type === CustomDictTypeEnum.SELECT && form.value"
             class="value-preview"
           >
             <div class="value-preview__label">将提交的值</div>
             <pre class="value-preview__code">{{ form.value }}</pre>
           </div> -->
-        </FormItem>
+          </FormItem>
+        </div>
       </Form>
     </div>
 
@@ -488,18 +492,12 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../../styles/formGrid.scss';
+
+@use '../../../styles/formLabelAlign.scss';
+
 .form-container {
   padding: 4px 4px 0;
-}
-
-.form-row {
-  display: flex;
-  gap: 16px;
-}
-
-.form-col {
-  flex: 1;
-  min-width: 0;
 }
 
 .type-tabs {

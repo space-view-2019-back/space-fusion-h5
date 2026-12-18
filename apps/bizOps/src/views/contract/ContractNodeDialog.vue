@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="dialogVisible"
     :title="getTitle"
-    width="600px"
+    width="880px"
     :destroy-on-close="true"
     :close-on-click-modal="false"
   >
@@ -12,82 +12,84 @@
         :model="form"
         :rules="rules"
         label-width="160px"
-        label-position="right"
+        label-position="left"
       >
-        <!-- 节点选择 (仅当 systemNode 为 true 时显示) -->
-        <FormItem label="节点选择" prop="nodeId" v-if="systemNode">
-          <SelectV2
-            v-model="form.nodeId"
-            placeholder="请选择节点"
-            clearable
-            filterable
-            style="width: 100%"
-            :options="planCascader"
-            :teleported="true"
-            @change="handlePlanChange"
-          />
-        </FormItem>
+        <div class="form-grid">
+          <!-- 节点选择 (仅当 systemNode 为 true 时显示) -->
+          <FormItem label="节点选择" prop="nodeId" v-if="systemNode">
+            <SelectV2
+              v-model="form.nodeId"
+              placeholder="请选择节点"
+              clearable
+              filterable
+              style="width: 100%"
+              :options="planCascader"
+              :teleported="true"
+              @change="handlePlanChange"
+            />
+          </FormItem>
 
-        <!-- 节点名称 -->
-        <FormItem label="节点名称" prop="nodeName">
-          <Input
-            v-model="form.nodeName"
-            placeholder="请输入节点名称"
-            clearable
-            maxlength="100"
-          />
-        </FormItem>
+          <!-- 节点名称 -->
+          <FormItem label="节点名称" prop="nodeName">
+            <Input
+              v-model="form.nodeName"
+              placeholder="请输入节点名称"
+              clearable
+              maxlength="100"
+            />
+          </FormItem>
 
-        <!-- 计划时间 -->
-        <FormItem label="计划时间" prop="plannedDate">
-          <DatePicker
-            v-model="form.plannedDate"
-            type="date"
-            placeholder="请选择计划时间"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </FormItem>
+          <!-- 计划时间 -->
+          <FormItem label="计划时间" prop="plannedDate">
+            <DatePicker
+              v-model="form.plannedDate"
+              type="date"
+              placeholder="请选择计划时间"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              style="width: 100%"
+            />
+          </FormItem>
 
-        <!-- 节点含税金额 -->
-        <FormItem label="节点含税金额" prop="taxNodeAmount">
-          <InputNumber
-            v-model="form.taxNodeAmount"
-            :min="0"
-            :precision="6"
-            style="width: 100%"
-            placeholder="请输入节点含税金额"
-          >
-            <template #suffix>万</template>
-          </InputNumber>
-        </FormItem>
+          <!-- 节点含税金额 -->
+          <FormItem label="节点含税金额" prop="taxNodeAmount">
+            <InputNumber
+              v-model="form.taxNodeAmount"
+              :min="0"
+              :precision="6"
+              style="width: 100%"
+              placeholder="请输入节点含税金额"
+            >
+              <template #suffix>万</template>
+            </InputNumber>
+          </FormItem>
 
-        <!-- 实际完成日期 -->
-        <FormItem label="实际完成日期" prop="actualCompletionDate">
-          <DatePicker
-            v-model="form.actualCompletionDate"
-            type="date"
-            placeholder="请选择实际完成日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
+          <!-- 实际完成日期 -->
+          <FormItem label="实际完成日期" prop="actualCompletionDate">
+            <DatePicker
+              v-model="form.actualCompletionDate"
+              type="date"
+              placeholder="请选择实际完成日期"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              style="width: 100%"
+            />
+          </FormItem>
+          <CustomFormItem
+            v-model="form.confirmUserId"
+            showType="search"
+            form-type="userSelectSearch"
+            :label="nodeConfirmUserLabel"
+            label-width="160px"
+            inputFullWidth
+            required
+            :userDialogTitle="nodeConfirmUserLabel"
+            prop="confirmUserId"
+            :options="userStore.userList"
+            :userNicknameMap="userStore.idNicknameMap"
+            @update:model-value="handleConfirmUserChange"
           />
-        </FormItem>
-        <CustomFormItem
-          v-model="form.confirmUserId"
-          showType="search"
-          form-type="userSelectSearch"
-          :label="nodeConfirmUserLabel"
-          label-width="160px"
-          inputFullWidth
-          required
-          :userDialogTitle="nodeConfirmUserLabel"
-          prop="confirmUserId"
-          :options="userStore.userList"
-          :userNicknameMap="userStore.idNicknameMap"
-          @update:model-value="handleConfirmUserChange"
-        />
+        </div>
       </Form>
     </div>
 
@@ -408,6 +410,10 @@ const handleConfirm = async () => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/formGrid.scss';
+
+@use '../../styles/formLabelAlign.scss';
+
 .dialog-body {
   padding: 20px 0;
 }

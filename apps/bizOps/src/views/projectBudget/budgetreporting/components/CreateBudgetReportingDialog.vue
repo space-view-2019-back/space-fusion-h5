@@ -16,63 +16,56 @@
           </p>
         </div>
         <Form
-          class="budget-meta__form"
           :model="form"
           ref="ruleFormRef"
           :rules="rules"
           :label-width="120"
           label-position="left"
         >
-          <FormItem label="计划名称" prop="schemeName" class="budget-meta__item">
-            <Input
-              :disabled="mode === 'view'"
-              v-model="form.schemeName"
-              placeholder="请输入计划名称"
-              clearable
-              maxlength="100"
-            />
-          </FormItem>
-          <FormItem
-            label="预算模板"
-            prop="budgetTemplateId"
-            class="budget-meta__item"
-          >
-            <SelectV2
-              v-model="form.budgetTemplateId"
-              :disabled="mode === 'view' || mode === 'edit'"
-              :options="templateOptionsWithFallback"
-              placeholder="请选择预算模板"
-              clearable
-              filterable
-              style="width: 100%"
-            />
-          </FormItem>
-          <FormItem
-            label="所属项目"
-            prop="projectId"
-            class="budget-meta__item"
-          >
-            <SelectV2
-              :disabled="mode === 'view' || mode === 'edit'"
-              v-model="form.projectId"
-              placeholder="请选择项目"
-              clearable
-              filterable
-              style="width: 100%"
-              :options="projectList"
-            />
-          </FormItem>
-          <FormItem label="预算年度" prop="budgetYear" class="budget-meta__item">
-            <InputNumber
-              v-model="form.budgetYear"
-              :disabled="mode === 'view' || mode === 'edit'"
-              :min="2000"
-              :max="2100"
-              :controls="true"
-              placeholder="请选择预算年度"
-              style="width: 100%"
-            />
-          </FormItem>
+          <div class="form-grid">
+            <FormItem label="计划名称" prop="schemeName">
+              <Input
+                :disabled="mode === 'view'"
+                v-model="form.schemeName"
+                placeholder="请输入计划名称"
+                clearable
+                maxlength="100"
+              />
+            </FormItem>
+            <FormItem label="预算模板" prop="budgetTemplateId">
+              <SelectV2
+                v-model="form.budgetTemplateId"
+                :disabled="mode === 'view' || mode === 'edit'"
+                :options="templateOptionsWithFallback"
+                placeholder="请选择预算模板"
+                clearable
+                filterable
+                style="width: 100%"
+              />
+            </FormItem>
+            <FormItem label="所属项目" prop="projectId">
+              <SelectV2
+                :disabled="mode === 'view' || mode === 'edit'"
+                v-model="form.projectId"
+                placeholder="请选择项目"
+                clearable
+                filterable
+                style="width: 100%"
+                :options="projectList"
+              />
+            </FormItem>
+            <FormItem label="预算年度" prop="budgetYear">
+              <InputNumber
+                v-model="form.budgetYear"
+                :disabled="mode === 'view' || mode === 'edit'"
+                :min="2000"
+                :max="2100"
+                :controls="true"
+                placeholder="请选择预算年度"
+                style="width: 100%"
+              />
+            </FormItem>
+          </div>
         </Form>
       </section>
 
@@ -229,6 +222,8 @@ const getTitle = computed(() => {
       return '编辑预算计划'
     case 'view':
       return '查看预算计划'
+    default:
+      return '预算计划'
   }
 })
 
@@ -445,6 +440,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../../../styles/formGrid.scss';
+
+@use '../../../../styles/formLabelAlign.scss';
+
 .dialog-body {
   display: flex;
   flex-direction: column;
@@ -481,17 +480,6 @@ onBeforeUnmount(() => {
   margin: 0;
   color: var(--text-placeholder);
   font-size: 12px;
-}
-
-.budget-meta__form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-}
-
-.budget-meta__item {
-  width: 360px;
-  margin-bottom: 12px;
 }
 
 .budget-table-section {

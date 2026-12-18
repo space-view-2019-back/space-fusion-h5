@@ -1,0 +1,33 @@
+/**
+ * 表单标签左对齐：必填星号占固定宽度，非必填项预留同样宽度，
+ * 标签文字左边缘一致，控件的位置与宽度不受影响。
+ */
+:deep(.el-form-item__label) {
+  font-weight: 500;
+}
+
+:deep(
+    .el-form-item.is-required:not(.is-no-asterisk).asterisk-left
+      > .el-form-item__label-wrap
+      > .el-form-item__label::before
+  ),
+:deep(
+    .el-form-item.is-required:not(.is-no-asterisk).asterisk-left
+      > .el-form-item__label::before
+  ) {
+  display: inline-block;
+  width: 10px;
+  margin-right: 0;
+}
+
+:deep(
+    .el-form-item:not(.is-required)
+      > .el-form-item__label-wrap
+      > .el-form-item__label::before
+  ),
+:deep(.el-form-item:not(.is-required) > .el-form-item__label::before) {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  margin-right: 0;
+}

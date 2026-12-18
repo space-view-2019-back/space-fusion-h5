@@ -14,7 +14,7 @@
         :label-width="140"
         label-position="left"
       >
-        <FormItem label="计划名称" prop="schemeName" class="!w-[480px]">
+        <FormItem label="计划名称" prop="schemeName">
           <Input
             v-model="form.schemeName"
             placeholder="请输入计划名称"
@@ -593,6 +593,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/formLabelAlign.scss';
 .dialog-body {
   .form-row {
     display: flex;

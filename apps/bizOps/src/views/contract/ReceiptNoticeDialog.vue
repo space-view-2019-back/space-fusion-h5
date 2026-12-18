@@ -124,51 +124,57 @@
         :model="form"
         :rules="rules"
         label-width="120px"
-        label-position="right"
+        label-position="left"
       >
-        <FormItem label="到款金额" prop="receiptAmount">
-          <InputNumber
-            v-model="form.receiptAmount"
-            :min="0"
-            :precision="6"
-            placeholder="请输入到款金额"
-            style="width: 100%"
+        <div class="form-grid">
+          <FormItem label="到款金额" prop="receiptAmount">
+            <InputNumber
+              v-model="form.receiptAmount"
+              :min="0"
+              :precision="6"
+              placeholder="请输入到款金额"
+              style="width: 100%"
+            >
+              <template #prefix>
+                <span>￥</span>
+              </template>
+              <template #suffix>万</template>
+            </InputNumber>
+          </FormItem>
+          <FormItem label="到款日期" prop="receiptDate">
+            <DatePicker
+              v-model="form.receiptDate"
+              type="date"
+              placeholder="请选择到款日期"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              style="width: 100%"
+              clearable
+            />
+          </FormItem>
+          <FormItem label="付款单位" prop="payerUnit">
+            <Input
+              v-model="form.payerUnit"
+              placeholder="请输入付款单位"
+              maxlength="200"
+              clearable
+            />
+          </FormItem>
+          <FormItem
+            label="到款描述"
+            prop="receiptDescription"
+            class="form-grid__full"
           >
-            <template #prefix>
-              <span>￥</span>
-            </template>
-            <template #suffix>万</template>
-          </InputNumber>
-        </FormItem>
-        <FormItem label="到款日期" prop="receiptDate">
-          <DatePicker
-            v-model="form.receiptDate"
-            type="date"
-            placeholder="请选择到款日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-            clearable
-          />
-        </FormItem>
-        <FormItem label="付款单位" prop="payerUnit">
-          <Input
-            v-model="form.payerUnit"
-            placeholder="请输入付款单位"
-            maxlength="200"
-            clearable
-          />
-        </FormItem>
-        <FormItem label="到款描述" prop="receiptDescription">
-          <Input
-            v-model="form.receiptDescription"
-            type="textarea"
-            :rows="3"
-            placeholder="选填，最多1000字"
-            maxlength="1000"
-            show-word-limit
-          />
-        </FormItem>
+            <Input
+              v-model="form.receiptDescription"
+              type="textarea"
+              :rows="3"
+              placeholder="选填，最多1000字"
+              maxlength="1000"
+              show-word-limit
+            />
+          </FormItem>
+        </div>
       </Form>
     </div>
     <template #footer>
@@ -435,6 +441,10 @@ watch(
 </script>
 
 <style scoped lang="scss">
+@use '../../styles/formGrid.scss';
+
+@use '../../styles/formLabelAlign.scss';
+
 .receipt-dialog {
   display: flex;
   flex-direction: column;

@@ -43,27 +43,48 @@
             />
           </FormItem>
 
-          <FormItem label="项目负责人" prop="projectLeaderId">
+          <FormItem label="项目代号" prop="projectNumber">
+            <Input
+              v-model="form.projectNumber"
+              placeholder="保存时自动生成"
+              disabled
+            />
+          </FormItem>
+
+          <FormItem label="责任人" prop="projectLeaderId">
             <UserSelectSearch
               v-model="form.projectLeaderId"
               :options="userStore.userList"
               :inputFull="true"
-              userDialogTitle="项目负责人"
+              userDialogTitle="责任人"
               :Base="{ userNicknameMap: userStore.idNicknameMap }"
               :disabled="mode === 'view'"
-              @update:model-value="handleProjectLeaderIdUpdate"
+              @update:model-value="handleOwnerChange"
             />
           </FormItem>
 
           <FormItem label="责任部门" prop="responsibleDeptId">
             <SelectV2
               v-model="form.responsibleDeptId"
-              placeholder="请选择责任部门"
+              placeholder="选择责任人后自动带出"
               clearable
               filterable
-              :options="deptOptions"
+              disabled
+              :options="projectDeptOptions"
             />
           </FormItem>
+
+          <FormItem label="创建日期" prop="createdAt">
+            <el-date-picker
+              v-model="form.createdAt"
+              type="date"
+              placeholder="不填则取填写时间"
+              value-format="YYYY-MM-DD"
+              style="width: 100%"
+            />
+          </FormItem>
+
+          <div class="form-grid__blank"></div>
 
           <FormItem
             label="用户初步诉求"
@@ -127,7 +148,10 @@ import {
   ProjectFormData,
   updateProjectApi,
 } from '@bizOps/api/project'
-import { PROJECT_CATEGORY_OPTIONS } from '@bizOps/constants/projectEnums'
+import {
+  PROJECT_CATEGORY_OPTIONS,
+  PROJECT_TYPE_CODE,
+} from '@bizOps/constants/projectEnums'
 import { useUserStore } from '@common/store'
 import { cloneDeep } from 'lodash-es'
 
@@ -153,12 +177,14 @@ import {
 } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
+import { generateProjectNumber } from '@/utils/projectNumber'
 
+import { useProjectDeptOptions } from './utils/deptOptions'
 import {
   batchDeleteLocalProjectDraft,
   saveLocalProjectDraft,
 } from './utils/projectDraftStorage'
-import { useDeptOptions } from './utils/deptOptions'
+import { useProjectMenu } from './utils/useProjectMenu'
 
 const mode = ref<'create' | 'edit' | 'view'>('create')
 const draftLoading = ref(false)
@@ -166,8 +192,20 @@ const currentDraftId = ref<string>()
 
 const userStore = useUserStore()
 
-/** 责任部门下拉选项（部门树扁平化） */
-const { deptOptions } = useDeptOptions()
+/** 当前日期（YYYY-MM-DD） */
+const today = () => {
+  const date = new Date()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+/** 责任部门下拉选项与「责任人 → 责任部门」反查 */
+const { projectDeptOptions, getDeptIdByUser } = useProjectDeptOptions()
+
+const projectMenu = useProjectMenu()
+const defaultProjectType = () =>
+  projectMenu.value?.projectType ?? PROJECT_TYPE_CODE.EXPLORE
 
 /** 枚举下拉选项（后端固定枚举） */
 const projectCategoryOptions = computed(() => PROJECT_CATEGORY_OPTIONS)
@@ -175,7 +213,7 @@ const projectCategoryOptions = computed(() => PROJECT_CATEGORY_OPTIONS)
 const getTitle = computed(() => {
   switch (mode.value) {
     case 'create':
-      return '创建项目'
+      return '项目创建'
     case 'edit':
       return '编辑项目'
     case 'view':
@@ -223,7 +261,7 @@ const rules = reactive<FormRules>({
   projectLeaderId: [
     {
       required: true,
-      message: '项目负责人不能为空',
+      message: '责任人不能为空',
       trigger: ['blur', 'change'],
     },
   ],
@@ -245,20 +283,31 @@ const rules = reactive<FormRules>({
 
 const baseForm: ProjectFormData = {
   projectName: '',
-  // 新建默认开拓项目，后续通过「转立项」流转为立项项目
-  projectType: 1,
+  projectType: PROJECT_TYPE_CODE.EXPLORE,
   projectCategory: undefined as unknown as number,
   userName: '',
+  projectNumber: generateProjectNumber(),
   projectLeaderId: '',
   responsibleDeptId: '',
+  createdAt: today(),
   userInitialDemand: '',
 }
 
 const form = ref<ProjectFormData>(cloneDeep(baseForm))
 
-const handleProjectLeaderIdUpdate = () => {
+/** 新建时的空表单：项目代号自动生成，创建日期默认填写当天 */
+const createEmptyForm = (): ProjectFormData => ({
+  ...cloneDeep(baseForm),
+  projectNumber: generateProjectNumber(),
+  createdAt: today(),
+})
+
+/** 选择责任人后带出其所属部门 */
+const handleOwnerChange = () => {
+  form.value.responsibleDeptId = getDeptIdByUser(form.value.projectLeaderId)
   setTimeout(() => {
     ruleFormRef.value?.validateField('projectLeaderId')
+    ruleFormRef.value?.validateField('responsibleDeptId')
   }, 100)
 }
 
@@ -270,10 +319,11 @@ const buildSubmitPayload = () => {
   return {
     projectName: (payload.projectName || '').trim(),
     projectCategory: Number(payload.projectCategory),
-    projectType: Number(payload.projectType) || 1,
+    projectType: Number(payload.projectType) || PROJECT_TYPE_CODE.EXPLORE,
     userName: (payload.userName || '').trim(),
     projectLeaderId: payload.projectLeaderId,
     responsibleDeptId: String(payload.responsibleDeptId || ''),
+    createdAt: payload.createdAt || '',
     userInitialDemand: (payload.userInitialDemand || '').trim(),
   }
 }
@@ -341,7 +391,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
           }
         }
         ElMessage.success(mode.value === 'create' ? '创建成功' : '保存成功')
-        form.value = cloneDeep(baseForm)
+        form.value = createEmptyForm()
         dialogFormVisible.value = false
         mode.value === 'create'
           ? eventbus.$emit('searchProject')
@@ -381,7 +431,8 @@ onMounted(() => {
           currentDraftId.value = data.draftId
         }
       } else {
-        form.value = cloneDeep(baseForm)
+        form.value = createEmptyForm()
+        form.value.projectType = defaultProjectType()
       }
     } else if (data.row?.id) {
       try {
@@ -412,28 +463,9 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
-.dialog-body {
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
+@use '../../styles/formGrid.scss';
 
-    :deep(.el-form-item) {
-      margin-bottom: 20px;
-    }
-
-    /* 控件撑满各自栅格列，避免出现宽度参差 */
-    :deep(.el-form-item__content > *) {
-      flex: 1;
-      min-width: 0;
-    }
-  }
-
-  /* 跨整行的表单项 */
-  .form-grid__full {
-    grid-column: 1 / -1;
-  }
-}
+@use '../../styles/formLabelAlign.scss';
 
 .dialog-footer {
   display: flex;
@@ -457,9 +489,5 @@ onBeforeUnmount(() => {
   max-height: calc(80vh - 140px);
   overflow-y: auto;
   padding: 16px 20px;
-}
-
-:deep(.el-form-item__label) {
-  font-weight: 500;
 }
 </style>

@@ -11,6 +11,7 @@ import { RouteRecordRaw, RouteVO } from 'vue-router'
 
 import { defineStore } from 'pinia'
 
+import { PROJECT_MENU_VIEW } from '@/constants/projectMenu'
 import router, { constantRoutes } from '@/router'
 import { store, useAppStore } from '@/store'
 
@@ -82,10 +83,14 @@ export const usePermissionStore = defineStore('permission', () => {
     }
     const independentRoutes: RouteRecordRaw[] = []
     menuData.forEach((menuItem) => {
+      const viewPath = PROJECT_MENU_VIEW[menuItem.name] ?? menuItem.component
+      const component =
+        modules[`../../views/${viewPath}.vue`] ??
+        modules[`../../views/error-page/404.vue`]
       const route: RouteRecordRaw = {
         path: menuItem.path!,
         name: menuItem.name,
-        component: modules[`../../views/${menuItem.component}.vue`],
+        component,
         meta: {
           id: menuItem.id,
           buttons: menuItem.buttons,

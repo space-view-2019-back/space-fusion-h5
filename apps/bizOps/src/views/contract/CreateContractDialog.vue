@@ -1413,6 +1413,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/formLabelAlign.scss';
+
 :deep(.el-dialog) {
   margin-top: 10vh;
 }

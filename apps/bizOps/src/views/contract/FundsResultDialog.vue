@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="dialogVisible"
     title="拨款结果填写"
-    width="600px"
+    width="880px"
     :destroy-on-close="true"
   >
     <div class="dialog-body">
@@ -11,34 +11,36 @@
         :model="form"
         :rules="rules"
         label-width="180px"
-        label-position="right"
+        label-position="left"
       >
-        <FormItem label="确认节点金额（含税）" prop="taxValidNodeAmount">
-          <InputNumber
-            v-model="form.taxValidNodeAmount"
-            :min="0"
-            :precision="6"
-            placeholder="请输入有效节点含税金额"
-            style="width: 100%"
-          >
-            <template #prefix>
-              <span>￥</span>
-            </template>
-            <template #suffix>万</template>
-          </InputNumber>
-        </FormItem>
+        <div class="form-grid">
+          <FormItem label="确认节点金额（含税）" prop="taxValidNodeAmount">
+            <InputNumber
+              v-model="form.taxValidNodeAmount"
+              :min="0"
+              :precision="6"
+              placeholder="请输入有效节点含税金额"
+              style="width: 100%"
+            >
+              <template #prefix>
+                <span>￥</span>
+              </template>
+              <template #suffix>万</template>
+            </InputNumber>
+          </FormItem>
 
-        <FormItem label="节点收/支时间" prop="paymentDate">
-          <DatePicker
-            v-model="form.paymentDate"
-            type="date"
-            placeholder="请选择节点收/支时间"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-            clearable
-          />
-        </FormItem>
+          <FormItem label="节点收/支时间" prop="paymentDate">
+            <DatePicker
+              v-model="form.paymentDate"
+              type="date"
+              placeholder="请选择节点收/支时间"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              style="width: 100%"
+              clearable
+            />
+          </FormItem>
+        </div>
       </Form>
     </div>
 
@@ -171,6 +173,10 @@ const handleConfirm = async () => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/formGrid.scss';
+
+@use '../../styles/formLabelAlign.scss';
+
 .dialog-body {
   padding: 20px 0;
 }

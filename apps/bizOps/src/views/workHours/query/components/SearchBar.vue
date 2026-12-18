@@ -1,24 +1,14 @@
 <template>
   <div class="page-card filters">
-    <div class="head">
-      <div class="head-main">
-        <span class="accent"></span>
-        <div>
-          <h2 class="title">工时查询</h2>
-          <p class="desc">
-            按工时上报时间、项目与部门检索工时明细
-            <template v-if="summaryText">· {{ summaryText }}</template>
-          </p>
-        </div>
-      </div>
-      <div class="actions">
+    <PageHead title="工时查询" :desc="headDesc">
+      <template #actions>
         <el-button @click="handleDownloadTemplate">
           <el-icon class="btn-icon"><Download /></el-icon>
           下载导出模板
         </el-button>
         <el-button type="primary" @click="emitExport">导出</el-button>
-      </div>
-    </div>
+      </template>
+    </PageHead>
 
     <div class="row">
       <div class="fields">
@@ -91,7 +81,9 @@
 <script setup lang="ts">
 import { Download } from '@element-plus/icons-vue'
 
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+
+import PageHead from '@/components/PageHead.vue'
 
 import type { WorkHoursGroupBy } from '../../types'
 import { downloadTemplateFile } from '../../utils'
@@ -131,6 +123,12 @@ const groupOptions = [
 ]
 
 const groupBy = ref<WorkHoursView>('overview')
+
+const headDesc = computed(() =>
+  props.summaryText
+    ? `按工时上报时间、项目与部门检索工时明细 · ${props.summaryText}`
+    : '按工时上报时间、项目与部门检索工时明细'
+)
 
 const form = reactive<WorkHoursSearchForm>({
   dateRange: null,
@@ -198,52 +196,12 @@ watch(
   flex-shrink: 0;
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-lighter, var(--border-dark));
-}
-
-.head-main {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.accent {
-  width: 3px;
-  height: 28px;
-  border-radius: 2px;
-  background: var(--primary-color);
-  flex-shrink: 0;
-}
-
-.title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  color: var(--text-primary);
-  line-height: 1.3;
-}
-
-.desc {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--text-regular);
-  line-height: 1.3;
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+  margin-top: 12px;
 }
 
 .fields {
@@ -253,13 +211,6 @@ watch(
   align-items: center;
   flex: 1;
   min-width: 0;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
 }
 
 .btn-icon {

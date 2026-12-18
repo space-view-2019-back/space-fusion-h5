@@ -14,50 +14,48 @@
         :label-width="140"
         label-position="left"
       >
-        <FormItem label="计划名称" prop="schemeName" class="!w-[480px]">
-          <Input
-            v-model="form.schemeName"
-            placeholder="请输入计划名称"
-            clearable
-            maxlength="100"
-          />
-        </FormItem>
-        <FormItem
-          label="计划开始时间"
-          prop="schemeStartDate"
-          class="!w-[480px]"
-        >
-          <DatePicker
-            v-model="form.schemeStartDate"
-            type="date"
-            placeholder="请选择计划开始时间"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-            @change="handleStartDateChange"
-          />
-        </FormItem>
-        <FormItem label="计划结束时间" prop="schemeEndDate" class="!w-[480px]">
-          <DatePicker
-            v-model="form.schemeEndDate"
-            type="date"
-            placeholder="请选择计划结束时间"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </FormItem>
-        <FormItem label="请选择所属项目" prop="projectId" class="!w-[480px]">
-          <SelectV2
-            v-model="form.projectId"
-            placeholder="请选择项目"
-            clearable
-            filterable
-            style="width: 100%"
-            :options="projectList"
-            @change="handleProjectNameChange"
-          />
-        </FormItem>
+        <div class="form-grid">
+          <FormItem label="计划名称" prop="schemeName">
+            <Input
+              v-model="form.schemeName"
+              placeholder="请输入计划名称"
+              clearable
+              maxlength="100"
+            />
+          </FormItem>
+          <FormItem label="计划开始时间" prop="schemeStartDate">
+            <DatePicker
+              v-model="form.schemeStartDate"
+              type="date"
+              placeholder="请选择计划开始时间"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              style="width: 100%"
+              @change="handleStartDateChange"
+            />
+          </FormItem>
+          <FormItem label="计划结束时间" prop="schemeEndDate">
+            <DatePicker
+              v-model="form.schemeEndDate"
+              type="date"
+              placeholder="请选择计划结束时间"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              style="width: 100%"
+            />
+          </FormItem>
+          <FormItem label="请选择所属项目" prop="projectId">
+            <SelectV2
+              v-model="form.projectId"
+              placeholder="请选择项目"
+              clearable
+              filterable
+              style="width: 100%"
+              :options="projectList"
+              @change="handleProjectNameChange"
+            />
+          </FormItem>
+        </div>
         <Button type="primary" @click="handleAddRow" class="mb-2">
           添加行
         </Button>
@@ -805,6 +803,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/formGrid.scss';
+
+@use '../../styles/formLabelAlign.scss';
+
 .dialog-body {
   .form-row {
     display: flex;

@@ -2,22 +2,8 @@ import type { App } from 'vue'
 
 import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
 
-export const Layout = () => import('@/layout/index.vue')
-
-// 静态路由
+// 静态路由：页面路由由后台菜单动态下发，这里只保留 404 兜底
 export const constantRoutes: RouteRecordRaw[] = [
-  {
-    path: '/activeProject',
-    component: Layout,
-    children: [
-      {
-        path: '',
-        name: '在研项目',
-        component: () => import('@/views/activeProject/index.vue'),
-        meta: { title: '在研项目' },
-      },
-    ],
-  },
   {
     path: '/404',
     component: () => import('@/views/error-page/404.vue'),

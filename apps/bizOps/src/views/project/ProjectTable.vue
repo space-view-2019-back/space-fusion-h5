@@ -27,27 +27,8 @@
         >
           <vxe-column type="seq" width="70" fixed="left" title="序号" />
           <vxe-column field="projectName" title="项目名称" min-width="200" />
-          <vxe-column field="projectNumber" title="项目代号" min-width="150" />
-          <vxe-column field="projectType" title="项目类型" min-width="120">
-            <template #default="{ row }">
-              {{ formatProjectType(row.projectType) }}
-            </template>
-          </vxe-column>
-          <vxe-column field="projectCategory" title="项目分类" min-width="140">
-            <template #default="{ row }">
-              {{ formatProjectCategory(row.projectCategory) }}
-            </template>
-          </vxe-column>
           <vxe-column field="userName" title="用户" min-width="160" />
-          <vxe-column
-            field="projectLeaderId"
-            title="项目负责人"
-            min-width="120"
-          >
-            <template #default="{ row }">
-              {{ getLeaderName(row.projectLeaderId) || '—' }}
-            </template>
-          </vxe-column>
+          <vxe-column field="projectNumber" title="项目代号" min-width="150" />
           <vxe-column
             field="responsibleDeptName"
             title="责任部门"
@@ -62,34 +43,67 @@
               }}
             </template>
           </vxe-column>
-          <vxe-column field="projectStatus" title="项目状态" min-width="120">
+          <vxe-column field="projectLeaderName" title="责任人" min-width="120">
+            <template #default="{ row }">
+              {{ getLeaderName(row.projectLeaderId) || '—' }}
+            </template>
+          </vxe-column>
+          <vxe-column field="projectStatus" title="进展状态" min-width="120">
             <template #default="{ row }">
               {{ formatProjectStatus(row.projectStatus) }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="orderAmount"
-            title="转订单金额(万元)"
-            min-width="140"
-          >
+          <vxe-column field="nextPlan" title="后续工作计划" min-width="200">
             <template #default="{ row }">
-              {{
-                row.orderAmount === undefined ||
-                row.orderAmount === null ||
-                row.orderAmount === ''
-                  ? '—'
-                  : row.orderAmount
-              }}
+              {{ textOrDash(row.nextPlan) }}
             </template>
           </vxe-column>
           <vxe-column
-            field="userInitialDemand"
-            title="用户初步诉求"
-            min-width="200"
-          />
-          <vxe-column field="createdAt" title="创建时间" min-width="180" />
-          <vxe-column field="versionId" title="版本号" min-width="180" />
-          <vxe-column field="updatedAt" title="更新时间" min-width="180" />
+            field="orderAmount"
+            title="转订单合同金额(万元)"
+            min-width="160"
+          >
+            <template #default="{ row }">
+              {{ formatAmountOrDash(row.orderAmount) }}
+            </template>
+          </vxe-column>
+          <vxe-column field="currentProgress" title="当期主要进展" min-width="200">
+            <template #default="{ row }">
+              {{ textOrDash(row.currentProgress) }}
+            </template>
+          </vxe-column>
+          <vxe-column
+            field="directCost"
+            title="直接成本支出(万元)"
+            min-width="160"
+          >
+            <template #default="{ row }">
+              {{ formatAmountOrDash(row.directCost) }}
+            </template>
+          </vxe-column>
+          <vxe-column field="laborCost" title="人工支出(万元)" min-width="160">
+            <template #default="{ row }">
+              {{ formatAmountOrDash(row.laborCost) }}
+            </template>
+          </vxe-column>
+          <vxe-column
+            field="indirectCost"
+            title="间接分摊支出(万元)"
+            min-width="160"
+          >
+            <template #default="{ row }">
+              {{ formatAmountOrDash(row.indirectCost) }}
+            </template>
+          </vxe-column>
+          <vxe-column
+            field="totalCost"
+            title="实际支出总额(万元)"
+            min-width="160"
+          >
+            <template #default="{ row }">
+              {{ formatAmountOrDash(totalCost(row)) }}
+            </template>
+          </vxe-column>
           <vxe-column title="操作" width="320" fixed="right" align="center">
             <template #default="{ row }">
               <el-button
@@ -167,6 +181,16 @@
           </vxe-column>
         </vxe-table>
       </div>
+
+      <div class="pagination-container">
+        <Pagination
+          v-model:current-page="current"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[20, 50, 100]"
+          @change="updateTable"
+        />
+      </div>
     </div>
 
     <ProjectDetailDialog
@@ -212,31 +236,35 @@ import { onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
+import { Pagination } from '@monorepo/ui'
+
 import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+import { formatAmountOrDash, textOrDash } from '@/utils/project'
 
 import ApprovalDetailDialog from './ApprovalDetailDialog.vue'
 import CloseProjectDialog from './CloseProjectDialog.vue'
 import ProjectDetailDialog from './ProjectDetailDialog.vue'
-import {
-  formatProjectCategory,
-  formatProjectStatus,
-  formatProjectType,
-} from './projectFieldDisplay'
+import { formatProjectStatus } from './projectFieldDisplay'
 import ProjectProgressDialog from './ProjectProgressDialog.vue'
 import { useDeptOptions } from './utils/deptOptions'
+import { useProjectMenu } from './utils/useProjectMenu'
 import VersionListDialog from './VersionListDialog.vue'
 
 const userStore = useUserStore()
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
 
-/** 一次拉取上限，配合虚拟滚动 */
-const LIST_PAGE_SIZE = 10000
+/** 分页：默认每页 50 条 */
+const current = ref(1)
+const pageSize = ref(50)
 const total = ref(0)
+
+const projectMenu = useProjectMenu()
+
 const searchParams = reactive({
   projectQuery: '',
-  projectType: null as number | null,
+  projectType: projectMenu.value?.projectType ?? null,
   projectCategory: null as number | null,
   projectStatus: null as number | null,
   projectLeaderId: null as string | number | null,
@@ -253,8 +281,10 @@ onMounted(async () => {
       searchParams.projectCategory = val.projectCategory ?? null
       searchParams.projectStatus = val.projectStatus ?? null
       searchParams.projectLeaderId = val.projectLeaderId ?? null
+      current.value = 1
     } else if (typeof val === 'string') {
       searchParams.projectQuery = val
+      current.value = 1
     }
     await updateTable()
   })
@@ -275,8 +305,8 @@ const updateTable = async () => {
   tableLoading.value = true
   try {
     const { status, info } = await getProjectListApi({
-      current: 1,
-      size: LIST_PAGE_SIZE,
+      current: current.value,
+      size: pageSize.value,
       projectQuery: searchParams.projectQuery || undefined,
       projectType: searchParams.projectType ?? undefined,
       projectCategory: searchParams.projectCategory ?? undefined,
@@ -286,7 +316,6 @@ const updateTable = async () => {
     if (status) {
       tableData.value = info.records || []
       total.value = info.total ?? tableData.value.length
-      emitSummary()
     }
   } catch (error) {
     console.error('获取项目列表失败:', error)
@@ -295,10 +324,20 @@ const updateTable = async () => {
   }
 }
 
-const emitSummary = () => {
-  eventbus.$emit('projectListSummary', {
-    count: total.value,
-  })
+/** 实际支出总额：优先取后端值，否则按直接成本 + 人工支出 + 间接分摊支出汇总 */
+const totalCost = (row: any): number | undefined => {
+  if (
+    row.totalCost !== undefined &&
+    row.totalCost !== null &&
+    row.totalCost !== ''
+  ) {
+    return Number(row.totalCost)
+  }
+  const sum = [row.directCost, row.laborCost, row.indirectCost].reduce(
+    (acc: number, value: any) => acc + (Number(value) || 0),
+    0
+  )
+  return sum > 0 ? sum : undefined
 }
 
 const handleApprovalDetail = async (row: any) => {
@@ -544,6 +583,14 @@ const formatDateTime = (dateTime: string) => {
   overflow: hidden;
   height: 100%;
   background: transparent;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 8px;
+  flex-shrink: 0;
 }
 
 :deep(.vxe-table--body-wrapper) {

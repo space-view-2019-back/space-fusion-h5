@@ -18,7 +18,7 @@
           type="button"
           class="todo-card"
           :class="`tone-${item.tone}`"
-          @click="go(item.path)"
+          @click="go(resolvePath(item))"
         >
           <div class="todo-head">
             <span class="todo-label">{{ item.label }}</span>
@@ -38,8 +38,8 @@
           class="project-card"
           role="button"
           tabindex="0"
-          @click="go('/projects')"
-          @keydown.enter="go('/projects')"
+          @click="go(projectMenuPath(p.type))"
+          @keydown.enter="go(projectMenuPath(p.type))"
         >
           <div class="project-top">
             <div class="project-name-row">
@@ -151,8 +151,8 @@
                 :style="{ height: `${LIST_ROW_HEIGHT}px` }"
                 role="button"
                 tabindex="0"
-                @click="go('/projects')"
-                @keydown.enter="go('/projects')"
+                @click="go(resolvePath(r))"
+                @keydown.enter="go(resolvePath(r))"
               >
                 <div class="risk-main">
                   <span class="status-dot" :class="r.level"></span>
@@ -172,6 +172,7 @@
 </template>
 
 <script setup lang="ts">
+import { getProjectMenuNameByType } from '@bizOps/constants/projectMenu'
 import { useUserStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
 
@@ -179,9 +180,15 @@ import { computed, ref } from 'vue'
 
 import { useRouter } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
+
+import { getMenuPathByName } from '@/utils/menuPath'
+
+import type { WorkbenchProjectType } from '../mock/workbench'
 import {
   contractNodes,
   followProjects,
+  getProjectType,
   riskBriefs,
   todoSummaries,
   workbenchMeta,
@@ -251,8 +258,27 @@ const onRiskScroll = (e: Event) => {
 }
 
 const go = (path: string) => {
-  router.push(path)
+  if (path) {
+    router.push(path)
+  }
 }
+
+/** 项目菜单地址：按项目类型找到菜单，再取后台下发的路由地址 */
+const projectMenuPath = (type: WorkbenchProjectType) => {
+  const menuName = getProjectMenuNameByType(getProjectType(type))
+  if (!menuName) {
+    return ''
+  }
+  const path = getMenuPathByName(router, menuName)
+  if (!path) {
+    ElMessage.warning(`菜单未配置：${menuName}`)
+  }
+  return path
+}
+
+/** 跳转地址：项目类卡片按项目类型找菜单，其余用固定地址 */
+const resolvePath = (target: { path?: string; type?: WorkbenchProjectType }) =>
+  target.type ? projectMenuPath(target.type) : (target.path ?? '')
 
 const formatRate = (value: number | null) =>
   value == null ? '—' : `${value.toFixed(1)}%`

@@ -1,6 +1,19 @@
 /** 我的工作台模拟数据（前端自持，暂无后端接口） */
+import { PROJECT_TYPE_CODE } from '@bizOps/constants/projectEnums'
 
 export type Tone = 'primary' | 'warning' | 'danger' | 'orange' | 'info'
+
+/** 工作台里的项目类型：开拓类项目与正式项目 */
+export type WorkbenchProjectType = '开拓' | '正式'
+
+const PROJECT_TYPE_BY_WORKBENCH_TYPE: Record<WorkbenchProjectType, number> = {
+  开拓: PROJECT_TYPE_CODE.EXPLORE,
+  正式: PROJECT_TYPE_CODE.ESTABLISHED,
+}
+
+/** 工作台项目类型 → 项目类型编码（1-开拓项目，2-立项项目） */
+export const getProjectType = (type: WorkbenchProjectType) =>
+  PROJECT_TYPE_BY_WORKBENCH_TYPE[type]
 
 export interface TodoSummaryItem {
   key: string
@@ -8,7 +21,10 @@ export interface TodoSummaryItem {
   count: number
   tip: string
   tone: Tone
-  path: string
+  /** 固定页面跳转地址 */
+  path?: string
+  /** 项目类型，决定跳到哪个项目菜单 */
+  type?: WorkbenchProjectType
 }
 
 export interface FollowProjectItem {
@@ -16,7 +32,7 @@ export interface FollowProjectItem {
   name: string
   code: string
   owner: string
-  type: '正式' | '开拓'
+  type: WorkbenchProjectType
   status: string
   budgetRate: number | null
   receiveRate: number | null
@@ -41,6 +57,8 @@ export interface RiskBriefItem {
   reason: string
   metric: string
   level: 'warn' | 'danger'
+  /** 项目类型，决定跳到哪个项目菜单 */
+  type: WorkbenchProjectType
 }
 
 export const workbenchMeta = {
@@ -64,7 +82,7 @@ export const todoSummaries: TodoSummaryItem[] = [
     count: 3,
     tip: '某集团数据中台预研',
     tone: 'warning',
-    path: '/projects',
+    type: '开拓',
   },
   {
     key: 'budget',
@@ -72,7 +90,7 @@ export const todoSummaries: TodoSummaryItem[] = [
     count: 4,
     tip: '智慧园区综合管控平台',
     tone: 'danger',
-    path: '/projects',
+    type: '正式',
   },
   {
     key: 'contract',
@@ -249,6 +267,7 @@ export const riskBriefs: RiskBriefItem[] = [
     reason: '预算执行率 95.8%，已超 90% 阈值',
     metric: '95.8%',
     level: 'danger',
+    type: '正式',
   },
   {
     id: 'R2',
@@ -256,6 +275,7 @@ export const riskBriefs: RiskBriefItem[] = [
     reason: '预算执行率 86.3%，达 80% 预警',
     metric: '86.3%',
     level: 'warn',
+    type: '正式',
   },
   {
     id: 'R3',
@@ -263,6 +283,7 @@ export const riskBriefs: RiskBriefItem[] = [
     reason: '收款节点逾期 2 个，未到齐 240 万',
     metric: '逾期×2',
     level: 'danger',
+    type: '正式',
   },
   {
     id: 'R4',
@@ -270,6 +291,7 @@ export const riskBriefs: RiskBriefItem[] = [
     reason: '周进展逾期未上报',
     metric: '周进展',
     level: 'warn',
+    type: '开拓',
   },
   {
     id: 'R5',
@@ -277,6 +299,7 @@ export const riskBriefs: RiskBriefItem[] = [
     reason: '项目已暂停超过 60 天',
     metric: '暂停',
     level: 'warn',
+    type: '正式',
   },
   {
     id: 'R6',
@@ -284,6 +307,7 @@ export const riskBriefs: RiskBriefItem[] = [
     reason: '正式项目尚未编制预算',
     metric: '未建预算',
     level: 'warn',
+    type: '正式',
   },
   {
     id: 'R7',
@@ -291,6 +315,7 @@ export const riskBriefs: RiskBriefItem[] = [
     reason: '市场开拓周进展连续 2 周未报',
     metric: '未报×2',
     level: 'danger',
+    type: '开拓',
   },
   {
     id: 'R8',
@@ -298,5 +323,6 @@ export const riskBriefs: RiskBriefItem[] = [
     reason: '外协付款节点临期，需确认发票',
     metric: '临期',
     level: 'warn',
+    type: '正式',
   },
 ]

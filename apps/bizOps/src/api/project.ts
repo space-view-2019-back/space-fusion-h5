@@ -195,6 +195,8 @@ export interface ProjectCreateRequest {
   userInitialDemand?: string
   /** 项目类型：1-开拓项目，2-立项项目 */
   projectType: number
+  /** 创建日期，不传则取填写当天 */
+  createdAt?: string
 }
 
 export interface ProjectUpdateRequest extends ProjectCreateRequest {

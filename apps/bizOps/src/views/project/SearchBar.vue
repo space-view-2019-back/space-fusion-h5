@@ -1,6 +1,24 @@
 <template>
   <div class="page-card filters">
-    <el-radio-group v-model="tab" size="small" @change="onTabChange">
+    <PageHead :title="headTitle" :desc="headDesc">
+      <template #actions>
+        <el-button @click="reset">重置</el-button>
+        <el-button @click="openDraftDialog">
+          <el-icon class="btn-icon"><Document /></el-icon>
+          草稿
+        </el-button>
+        <el-button type="primary" @click="createProject">项目创建</el-button>
+        <el-button @click="openImportDialog">导入</el-button>
+      </template>
+    </PageHead>
+
+    <el-radio-group
+      v-if="!lockedType"
+      v-model="tab"
+      size="small"
+      class="type-switch"
+      @change="onTabChange"
+    >
       <el-radio-button value="all">全部</el-radio-button>
       <el-radio-button
         v-for="opt in projectTypeOptions"
@@ -64,15 +82,6 @@
           />
         </el-select>
       </div>
-      <div class="actions">
-        <el-button @click="reset">重置</el-button>
-        <el-button @click="openDraftDialog">
-          <el-icon class="btn-icon"><Document /></el-icon>
-          草稿
-        </el-button>
-        <el-button type="primary" @click="createProject">新增</el-button>
-        <el-button @click="openImportDialog">导入</el-button>
-      </div>
     </div>
   </div>
 </template>
@@ -87,8 +96,12 @@ import { Document } from '@element-plus/icons-vue'
 
 import { computed, reactive, ref, watch } from 'vue'
 
+import PageHead from '@/components/PageHead.vue'
+
 import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+
+import { useProjectMenu } from './utils/useProjectMenu'
 
 export interface ProjectSearchForm {
   projectQuery: string
@@ -100,13 +113,24 @@ export interface ProjectSearchForm {
 
 const userStore = useUserStore()
 
+/** 项目状态：推进中 */
+const PROJECT_STATUS_IN_PROGRESS = 1
+
+const projectMenu = useProjectMenu()
+const lockedType = computed(() => projectMenu.value?.projectType)
+const menuName = computed(() => projectMenu.value?.name ?? '')
+const headTitle = computed(() => menuName.value || '项目列表')
+const headDesc = computed(() =>
+  lockedType.value ? '市场开拓项目的申报、审批与台账跟踪' : undefined
+)
+
 const tab = ref<string | number>('all')
 
 const searchForm = reactive<ProjectSearchForm>({
   projectQuery: '',
-  projectType: null,
+  projectType: lockedType.value ?? null,
   projectCategory: null,
-  projectStatus: null,
+  projectStatus: PROJECT_STATUS_IN_PROGRESS,
   projectLeaderId: null,
 })
 
@@ -179,9 +203,9 @@ const onTabChange = (val: string | number | boolean | undefined) => {
 const reset = () => {
   tab.value = 'all'
   searchForm.projectQuery = ''
-  searchForm.projectType = null
+  searchForm.projectType = lockedType.value ?? null
   searchForm.projectCategory = null
-  searchForm.projectStatus = null
+  searchForm.projectStatus = PROJECT_STATUS_IN_PROGRESS
   searchForm.projectLeaderId = null
 }
 
@@ -215,6 +239,10 @@ watch(
   flex-shrink: 0;
 }
 
+.type-switch {
+  margin-top: 12px;
+}
+
 .filters .row {
   display: flex;
   flex-wrap: wrap;
@@ -231,14 +259,6 @@ watch(
   align-items: center;
   flex: 1;
   min-width: 0;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  flex-shrink: 0;
 }
 
 .btn-icon {

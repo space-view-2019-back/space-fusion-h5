@@ -1,0 +1,24 @@
+/**
+ * 表单两列栅格：一行两个字段，控件撑满各自栅格列，宽度不参差。
+ * 配合 formLabelAlign.scss 使用：标签左对齐，必填星号占位一致。
+ */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+
+  :deep(.el-form-item) {
+    margin-bottom: 20px;
+  }
+
+  /* 控件撑满各自栅格列，避免出现宽度参差 */
+  :deep(.el-form-item__content > *) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* 跨整行的表单项 */
+.form-grid__full {
+  grid-column: 1 / -1;
+}

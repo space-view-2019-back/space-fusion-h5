@@ -2,13 +2,6 @@
   <div class="page">
     <SearchBar />
 
-    <div class="summary">
-      <div class="s-item">
-        <b>{{ summary.count }}</b>
-        <span>项目数</span>
-      </div>
-    </div>
-
     <div class="table-area">
       <ProjectTable />
     </div>
@@ -21,9 +14,7 @@
 <script setup lang="ts">
 import { useUserStore } from '@common/store'
 
-import { onMounted, onUnmounted, reactive } from 'vue'
-
-import eventbus from '@/utils/eventbus'
+import { onMounted } from 'vue'
 
 import CreateProjectDialog from './CreateProjectDialog.vue'
 import ImportProjectDialog from './ImportProjectDialog.vue'
@@ -33,22 +24,9 @@ import SearchBar from './SearchBar.vue'
 
 const userStore = useUserStore()
 
-const summary = reactive({
-  count: 0,
-})
-
-const onSummary = (val: Partial<typeof summary>) => {
-  Object.assign(summary, val)
-}
-
 onMounted(() => {
   userStore.getUserListAndMap()
   userStore.getDeptList()
-  eventbus.$on('projectListSummary', onSummary)
-})
-
-onUnmounted(() => {
-  eventbus.$off('projectListSummary')
 })
 </script>
 
@@ -95,35 +73,6 @@ onUnmounted(() => {
 
 .muted {
   margin: 0;
-  color: var(--text-regular);
-  font-size: 12px;
-}
-
-.summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.s-item {
-  background: var(--fill-dark);
-  border: 1px solid var(--border-dark);
-  border-radius: 10px;
-  padding: 12px 14px;
-  color: var(--text-primary);
-}
-
-.s-item b {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--text-primary);
-}
-
-.s-item span {
   color: var(--text-regular);
   font-size: 12px;
 }

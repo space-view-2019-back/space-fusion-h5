@@ -1,19 +1,83 @@
 <template>
   <div class="page">
-    <div class="page-card">
-      <div class="head">
-        <div>
-          <h1 class="page-title">在研项目</h1>
-          <p class="muted">页面建设中，功能待补充</p>
-        </div>
+    <SearchBar @search="handleSearch" @create="createVisible = true" />
+
+    <div class="stat-cards">
+      <div v-for="card in statCards" :key="card.label" class="stat-card">
+        <b>{{ card.value }}</b>
+        <span>{{ card.label }}</span>
       </div>
     </div>
 
     <div class="table-area">
-      <el-empty description="暂无数据" />
+      <ProjectTable :rows="filteredRows" />
     </div>
+
+    <CreateProjectDialog v-model:visible="createVisible" />
   </div>
 </template>
+
+<script setup lang="ts">
+import { computed, reactive, ref } from 'vue'
+
+import { formatAmount } from '@/utils/project'
+
+import CreateProjectDialog from './CreateProjectDialog.vue'
+import ProjectTable from './ProjectTable.vue'
+import SearchBar from './SearchBar.vue'
+import { activeProjects } from './mock'
+
+import type { ActiveProjectItem } from './mock'
+
+export interface ActiveProjectQuery {
+  keyword: string
+  dept: string
+  status: number | null
+}
+
+const createVisible = ref(false)
+
+const query = reactive<ActiveProjectQuery>({
+  keyword: '',
+  dept: '',
+  status: null,
+})
+
+const handleSearch = (params: ActiveProjectQuery) => {
+  Object.assign(query, params)
+}
+
+const filteredRows = computed<ActiveProjectItem[]>(() =>
+  activeProjects.filter((item) => {
+    const keyword = query.keyword.trim()
+    if (keyword) {
+      const matched = [
+        item.projectName,
+        item.userName,
+        item.projectNumber,
+        item.owner,
+      ].some((value) => value.includes(keyword))
+      if (!matched) return false
+    }
+    if (query.dept && item.dept !== query.dept) return false
+    if (query.status && item.status !== query.status) return false
+    return true
+  })
+)
+
+const statCards = computed(() => {
+  const rows = filteredRows.value
+  const sum = (pick: (item: ActiveProjectItem) => number) =>
+    rows.reduce((total, item) => total + pick(item), 0)
+
+  return [
+    { label: '合同总金额(万元)', value: formatAmount(sum((i) => i.contractAmount)) },
+    { label: '年度计划回款(万元)', value: formatAmount(sum((i) => i.planAmount)) },
+    { label: '已回款(万元)', value: formatAmount(sum((i) => i.receivedAmount)) },
+    { label: '到期应收款(万元)', value: formatAmount(sum((i) => i.overdueAmount)) },
+  ]
+})
+</script>
 
 <style lang="scss" scoped>
 .page {
@@ -27,38 +91,39 @@
   font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.stat-card {
+  background: var(--fill-dark);
+  border: 1px solid var(--border-dark);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.stat-card b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.stat-card span {
+  color: var(--text-regular);
+  font-size: 12px;
+}
+
 .table-area {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.page-card {
-  background: var(--fill-dark);
-  border: 1px solid var(--border-dark);
-  border-radius: 10px;
-  padding: 16px 18px;
-  flex-shrink: 0;
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  margin: 0 0 4px;
-  font-size: 18px;
-  font-weight: 650;
-  color: var(--text-primary);
-}
-
-.muted {
-  margin: 0;
-  color: var(--text-regular);
-  font-size: 12px;
 }
 </style>

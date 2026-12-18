@@ -10,7 +10,8 @@
     <div class="import-body">
       <div class="import-body__left">
         <p class="tip-text">
-          只处理「预研项目 / 型号项目」两块，只导本年；部门费 / 归口费用整块跳过。
+          只处理「预研项目 / 型号项目」两块，只导本年；部门费 /
+          归口费用整块跳过。
         </p>
 
         <Form
@@ -19,32 +20,34 @@
           label-position="left"
           class="upload-form"
         >
-          <FormItem label="预算年度">
-            <InputNumber
-              v-model="form.budgetYear"
-              :min="2000"
-              :max="2100"
-              :controls="true"
-              placeholder="不传则取表内 C2 年度"
-              style="width: 100%"
-            />
-          </FormItem>
-          <FormItem label="导入模式">
-            <SelectV2
-              v-model="form.importMode"
-              :options="importModeOptions"
-              style="width: 100%"
-            />
-          </FormItem>
-          <FormItem label="分析表文件">
-            <UploadList
-              v-model:file-list="fileList"
-              tip="支持 .xlsx / .xls"
-              :types="['.xlsx', '.xls']"
-              :limit="1"
-              :single="true"
-            />
-          </FormItem>
+          <div class="form-grid">
+            <FormItem label="预算年度">
+              <InputNumber
+                v-model="form.budgetYear"
+                :min="2000"
+                :max="2100"
+                :controls="true"
+                placeholder="不传则取表内 C2 年度"
+                style="width: 100%"
+              />
+            </FormItem>
+            <FormItem label="导入模式">
+              <SelectV2
+                v-model="form.importMode"
+                :options="importModeOptions"
+                style="width: 100%"
+              />
+            </FormItem>
+            <FormItem label="分析表文件" class="form-grid__full">
+              <UploadList
+                v-model:file-list="fileList"
+                tip="支持 .xlsx / .xls"
+                :types="['.xlsx', '.xls']"
+                :limit="1"
+                :single="true"
+              />
+            </FormItem>
+          </div>
         </Form>
       </div>
 
@@ -77,8 +80,7 @@
             <div class="stat-item">
               <span class="stat-item__label">总行 / 可写 / 跳过</span>
               <span class="stat-item__value">
-                {{ preview.totalRows ?? 0 }} /
-                {{ preview.matchedRows ?? 0 }} /
+                {{ preview.totalRows ?? 0 }} / {{ preview.matchedRows ?? 0 }} /
                 {{ preview.skippedRows ?? 0 }}
               </span>
             </div>
@@ -98,8 +100,7 @@
             <div class="stat-item">
               <span class="stat-item__label">新增 / 变更 / 删除</span>
               <span class="stat-item__value">
-                {{ preview.newRows ?? 0 }} /
-                {{ preview.updateRows ?? 0 }} /
+                {{ preview.newRows ?? 0 }} / {{ preview.updateRows ?? 0 }} /
                 {{ preview.deleteRows ?? 0 }}
               </span>
             </div>
@@ -287,6 +288,10 @@ defineExpose({ open })
 </script>
 
 <style lang="scss" scoped>
+@use '../../../../styles/formGrid.scss';
+
+@use '../../../../styles/formLabelAlign.scss';
+
 .import-body {
   display: flex;
   gap: 16px;

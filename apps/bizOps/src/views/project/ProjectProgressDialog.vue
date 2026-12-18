@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="visibleModel"
     title="项目进展填报"
-    width="640px"
+    width="880px"
     :close-on-click-modal="false"
     destroy-on-close
   >
@@ -18,27 +18,33 @@
         label-width="100px"
         label-position="left"
       >
-        <FormItem label="当期进展" prop="currentProgress">
-          <Input
-            v-model="form.currentProgress"
-            type="textarea"
-            :rows="5"
-            maxlength="2000"
-            show-word-limit
-            placeholder="请输入本期进展说明"
-          />
-        </FormItem>
+        <div class="form-grid">
+          <FormItem
+            label="当期进展"
+            prop="currentProgress"
+            class="form-grid__full"
+          >
+            <Input
+              v-model="form.currentProgress"
+              type="textarea"
+              :rows="5"
+              maxlength="2000"
+              show-word-limit
+              placeholder="请输入本期进展说明"
+            />
+          </FormItem>
 
-        <FormItem label="下期计划" prop="nextPlan">
-          <Input
-            v-model="form.nextPlan"
-            type="textarea"
-            :rows="5"
-            maxlength="2000"
-            show-word-limit
-            placeholder="请输入下期计划安排"
-          />
-        </FormItem>
+          <FormItem label="下期计划" prop="nextPlan" class="form-grid__full">
+            <Input
+              v-model="form.nextPlan"
+              type="textarea"
+              :rows="5"
+              maxlength="2000"
+              show-word-limit
+              placeholder="请输入下期计划安排"
+            />
+          </FormItem>
+        </div>
       </Form>
     </div>
 
@@ -148,6 +154,10 @@ const handleConfirm = async () => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/formGrid.scss';
+
+@use '../../styles/formLabelAlign.scss';
+
 .progress-body {
   padding: 4px 4px 0;
 }

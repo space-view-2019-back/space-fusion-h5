@@ -15,7 +15,7 @@
         :model="form"
         :rules="rules"
         label-width="120px"
-        label-position="right"
+        label-position="left"
       >
         <FormItem label="证明材料" prop="proofFiles">
           <div class="proof-block">
@@ -26,18 +26,22 @@
               class="hidden-file-input"
               @change="handleFileChange"
             />
-            <Button type="primary" @click="triggerFileSelect">上传证明材料</Button>
+            <Button type="primary" @click="triggerFileSelect">
+              上传证明材料
+            </Button>
             <div
               v-for="(file, index) in form.proofFiles"
               :key="`${file.name}-${index}`"
               class="proof-row"
             >
               <span class="proof-name" :title="file.name">{{ file.name }}</span>
-              <Button type="danger" link @click="removeFile(index)">删除</Button>
+              <Button type="danger" link @click="removeFile(index)">
+                删除
+              </Button>
             </div>
             <div
               v-if="!form.proofFiles.length"
-              class="text-(--text-placeholder) mt-2 text-sm"
+              class="mt-2 text-sm text-(--text-placeholder)"
             >
               请上传节点变更证明材料
             </div>
@@ -249,6 +253,8 @@ const handleConfirm = async () => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/formLabelAlign.scss';
+
 .dialog-body {
   padding: 8px 0 0;
 }

@@ -1,17 +1,11 @@
 <template>
   <div class="page">
     <section class="page-card filters">
-      <div class="head">
-        <div class="head-main">
-          <span class="accent"></span>
-          <div>
-            <h2 class="title">工时导入</h2>
-            <p class="desc">
-              统一由市场部导入各部门工时，上传后先校验数据并列出问题，确认无误再入库
-            </p>
-          </div>
-        </div>
-        <div class="actions">
+      <PageHead
+        title="工时导入"
+        desc="统一由市场部导入各部门工时，上传后先校验数据并列出问题，确认无误再入库"
+      >
+        <template #actions>
           <el-button @click="openTemplate">
             <el-icon class="btn-icon"><Download /></el-icon>
             下载导入模板
@@ -20,8 +14,8 @@
             <el-icon class="btn-icon"><UploadFilled /></el-icon>
             选择工时表文件导入
           </el-button>
-        </div>
-      </div>
+        </template>
+      </PageHead>
     </section>
 
     <div class="table-area">
@@ -136,6 +130,8 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Empty } from '@monorepo/ui'
+
+import PageHead from '@/components/PageHead.vue'
 
 import { parseWorkHoursFile } from '../excel/parse'
 import { listBatches, removeBatch, saveImport } from '../repository'
@@ -340,52 +336,6 @@ onMounted(loadBatches)
   border: 1px solid var(--border-dark);
   border-radius: 8px;
   padding: 14px 18px 16px;
-  flex-shrink: 0;
-}
-
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 0;
-}
-
-.head-main {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.accent {
-  width: 3px;
-  height: 28px;
-  border-radius: 2px;
-  background: var(--primary-color);
-  flex-shrink: 0;
-}
-
-.title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  color: var(--text-primary);
-  line-height: 1.3;
-}
-
-.desc {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--text-regular);
-  line-height: 1.3;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   flex-shrink: 0;
 }
 

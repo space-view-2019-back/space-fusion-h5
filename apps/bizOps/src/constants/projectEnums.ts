@@ -9,22 +9,25 @@ export interface ProjectEnumOption {
  * 项目类型：1-开拓项目，2-立项项目
  * 与后端 ProjectPageVO.projectType 枚举一致
  */
+export const PROJECT_TYPE_CODE = {
+  EXPLORE: 1,
+  ESTABLISHED: 2,
+} as const
+
 export const PROJECT_TYPE_OPTIONS: ProjectEnumOption[] = [
-  { label: '开拓项目', value: 1 },
-  { label: '立项项目', value: 2 },
+  { label: '开拓项目', value: PROJECT_TYPE_CODE.EXPLORE },
+  { label: '立项项目', value: PROJECT_TYPE_CODE.ESTABLISHED },
 ]
 
 /**
- * 项目分类：1-型号 2-单机产品销售 3-协外 4-预先研究 5-自主研发
+ * 项目分类：1-整星/平台 2-单机产品/软件 3-地面设备/服务
  * 与后端 ProjectCreateDTO.projectCategory 枚举一致，
  * 同时决定后端生成项目代号的编号规则
  */
 export const PROJECT_CATEGORY_OPTIONS: ProjectEnumOption[] = [
-  { label: '型号', value: 1 },
-  { label: '单机产品销售', value: 2 },
-  { label: '协外', value: 3 },
-  { label: '预先研究', value: 4 },
-  { label: '自主研发', value: 5 },
+  { label: '整星/平台', value: 1 },
+  { label: '单机产品/软件', value: 2 },
+  { label: '地面设备/服务', value: 3 },
 ]
 
 /**

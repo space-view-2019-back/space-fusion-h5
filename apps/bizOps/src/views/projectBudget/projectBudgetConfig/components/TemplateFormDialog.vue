@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="visible"
     :title="mode === 'edit' ? '编辑预算模板' : '新增预算模板'"
-    width="520px"
+    width="880px"
     :close-on-click-modal="false"
     destroy-on-close
     @close="handleClose"
@@ -14,42 +14,44 @@
       label-width="88px"
       label-position="left"
     >
-      <FormItem label="模板名称" prop="name">
-        <Input
-          v-model="form.name"
-          clearable
-          maxlength="50"
-          placeholder="请输入模板名称（唯一）"
-        />
-      </FormItem>
-      <FormItem label="适用项目类型" prop="projectType">
-        <SelectV2
-          v-model="form.projectType"
-          :options="projectTypeOptions"
-          clearable
-          placeholder="不选则为通用模板"
-          style="width: 100%"
-        />
-      </FormItem>
-      <FormItem label="模板说明" prop="remark">
-        <Input
-          v-model="form.remark"
-          type="textarea"
-          :rows="3"
-          clearable
-          maxlength="200"
-          placeholder="请输入模板说明"
-        />
-      </FormItem>
-      <FormItem label="排序" prop="sort">
-        <InputNumber
-          v-model="form.sort"
-          :min="0"
-          :controls="true"
-          placeholder="请输入排序"
-          style="width: 100%"
-        />
-      </FormItem>
+      <div class="form-grid">
+        <FormItem label="模板名称" prop="name">
+          <Input
+            v-model="form.name"
+            clearable
+            maxlength="50"
+            placeholder="请输入模板名称（唯一）"
+          />
+        </FormItem>
+        <FormItem label="适用项目类型" prop="projectType">
+          <SelectV2
+            v-model="form.projectType"
+            :options="projectTypeOptions"
+            clearable
+            placeholder="不选则为通用模板"
+            style="width: 100%"
+          />
+        </FormItem>
+        <FormItem label="模板说明" prop="remark" class="form-grid__full">
+          <Input
+            v-model="form.remark"
+            type="textarea"
+            :rows="3"
+            clearable
+            maxlength="200"
+            placeholder="请输入模板说明"
+          />
+        </FormItem>
+        <FormItem label="排序" prop="sort">
+          <InputNumber
+            v-model="form.sort"
+            :min="0"
+            :controls="true"
+            placeholder="请输入排序"
+            style="width: 100%"
+          />
+        </FormItem>
+      </div>
     </Form>
 
     <template #footer>
@@ -212,3 +214,9 @@ const handleSubmit = async () => {
 
 defineExpose({ open })
 </script>
+
+<style lang="scss" scoped>
+@use '../../../../styles/formGrid.scss';
+
+@use '../../../../styles/formLabelAlign.scss';
+</style>

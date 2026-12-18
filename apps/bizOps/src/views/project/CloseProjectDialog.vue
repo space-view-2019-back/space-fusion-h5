@@ -144,6 +144,8 @@ const handleConfirm = async () => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/formLabelAlign.scss';
+
 .close-body {
   padding: 4px 4px 0;
 }
