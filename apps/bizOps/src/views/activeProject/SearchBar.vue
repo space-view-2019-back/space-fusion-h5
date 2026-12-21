@@ -2,6 +2,22 @@
   <div class="page-card filters">
     <PageHead title="在研项目" desc="跟踪在研项目的合同额、预算与回款执行">
       <template #actions>
+        <el-tooltip
+          v-for="action in BULK_ACTIONS"
+          :key="action"
+          content="请先勾选项目"
+          placement="bottom"
+          :disabled="selectedCount > 0"
+        >
+          <span class="bulk-action">
+            <el-button
+              :disabled="selectedCount === 0"
+              @click="emit('action', action)"
+            >
+              {{ action }}
+            </el-button>
+          </span>
+        </el-tooltip>
         <el-button type="primary" @click="emit('create')">项目创建</el-button>
       </template>
     </PageHead>
@@ -60,11 +76,20 @@ import { reactive } from 'vue'
 
 import PageHead from '@/components/PageHead.vue'
 
+import { BULK_ACTIONS } from './bulkActions'
+import type { BulkAction } from './bulkActions'
 import { activeProjectDeptOptions } from './mock'
+
+defineProps<{
+  /** 表格中已勾选的项目数 */
+  selectedCount: number
+}>()
 
 const emit = defineEmits<{
   search: [params: { keyword: string; dept: string; status: number | null }]
   create: []
+  /** 顶部批量操作 */
+  action: [action: BulkAction]
 }>()
 
 /** 推进中 */
@@ -113,6 +138,10 @@ const reset = () => {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.bulk-action {
+  display: inline-flex;
 }
 
 .tip {

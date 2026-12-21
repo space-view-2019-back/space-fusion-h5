@@ -56,17 +56,6 @@ export function getProjectListApi(
 }
 
 /**
- * 删除项目
- */
-export function deleteProjectApi(data: {
-  dataId: string | number
-}): Promise<ResponseData<boolean>> {
-  return request.postJson('/space-fusion-biz-ops/project/delete', {
-    dataId: String(data.dataId),
-  })
-}
-
-/**
  * 导入项目（上传 Excel/CSV），后端只解析不落库
  * type 指定本次导入的项目类型（1-市场开拓，2-在研），不传则按模板「项目类型」列逐行取值
  */

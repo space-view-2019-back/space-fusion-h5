@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="visible"
     width="1080"
-    title="项目创建"
+    :title="dialogTitle"
     :close-on-click-modal="false"
     destroy-on-close
   >
@@ -149,9 +149,9 @@
 <script setup lang="ts">
 import { PROJECT_CATEGORY_OPTIONS } from '@bizOps/constants/projectEnums'
 
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance, FormItemRule, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
 
 import { Button, Dialog, Form, FormItem, Input, SelectV2 } from '@monorepo/ui'
@@ -159,13 +159,21 @@ import { Button, Dialog, Form, FormItem, Input, SelectV2 } from '@monorepo/ui'
 import { generateProjectNumber } from '@/utils/projectNumber'
 
 import { activeProjectOwnerOptions, activeProjectUserOptions } from './mock'
+import type { ActiveProjectItem } from './mock'
+
+const props = defineProps<{
+  /** 编辑中的项目，为空表示新建 */
+  row?: ActiveProjectItem | null
+}>()
 
 const visible = defineModel<boolean>('visible', { default: false })
+
+const dialogTitle = computed(() => (props.row ? '项目编辑' : '项目创建'))
 
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 
-const form = reactive({
+const emptyForm = () => ({
   projectName: '',
   projectCategory: undefined as number | undefined,
   userName: '',
@@ -181,6 +189,8 @@ const form = reactive({
   targetProfit: '',
 })
 
+const form = reactive(emptyForm())
+
 const projectCategoryOptions = PROJECT_CATEGORY_OPTIONS
 const userOptions = activeProjectUserOptions
 const ownerOptions = activeProjectOwnerOptions
@@ -191,10 +201,17 @@ const required = (message: string) => ({
   trigger: 'blur',
 })
 
-const amountRule = (message: string) => ({
+const amountRule = (message: string): FormItemRule => ({
   required: true,
-  type: 'number' as const,
-  message,
+  validator: (_rule, value, callback) => {
+    const text =
+      value === undefined || value === null ? '' : String(value).trim()
+    if (!/^\d+(\.\d+)?$/.test(text)) {
+      callback(new Error(message))
+      return
+    }
+    callback()
+  },
   trigger: 'blur',
 })
 
@@ -214,13 +231,34 @@ const handleOwnerChange = (owner: string) => {
     activeProjectOwnerOptions.find((item) => item.value === owner)?.dept ?? ''
 }
 
-/** 打开弹窗时生成项目代号 */
+const fillForm = (row: ActiveProjectItem) => {
+  Object.assign(form, {
+    projectName: row.projectName,
+    projectCategory: row.projectCategory,
+    userName: row.userName,
+    projectNumber: row.projectNumber,
+    owner: row.owner,
+    dept: row.dept,
+    contractAmount: String(row.contractAmount),
+    signed: '0',
+    deliveryDate: row.deliveryDate,
+    directCostLimit: '',
+    laborCostLimit: '',
+    indirectCostLimit: '',
+    targetProfit: '',
+  })
+}
+
 watch(
   () => visible.value,
   (open) => {
-    if (open) {
-      form.projectNumber = generateProjectNumber()
+    if (!open) return
+    if (props.row) {
+      fillForm(props.row)
+      return
     }
+    Object.assign(form, emptyForm())
+    form.projectNumber = generateProjectNumber()
   }
 )
 
@@ -231,7 +269,11 @@ const handleSubmit = async () => {
 
   loading.value = true
   try {
-    ElMessage.success('在研项目创建成功（演示数据，尚未接入后端接口）')
+    ElMessage.success(
+      props.row
+        ? '在研项目编辑成功（演示数据，尚未接入后端接口）'
+        : '在研项目创建成功（演示数据，尚未接入后端接口）'
+    )
     visible.value = false
   } finally {
     loading.value = false

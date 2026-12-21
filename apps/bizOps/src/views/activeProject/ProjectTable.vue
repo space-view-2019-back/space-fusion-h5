@@ -3,6 +3,7 @@
     <div class="table-panel">
       <div class="table-container">
         <vxe-table
+          ref="xTable"
           stripe
           border="none"
           show-overflow
@@ -18,11 +19,13 @@
           }"
           :column-config="{ resizable: true }"
           :scroll-y="{ enabled: true, gt: 0 }"
+          @checkbox-change="handleSelectionChange"
+          @checkbox-all="handleSelectionChange"
           align="left"
           header-align="left"
           size="mini"
         >
-          <vxe-column type="seq" width="70" fixed="left" title="序号" />
+          <vxe-column type="checkbox" width="50" fixed="left" />
           <vxe-column field="projectName" title="项目名称" min-width="200" />
           <vxe-column field="userName" title="用户" min-width="160" />
           <vxe-column field="projectNumber" title="项目代号" min-width="150" />
@@ -81,31 +84,15 @@
             </template>
           </vxe-column>
           <vxe-column field="approvalStatus" title="立项审批" min-width="110" />
-          <vxe-column title="操作" width="260" fixed="right" align="left">
+          <vxe-column title="操作" width="100" fixed="right" align="left">
             <template #default="{ row }">
               <el-button
                 type="primary"
                 link
                 size="small"
-                @click="openAction('产品选用', row)"
+                @click="emit('edit', row)"
               >
-                产品选用
-              </el-button>
-              <el-button
-                type="primary"
-                link
-                size="small"
-                @click="openAction('全周期预算', row)"
-              >
-                全周期预算
-              </el-button>
-              <el-button
-                type="primary"
-                link
-                size="small"
-                @click="openAction('启动审批', row)"
-              >
-                启动审批
+                编辑
               </el-button>
             </template>
           </vxe-column>
@@ -126,9 +113,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { VxeTableInstance } from 'vxe-table'
 
-import { ElMessage } from 'element-plus'
+import { computed, ref, watch } from 'vue'
 
 import { Pagination } from '@monorepo/ui'
 
@@ -139,6 +126,15 @@ import type { ActiveProjectItem } from './mock'
 const props = defineProps<{
   rows: ActiveProjectItem[]
 }>()
+
+const emit = defineEmits<{
+  /** 表格中勾选的项目 */
+  'selection-change': [rows: ActiveProjectItem[]]
+  /** 点击行内「编辑」 */
+  edit: [row: ActiveProjectItem]
+}>()
+
+const xTable = ref<VxeTableInstance>()
 
 const current = ref(1)
 const pageSize = ref(50)
@@ -162,8 +158,17 @@ watch(
   }
 )
 
-const openAction = (action: string, row: ActiveProjectItem) => {
-  ElMessage.info(`${action}：${row.projectName}（功能建设中）`)
+/** 筛选或翻页后可见数据已变，勾选状态一并清空 */
+watch([() => props.rows, current, pageSize], () => {
+  xTable.value?.clearCheckboxRow()
+  emit('selection-change', [])
+})
+
+const handleSelectionChange = () => {
+  emit(
+    'selection-change',
+    (xTable.value?.getCheckboxRecords() ?? []) as ActiveProjectItem[]
+  )
 }
 </script>
 

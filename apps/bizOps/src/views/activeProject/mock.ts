@@ -8,6 +8,8 @@ export interface ActiveProjectItem {
   id: string
   /** 项目名称 */
   projectName: string
+  /** 项目分类，取值见 constants/projectEnums 的 PROJECT_CATEGORY_OPTIONS */
+  projectCategory: number
   /** 用户（委托方/客户单位） */
   userName: string
   /** 项目代号 */
@@ -47,6 +49,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP001',
     projectName: '智慧园区综合管控平台建设',
+    projectCategory: 1,
     userName: '航天科工集团',
     projectNumber: 'XM-2026-0137',
     owner: '李明',
@@ -66,6 +69,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP002',
     projectName: '新能源场站运维数字化',
+    projectCategory: 3,
     userName: '华源新能源',
     projectNumber: 'XM-2026-0142',
     owner: '王芳',
@@ -85,6 +89,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP003',
     projectName: '海洋观测数据服务平台',
+    projectCategory: 1,
     userName: '自然资源监测中心',
     projectNumber: 'XM-2026-0151',
     owner: '郑薇',
@@ -104,6 +109,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP004',
     projectName: '工业视觉质检产线改造',
+    projectCategory: 3,
     userName: '长风制造',
     projectNumber: 'XM-2026-0158',
     owner: '赵强',
@@ -123,6 +129,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP005',
     projectName: '轨道交通信号仿真系统',
+    projectCategory: 2,
     userName: '城市轨道交通研究院',
     projectNumber: 'XM-2026-0163',
     owner: '陈静',
@@ -142,6 +149,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP006',
     projectName: '应急指挥可视化平台',
+    projectCategory: 1,
     userName: '某市应急管理局',
     projectNumber: 'XM-2026-0170',
     owner: '周婷',
@@ -161,6 +169,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP007',
     projectName: '低空经济监测方案',
+    projectCategory: 3,
     userName: '航天测试有限公司',
     projectNumber: 'XM-2026-0176',
     owner: '孙磊',
@@ -180,6 +189,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP008',
     projectName: '装备健康状态预测',
+    projectCategory: 2,
     userName: '是是是装备公司',
     projectNumber: 'XM-2026-0183',
     owner: '刘洋',
@@ -199,6 +209,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP009',
     projectName: '卫星遥感影像处理能力建设',
+    projectCategory: 1,
     userName: '航天科技研究院',
     projectNumber: 'XM-2026-0201',
     owner: '陈静',
@@ -218,6 +229,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP010',
     projectName: '智能制造产线咨询',
+    projectCategory: 3,
     userName: '黄金开发集团',
     projectNumber: 'XM-2026-0206',
     owner: '王芳',
@@ -237,6 +249,7 @@ export const activeProjects: ActiveProjectItem[] = [
   {
     id: 'AP011',
     projectName: '海上风电运维协同',
+    projectCategory: 3,
     userName: '海源电力',
     projectNumber: 'XM-2026-0212',
     owner: '郑薇',

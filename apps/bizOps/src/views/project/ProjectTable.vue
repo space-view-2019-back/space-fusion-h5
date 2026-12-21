@@ -149,16 +149,6 @@
               >
                 编辑
               </el-button>
-              <el-button
-                type="danger"
-                link
-                size="small"
-                @click="handleDelete(row)"
-                :loading="row.deleteLoading"
-                :disabled="row.processLock"
-              >
-                删除
-              </el-button>
             </template>
           </vxe-column>
         </vxe-table>
@@ -193,17 +183,11 @@
 
 <script lang="ts" setup>
 import { getProcessDetailApi } from '@bizOps/api/process'
-import {
-  deleteProjectApi,
-  getProjectListApi,
-  ProjectListItem,
-} from '@bizOps/api/project'
+import { getProjectListApi, ProjectListItem } from '@bizOps/api/project'
 import { ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
 import { VxeTableInstance } from 'vxe-table'
 
 import { onMounted, onUnmounted, reactive, ref } from 'vue'
-
-import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Pagination } from '@monorepo/ui'
 
@@ -366,36 +350,6 @@ const handleEdit = async (row: ProjectListItem) => {
     row,
     mode: 'edit',
   })
-}
-
-/**
- * 删除项目
- */
-const handleDelete = async (row: ProjectListItem) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定删除项目【${row.projectName}】吗？`,
-      '提示',
-      {
-        type: 'warning',
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-      }
-    )
-    row.deleteLoading = true
-    const { status } = await deleteProjectApi({ dataId: row.id })
-    if (status) {
-      ElMessage.success('删除成功')
-      // 刷新表格
-      await updateTable()
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      console.error('删除项目失败:', error)
-    }
-  } finally {
-    row.deleteLoading = false
-  }
 }
 
 /**

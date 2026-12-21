@@ -1,6 +1,11 @@
 <template>
   <div class="page">
-    <SearchBar @search="handleSearch" @create="createVisible = true" />
+    <SearchBar
+      :selected-count="selectedRows.length"
+      @search="handleSearch"
+      @create="openCreate"
+      @action="handleBulkAction"
+    />
 
     <div class="stat-cards">
       <div v-for="card in statCards" :key="card.label" class="stat-card">
@@ -10,18 +15,25 @@
     </div>
 
     <div class="table-area">
-      <ProjectTable :rows="filteredRows" />
+      <ProjectTable
+        :rows="filteredRows"
+        @selection-change="selectedRows = $event"
+        @edit="openEdit"
+      />
     </div>
 
-    <CreateProjectDialog v-model:visible="createVisible" />
+    <CreateProjectDialog v-model:visible="createVisible" :row="editingRow" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import { formatAmount } from '@/utils/project'
 
+import type { BulkAction } from './bulkActions'
 import CreateProjectDialog from './CreateProjectDialog.vue'
 import { activeProjects } from './mock'
 import type { ActiveProjectItem } from './mock'
@@ -35,6 +47,28 @@ export interface ActiveProjectQuery {
 }
 
 const createVisible = ref(false)
+
+const selectedRows = ref<ActiveProjectItem[]>([])
+
+const editingRow = ref<ActiveProjectItem | null>(null)
+
+const openCreate = () => {
+  editingRow.value = null
+  createVisible.value = true
+}
+
+const openEdit = (row: ActiveProjectItem) => {
+  editingRow.value = row
+  createVisible.value = true
+}
+
+const handleBulkAction = (action: BulkAction) => {
+  if (!selectedRows.value.length) return
+  const names = selectedRows.value.map((item) => item.projectName)
+  const shown = names.slice(0, 3).join('、')
+  const suffix = names.length > 3 ? ` 等 ${names.length} 个项目` : ''
+  ElMessage.info(`${action}：${shown}${suffix}（功能建设中）`)
+}
 
 const query = reactive<ActiveProjectQuery>({
   keyword: '',
