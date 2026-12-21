@@ -1,18 +1,16 @@
 <template>
   <Dialog
     v-model:visible="visibleModel"
-    :title="dialogTitle"
+    title="关闭/转订单"
     width="480px"
     :close-on-click-modal="false"
     destroy-on-close
   >
     <div class="close-body">
       <p class="tip-text">
-        {{
-          closeType === 2
-            ? `确定将项目【${projectName}】转为订单吗？转订单后不可再填报进展。`
-            : `确定关闭项目【${projectName}】吗？关闭后不可再填报进展。`
-        }}
+        确定对项目【{{
+          projectName
+        }}】做关闭/转订单处理吗？处理后不可再填报进展。
       </p>
 
       <Form
@@ -22,8 +20,16 @@
         label-width="120px"
         label-position="left"
       >
+        <FormItem label="目前进展状态" prop="closeType">
+          <SelectV2
+            v-model="form.closeType"
+            :options="closeTypeOptions"
+            placeholder="请选择目前进展状态"
+          />
+        </FormItem>
+
         <FormItem
-          v-if="closeType === 2"
+          v-if="form.closeType === CLOSE_TYPE.ORDER"
           label="转订单金额"
           prop="transferAmount"
         >
@@ -57,14 +63,19 @@ import { computed, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance, FormRules } from 'element-plus'
 
-import { Button, Dialog, Form, FormItem, InputNumber } from '@monorepo/ui'
+import {
+  Button,
+  Dialog,
+  Form,
+  FormItem,
+  InputNumber,
+  SelectV2,
+} from '@monorepo/ui'
 
 const props = defineProps<{
   visible: boolean
   projectId?: string | number
   projectName?: string
-  /** 2-转订单 3-关闭 */
-  closeType?: ProjectCloseType
 }>()
 
 const emit = defineEmits<{
@@ -72,25 +83,39 @@ const emit = defineEmits<{
   success: []
 }>()
 
+/** 关闭类型：2-转订单 3-关闭 */
+const CLOSE_TYPE = {
+  ORDER: 2,
+  CLOSE: 3,
+} as const
+
 const visibleModel = computed({
   get: () => props.visible,
   set: (val) => emit('update:visible', val),
 })
 
-const closeType = computed<ProjectCloseType>(() => props.closeType ?? 3)
-
-const dialogTitle = computed(() =>
-  closeType.value === 2 ? '项目转订单' : '关闭项目'
-)
+/** 目前进展状态下拉选项 */
+const closeTypeOptions = [
+  { label: '关闭', value: CLOSE_TYPE.CLOSE },
+  { label: '转订单', value: CLOSE_TYPE.ORDER },
+]
 
 const ruleFormRef = ref<FormInstance>()
 const loading = ref(false)
 
-const form = ref<{ transferAmount?: number }>({
+const form = ref<{ closeType: ProjectCloseType; transferAmount?: number }>({
+  closeType: CLOSE_TYPE.CLOSE,
   transferAmount: undefined,
 })
 
 const rules = computed<FormRules>(() => ({
+  closeType: [
+    {
+      required: true,
+      message: '目前进展状态不能为空',
+      trigger: ['blur', 'change'],
+    },
+  ],
   transferAmount: [
     {
       required: true,
@@ -110,28 +135,26 @@ watch(
   () => props.visible,
   (visible) => {
     if (visible) {
-      form.value = { transferAmount: undefined }
+      form.value = { closeType: CLOSE_TYPE.CLOSE, transferAmount: undefined }
       ruleFormRef.value?.clearValidate()
     }
   }
 )
 
 const handleConfirm = async () => {
-  if (closeType.value === 2) {
-    const valid = await ruleFormRef.value?.validate().catch(() => false)
-    if (!valid) return
-  }
+  const valid = await ruleFormRef.value?.validate().catch(() => false)
+  if (!valid) return
 
   loading.value = true
   try {
+    const isOrder = form.value.closeType === CLOSE_TYPE.ORDER
     const { status } = await closeProjectApi({
       projectId: props.projectId ?? '',
-      closeType: closeType.value,
-      transferAmount:
-        closeType.value === 2 ? form.value.transferAmount : undefined,
+      closeType: form.value.closeType,
+      transferAmount: isOrder ? form.value.transferAmount : undefined,
     })
     if (status) {
-      ElMessage.success(closeType.value === 2 ? '转订单成功' : '项目已关闭')
+      ElMessage.success(isOrder ? '转订单成功' : '项目已关闭')
       visibleModel.value = false
       emit('success')
     }

@@ -3,10 +3,6 @@
     <PageHead :title="headTitle" :desc="headDesc">
       <template #actions>
         <el-button @click="reset">重置</el-button>
-        <el-button @click="openDraftDialog">
-          <el-icon class="btn-icon"><Document /></el-icon>
-          草稿
-        </el-button>
         <el-button type="primary" @click="createProject">项目创建</el-button>
         <el-button @click="openImportDialog">导入</el-button>
       </template>
@@ -92,7 +88,6 @@ import {
   PROJECT_STATUS_OPTIONS,
   PROJECT_TYPE_OPTIONS,
 } from '@bizOps/constants/projectEnums'
-import { Document } from '@element-plus/icons-vue'
 
 import { computed, reactive, ref, watch } from 'vue'
 
@@ -213,10 +208,6 @@ const createProject = () => {
   eventbus.$emit('openCreateProjectDialog', { mode: 'create' })
 }
 
-const openDraftDialog = () => {
-  eventbus.$emit('openProjectDraftDialog')
-}
-
 const openImportDialog = () => {
   eventbus.$emit('openImportProjectDialog')
 }
@@ -234,8 +225,8 @@ watch(
 .page-card {
   background: var(--fill-dark);
   border: 1px solid var(--border-dark);
-  border-radius: 10px;
-  padding: 16px 18px;
+  border-radius: 8px;
+  padding: 14px 18px 16px;
   flex-shrink: 0;
 }
 
@@ -259,9 +250,5 @@ watch(
   align-items: center;
   flex: 1;
   min-width: 0;
-}
-
-.btn-icon {
-  margin-right: 4px;
 }
 </style>

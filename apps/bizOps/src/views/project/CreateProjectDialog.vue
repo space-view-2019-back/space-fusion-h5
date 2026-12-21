@@ -106,17 +106,6 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <div class="dialog-footer__left">
-          <Button
-            v-if="mode === 'create'"
-            @click="handleSaveDraft"
-            :loading="draftLoading"
-            type="warning"
-            link
-          >
-            存为草稿
-          </Button>
-        </div>
         <div class="dialog-footer__right">
           <Button
             v-if="mode === 'view'"
@@ -180,15 +169,9 @@ import eventbus from '@/utils/eventbus'
 import { generateProjectNumber } from '@/utils/projectNumber'
 
 import { useProjectDeptOptions } from './utils/deptOptions'
-import {
-  batchDeleteLocalProjectDraft,
-  saveLocalProjectDraft,
-} from './utils/projectDraftStorage'
 import { useProjectMenu } from './utils/useProjectMenu'
 
 const mode = ref<'create' | 'edit' | 'view'>('create')
-const draftLoading = ref(false)
-const currentDraftId = ref<string>()
 
 const userStore = useUserStore()
 
@@ -328,45 +311,6 @@ const buildSubmitPayload = () => {
   }
 }
 
-const deleteDraftAfterCreate = () => {
-  const draftId = currentDraftId.value
-  if (!draftId) return
-  batchDeleteLocalProjectDraft([draftId])
-  currentDraftId.value = undefined
-}
-
-const handleSaveDraft = async () => {
-  const projectName = (form.value.projectName || '').trim()
-  if (!projectName) {
-    ElMessage.warning('请先填写项目名称')
-    return
-  }
-
-  if (projectName.length > 200) {
-    ElMessage.warning('项目名称不能超过200个字符')
-    return
-  }
-
-  draftLoading.value = true
-  try {
-    const draftId = saveLocalProjectDraft({
-      id: currentDraftId.value,
-      projectName,
-      projectData: JSON.stringify(form.value),
-      // 新建草稿标为手动；已有草稿（含导入）保留原 sourceType
-      sourceType: currentDraftId.value ? undefined : 'manual',
-    })
-    currentDraftId.value = draftId
-    ElMessage.success('草稿保存成功')
-    dialogFormVisible.value = false
-  } catch (error) {
-    console.error('草稿保存失败:', error)
-    ElMessage.error('草稿保存失败')
-  } finally {
-    draftLoading.value = false
-  }
-}
-
 /** 表单校验通过后直接创建/保存 */
 const handleConfirm = async (formEl: FormInstance | undefined) => {
   if (!formEl) return
@@ -383,13 +327,6 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
           ? await createProjectApi(payload)
           : await updateProjectApi({ ...payload, id: form.value.id! })
       if (status) {
-        if (mode.value === 'create') {
-          try {
-            deleteDraftAfterCreate()
-          } catch (error) {
-            console.error('创建成功后删除草稿失败:', error)
-          }
-        }
         ElMessage.success(mode.value === 'create' ? '创建成功' : '保存成功')
         form.value = createEmptyForm()
         dialogFormVisible.value = false
@@ -415,7 +352,6 @@ const fillFormFromDetail = (detail: Partial<ProjectFormData>) => {
 onMounted(() => {
   eventbus.$on('openCreateProjectDialog', async (data: any) => {
     mode.value = data.mode
-    currentDraftId.value = undefined
 
     // 责任部门下拉依赖部门树，未加载时先补拉
     if (!userStore.deptList?.length) {
@@ -423,13 +359,9 @@ onMounted(() => {
     }
 
     if (data.mode === 'create') {
-      // 从草稿/导入进入创建：回填草稿中的表单数据
       if (data.row) {
         fillFormFromDetail(data.row)
         delete (form.value as any).id
-        if (data.draftId) {
-          currentDraftId.value = data.draftId
-        }
       } else {
         form.value = createEmptyForm()
         form.value.projectType = defaultProjectType()

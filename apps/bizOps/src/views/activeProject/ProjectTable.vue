@@ -80,12 +80,8 @@
               {{ formatAmount(row.indirectCost) }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="approvalStatus"
-            title="立项审批"
-            min-width="110"
-          />
-          <vxe-column title="操作" width="260" fixed="right" align="center">
+          <vxe-column field="approvalStatus" title="立项审批" min-width="110" />
+          <vxe-column title="操作" width="260" fixed="right" align="left">
             <template #default="{ row }">
               <el-button
                 type="primary"
@@ -187,8 +183,9 @@ const openAction = (action: string, row: ActiveProjectItem) => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: transparent;
-  border-radius: 10px;
+  background: var(--fill-dark);
+  border: 1px solid var(--border-dark);
+  border-radius: 8px;
 }
 
 .table-container {
@@ -203,8 +200,10 @@ const openAction = (action: string, row: ActiveProjectItem) => {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-top: 8px;
   flex-shrink: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-dark);
+  background: transparent;
 }
 
 :deep(.vxe-table--body-wrapper) {

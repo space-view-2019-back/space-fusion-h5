@@ -571,9 +571,9 @@ const gridHeight = computed(() =>
 const current = ref(1)
 const pageSize = ref(20)
 const total = ref(0)
-const searchParams = ref<Partial<ContractListRequest> & { onlyFavorite?: boolean }>(
-  {}
-)
+const searchParams = ref<
+  Partial<ContractListRequest> & { onlyFavorite?: boolean }
+>({})
 
 /** 当前用户已收藏的合同 ID 集合 */
 const favoriteContractIds = ref<Set<string>>(new Set())
@@ -1261,152 +1261,152 @@ const gridOptions = computed<VxeGridProps>(() => {
   const favoriteIds = favoriteContractIds.value
 
   return {
-  border: 'none',
-  stripe: true,
-  showOverflow: true,
-  showHeaderOverflow: true,
-  height: gridHeight.value,
-  autoResize: true,
-  data: tableData.value,
-  rowConfig: {
-    isCurrent: true,
-    isHover: true,
-    useKey: true,
-    height: 40,
-  },
-  rowClassName: ({ row }: { row: ContractListItem }) =>
-    favoriteIds.has(String(row.id)) ? 'favorite-row' : '',
-  columnConfig: { resizable: true },
-  scrollY: { enabled: true, gt: 0 },
-  loading: tableLoading.value,
-  sortConfig: { trigger: 'cell' },
-  expandConfig: onlyFavorite.value
-    ? {
-        trigger: 'cell' as const,
-        lazy: true,
-        loadMethod: async ({ row }: { row: ContractListItem }) => {
-          // 收藏列表字段较少，展开时补拉合同详情以展示标的与节点
-          if (row.subjectList && row.subjectList.length > 0) return
-          if (!row.id) return
-          try {
-            const { status, info } = await getContractDetailApi(row.id)
-            if (status && info) {
-              Object.assign(row, {
-                ...info,
-                subjectList: info.subjectList || [],
-              })
+    border: 'none',
+    stripe: true,
+    showOverflow: true,
+    showHeaderOverflow: true,
+    height: gridHeight.value,
+    autoResize: true,
+    data: tableData.value,
+    rowConfig: {
+      isCurrent: true,
+      isHover: true,
+      useKey: true,
+      height: 40,
+    },
+    rowClassName: ({ row }: { row: ContractListItem }) =>
+      favoriteIds.has(String(row.id)) ? 'favorite-row' : '',
+    columnConfig: { resizable: true },
+    scrollY: { enabled: true, gt: 0 },
+    loading: tableLoading.value,
+    sortConfig: { trigger: 'cell' },
+    expandConfig: onlyFavorite.value
+      ? {
+          trigger: 'cell' as const,
+          lazy: true,
+          loadMethod: async ({ row }: { row: ContractListItem }) => {
+            // 收藏列表字段较少，展开时补拉合同详情以展示标的与节点
+            if (row.subjectList && row.subjectList.length > 0) return
+            if (!row.id) return
+            try {
+              const { status, info } = await getContractDetailApi(row.id)
+              if (status && info) {
+                Object.assign(row, {
+                  ...info,
+                  subjectList: info.subjectList || [],
+                })
+              }
+            } catch (error) {
+              console.error('展开收藏合同详情失败:', error)
             }
-          } catch (error) {
-            console.error('展开收藏合同详情失败:', error)
-          }
+          },
+        }
+      : {
+          trigger: 'cell' as const,
         },
-      }
-    : {
-        trigger: 'cell' as const,
+    align: 'left',
+    headerAlign: 'left',
+    size: 'mini',
+    columns: [
+      {
+        type: 'expand',
+        title: '序号',
+        width: 80,
+        fixed: 'left',
+        slots: { content: 'expand_content', default: 'expand_seq' },
       },
-  align: 'left',
-  headerAlign: 'left',
-  size: 'mini',
-  columns: [
-    {
-      type: 'expand',
-      title: '序号',
-      width: 80,
-      fixed: 'left',
-      slots: { content: 'expand_content', default: 'expand_seq' },
-    },
-    {
-      field: 'favorite',
-      title: '',
-      width: 44,
-      fixed: 'left',
-      align: 'center',
-      slots: { default: 'favorite' },
-    },
-    {
-      field: 'projectNames',
-      title: '项目名称',
-      minWidth: 200,
-      slots: { default: 'projectNames' },
-    },
-    {
-      field: 'deptldList',
-      title: '所属部门',
-      minWidth: 160,
-      slots: { default: 'departments' },
-    },
-    {
-      field: 'projectNumbers',
-      title: '项目编号',
-      minWidth: 160,
-      slots: { default: 'projectNumbers' },
-    },
-    {
-      field: 'contractName',
-      title: '合同名称',
-      minWidth: 200,
-      slots: { default: 'contractName' },
-    },
-    {
-      field: 'contractNumber',
-      title: '合同编号',
-      minWidth: 150,
-      slots: { default: 'contractNumber' },
-    },
-    { field: 'counterpartyUnit', title: '对方单位', minWidth: 150 },
-    {
-      field: 'taxTotalAmount',
-      title: '总含税金额(万)',
-      minWidth: 130,
-      slots: { default: 'totalAmountIncludingTax' },
-    },
-    {
-      field: 'taxRates',
-      title: '税率',
-      minWidth: 80,
-      slots: { default: 'taxRates' },
-    },
-    {
-      field: 'contractNature',
-      title: '合同类型',
-      minWidth: 110,
-      slots: { default: 'contractNature' },
-    },
-    { field: 'signingDate', title: '签约日期', minWidth: 120 },
-    {
-      field: 'contractHandlerId',
-      title: '经办人',
-      minWidth: 100,
-      slots: { default: 'contractHandlerId' },
-    },
-    { field: 'procurementMethod', title: '采购方式', minWidth: 110 },
-    {
-      field: 'taxValidNodeAmount',
-      title: '累计收/付(万)',
-      minWidth: 120,
-      slots: { default: 'taxValidNodeAmount' },
-    },
-    {
-      field: 'accumulatedRatio',
-      title: '累计比例',
-      minWidth: 100,
-      slots: { default: 'accumulatedRatio' },
-    },
-    {
-      field: 'systemNode',
-      title: '读取计划',
-      minWidth: 90,
-      slots: { default: 'systemNode' },
-    },
-    {
-      title: '操作',
-      width: 220,
-      fixed: 'right',
-      align: 'center',
-      slots: { default: 'action' },
-    },
-  ],
-}
+      {
+        field: 'favorite',
+        title: '',
+        width: 44,
+        fixed: 'left',
+        align: 'center',
+        slots: { default: 'favorite' },
+      },
+      {
+        field: 'projectNames',
+        title: '项目名称',
+        minWidth: 200,
+        slots: { default: 'projectNames' },
+      },
+      {
+        field: 'deptldList',
+        title: '所属部门',
+        minWidth: 160,
+        slots: { default: 'departments' },
+      },
+      {
+        field: 'projectNumbers',
+        title: '项目编号',
+        minWidth: 160,
+        slots: { default: 'projectNumbers' },
+      },
+      {
+        field: 'contractName',
+        title: '合同名称',
+        minWidth: 200,
+        slots: { default: 'contractName' },
+      },
+      {
+        field: 'contractNumber',
+        title: '合同编号',
+        minWidth: 150,
+        slots: { default: 'contractNumber' },
+      },
+      { field: 'counterpartyUnit', title: '对方单位', minWidth: 150 },
+      {
+        field: 'taxTotalAmount',
+        title: '总含税金额(万)',
+        minWidth: 130,
+        slots: { default: 'totalAmountIncludingTax' },
+      },
+      {
+        field: 'taxRates',
+        title: '税率',
+        minWidth: 80,
+        slots: { default: 'taxRates' },
+      },
+      {
+        field: 'contractNature',
+        title: '合同类型',
+        minWidth: 110,
+        slots: { default: 'contractNature' },
+      },
+      { field: 'signingDate', title: '签约日期', minWidth: 120 },
+      {
+        field: 'contractHandlerId',
+        title: '经办人',
+        minWidth: 100,
+        slots: { default: 'contractHandlerId' },
+      },
+      { field: 'procurementMethod', title: '采购方式', minWidth: 110 },
+      {
+        field: 'taxValidNodeAmount',
+        title: '累计收/付(万)',
+        minWidth: 120,
+        slots: { default: 'taxValidNodeAmount' },
+      },
+      {
+        field: 'accumulatedRatio',
+        title: '累计比例',
+        minWidth: 100,
+        slots: { default: 'accumulatedRatio' },
+      },
+      {
+        field: 'systemNode',
+        title: '读取计划',
+        minWidth: 90,
+        slots: { default: 'systemNode' },
+      },
+      {
+        title: '操作',
+        width: 220,
+        fixed: 'right',
+        align: 'left',
+        slots: { default: 'action' },
+      },
+    ],
+  }
 })
 </script>
 
@@ -1537,7 +1537,9 @@ const gridOptions = computed<VxeGridProps>(() => {
   box-shadow: inset 3px 0 0 #f59e0b;
 }
 
-:deep(.vxe-table--stripe .vxe-body--row.favorite-row.row--stripe > .vxe-body--column),
+:deep(
+  .vxe-table--stripe .vxe-body--row.favorite-row.row--stripe > .vxe-body--column
+),
 :deep(
   .vxe-table--fixed-left-wrapper
     .vxe-body--row.favorite-row.row--stripe

@@ -54,9 +54,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
-
 import { PROJECT_STATUS_OPTIONS } from '@bizOps/constants/projectEnums'
+
+import { reactive } from 'vue'
 
 import PageHead from '@/components/PageHead.vue'
 
@@ -94,8 +94,8 @@ const reset = () => {
 .page-card {
   background: var(--fill-dark);
   border: 1px solid var(--border-dark);
-  border-radius: 10px;
-  padding: 16px 18px;
+  border-radius: 8px;
+  padding: 14px 18px 16px;
   flex-shrink: 0;
 }
 

@@ -67,7 +67,11 @@
               {{ formatAmountOrDash(row.orderAmount) }}
             </template>
           </vxe-column>
-          <vxe-column field="currentProgress" title="当期主要进展" min-width="200">
+          <vxe-column
+            field="currentProgress"
+            title="当期主要进展"
+            min-width="200"
+          >
             <template #default="{ row }">
               {{ textOrDash(row.currentProgress) }}
             </template>
@@ -104,23 +108,15 @@
               {{ formatAmountOrDash(totalCost(row)) }}
             </template>
           </vxe-column>
-          <vxe-column title="操作" width="320" fixed="right" align="center">
+          <vxe-column title="操作" width="300" fixed="right" align="left">
             <template #default="{ row }">
               <el-button
-                type="primary"
-                link
-                size="small"
-                @click="handleView(row)"
-              >
-                查看
-              </el-button>
-              <el-button
+                v-if="row.processId"
                 type="success"
                 link
                 size="small"
                 @click="handleApprovalDetail(row)"
                 :loading="row.approvalDetailLoading"
-                v-if="row.processId"
               >
                 审批详情
               </el-button>
@@ -128,36 +124,22 @@
                 type="primary"
                 link
                 size="small"
-                @click="handleVersionList(row, VersionTypeEnum.PROJECT_INFO)"
-                :loading="row.versionDetailLoading"
+                @click="handleReportProgress(row)"
+                :disabled="!isInProgress(row)"
+                :title="isInProgress(row) ? '' : '仅推进中的项目可填报进展'"
               >
-                版本列表
+                填报进展
               </el-button>
               <el-button
-                v-if="isDevelopmentProject(row)"
                 type="warning"
                 link
                 size="small"
-                @click="handleApplyEstablished(row)"
+                @click="handleCloseOrder(row)"
+                :disabled="!isInProgress(row)"
+                :title="isInProgress(row) ? '' : '仅推进中的项目可关闭或转订单'"
               >
-                转立项
+                关闭/转订单
               </el-button>
-              <el-dropdown
-                v-if="isInProgress(row)"
-                trigger="click"
-                @command="(command) => handleRowCommand(command, row)"
-              >
-                <el-button type="primary" link size="small">更多</el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item command="progress">
-                      填报进展
-                    </el-dropdown-item>
-                    <el-dropdown-item command="order">转订单</el-dropdown-item>
-                    <el-dropdown-item command="close">关闭</el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
               <el-button
                 type="primary"
                 link
@@ -193,16 +175,10 @@
       </div>
     </div>
 
-    <ProjectDetailDialog
-      v-model:visible="detailDialogVisible"
-      :project-id="detailProjectId"
-      :preview="detailPreview"
-    />
     <CloseProjectDialog
       v-model:visible="closeDialogVisible"
       :project-id="closeTarget.id"
       :project-name="closeTarget.name"
-      :close-type="closeTarget.closeType"
       @success="updateTable"
     />
     <ProjectProgressDialog
@@ -212,21 +188,14 @@
       @success="updateTable"
     />
     <ApprovalDetailDialog />
-    <VersionListDialog />
   </div>
 </template>
 
 <script lang="ts" setup>
-import {
-  getDataVersionListApi,
-  VersionTypeEnum,
-} from '@bizOps/api/data-version'
 import { getProcessDetailApi } from '@bizOps/api/process'
 import {
-  applyEstablishedProjectApi,
   deleteProjectApi,
   getProjectListApi,
-  ProjectCloseType,
   ProjectListItem,
 } from '@bizOps/api/project'
 import { ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
@@ -244,12 +213,10 @@ import { formatAmountOrDash, textOrDash } from '@/utils/project'
 
 import ApprovalDetailDialog from './ApprovalDetailDialog.vue'
 import CloseProjectDialog from './CloseProjectDialog.vue'
-import ProjectDetailDialog from './ProjectDetailDialog.vue'
 import { formatProjectStatus } from './projectFieldDisplay'
 import ProjectProgressDialog from './ProjectProgressDialog.vue'
 import { useDeptOptions } from './utils/deptOptions'
 import { useProjectMenu } from './utils/useProjectMenu'
-import VersionListDialog from './VersionListDialog.vue'
 
 const userStore = useUserStore()
 const xTable = ref<VxeTableInstance>()
@@ -281,11 +248,10 @@ onMounted(async () => {
       searchParams.projectCategory = val.projectCategory ?? null
       searchParams.projectStatus = val.projectStatus ?? null
       searchParams.projectLeaderId = val.projectLeaderId ?? null
-      current.value = 1
     } else if (typeof val === 'string') {
       searchParams.projectQuery = val
-      current.value = 1
     }
+    current.value = 1
     await updateTable()
   })
   await updateTable()
@@ -360,36 +326,6 @@ const handleApprovalDetail = async (row: any) => {
   }
 }
 
-const handleVersionList = async (
-  row: ProjectListItem | any,
-  versionType: VersionTypeEnum
-) => {
-  row.versionDetailLoading = true
-  try {
-    const { status, info } = await getDataVersionListApi({
-      dataId: row.id,
-      current: 1,
-      size: 10,
-    })
-    if (status) {
-      eventbus.$emit('openVersionListDialog', {
-        id: row.id,
-        info: info,
-        versionType,
-      })
-    }
-  } catch (error) {
-    console.error('获取版本详情失败:', error)
-  } finally {
-    row.versionDetailLoading = false
-  }
-}
-
-/** 开拓项目（projectType=1）才允许转立项 */
-const isDevelopmentProject = (row: ProjectListItem) => {
-  return Number(row.projectType) === 1
-}
-
 /** 推进中（projectStatus=1）的项目才允许填报进展 / 转订单 / 关闭 */
 const isInProgress = (row: ProjectListItem) => {
   return Number(row.projectStatus) === 1
@@ -400,13 +336,12 @@ const closeDialogVisible = ref(false)
 const closeTarget = reactive({
   id: '' as string | number,
   name: '',
-  closeType: 3 as ProjectCloseType,
 })
 
-const handleClose = (row: ProjectListItem, closeType: ProjectCloseType) => {
+/** 打开关闭/转订单弹窗 */
+const handleCloseOrder = (row: ProjectListItem) => {
   closeTarget.id = row.id
   closeTarget.name = row.projectName || ''
-  closeTarget.closeType = closeType
   closeDialogVisible.value = true
 }
 
@@ -421,61 +356,6 @@ const handleReportProgress = (row: ProjectListItem) => {
   progressTarget.id = row.id
   progressTarget.name = row.projectName || ''
   progressDialogVisible.value = true
-}
-
-/** 「更多」下拉命令分发 */
-const handleRowCommand = (command: string, row: ProjectListItem) => {
-  if (command === 'progress') {
-    handleReportProgress(row)
-    return
-  }
-  if (command === 'order') {
-    handleClose(row, 2)
-    return
-  }
-  if (command === 'close') {
-    handleClose(row, 3)
-  }
-}
-
-/**
- * 开拓转立项
- */
-const handleApplyEstablished = async (row: ProjectListItem) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定将项目【${row.projectName}】转为立项项目吗？`,
-      '提示',
-      {
-        type: 'warning',
-        confirmButtonText: '同意',
-        cancelButtonText: '取消',
-      }
-    )
-    const { status } = await applyEstablishedProjectApi(row.id)
-    if (status) {
-      ElMessage.success('转立项成功')
-      await updateTable()
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      console.error('转立项失败:', error)
-    }
-  }
-}
-
-// 项目详情弹窗
-const detailDialogVisible = ref(false)
-const detailProjectId = ref<string | number>('')
-const detailPreview = ref<ProjectListItem | null>(null)
-
-/**
- * 查看项目详情
- */
-const handleView = (row: ProjectListItem) => {
-  detailPreview.value = row
-  detailProjectId.value = row.id
-  detailDialogVisible.value = true
 }
 
 /**
@@ -573,8 +453,9 @@ const formatDateTime = (dateTime: string) => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: transparent;
-  border-radius: 10px;
+  background: var(--fill-dark);
+  border: 1px solid var(--border-dark);
+  border-radius: 8px;
 }
 
 .table-container {
@@ -589,8 +470,10 @@ const formatDateTime = (dateTime: string) => {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-top: 8px;
   flex-shrink: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-dark);
+  background: transparent;
 }
 
 :deep(.vxe-table--body-wrapper) {

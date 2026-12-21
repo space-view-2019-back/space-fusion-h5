@@ -1,4 +1,10 @@
+import type {
+  ProjectBatchSaveRowDTO,
+  ProjectImportRowVO,
+} from '@/api/generated/sat-biz-ops'
 import request from '@/utils/request'
+
+export type { ProjectBatchSaveRowDTO, ProjectImportRowVO }
 
 /**
  * 获取项目下拉选项，local 为 true 时仅返回本地项目
@@ -61,46 +67,34 @@ export function deleteProjectApi(data: {
 }
 
 /**
- * 开拓转立项（projectType：1-开拓项目 → 2-立项项目）
- */
-export function applyEstablishedProjectApi(
-  projectId: string | number
-): Promise<ResponseData<boolean>> {
-  return request.postJson('/space-fusion-biz-ops/project/applyEstablished', {
-    projectId: String(projectId),
-  })
-}
-
-/**
- * 项目导入解析行（与后端 ProjectImportRowVO 对齐）
- * 解析模板按行返回字段，前端写入草稿；不落库。
- */
-export interface ProjectImportRowVO {
-  /** Excel 行号 */
-  rowNum?: number
-  /** 项目名称 */
-  projectName?: string
-  /** 项目分类：1-型号 2-单机产品销售 3-协外 4-预先研究 5-自主研发 */
-  projectCategory?: string | number
-  /** 用户，委托方/客户单位名称 */
-  userName?: string
-  /** 项目负责人姓名，模板填写的真实姓名原文 */
-  projectLeaderName?: string
-  /** 用户初步诉求 */
-  userInitialDemand?: string
-  /** 项目类型：1-开拓项目，2-立项项目 */
-  projectType?: string | number
-}
-
-/**
- * 导入项目（上传 Excel/CSV），返回解析行列表用于填充草稿
+ * 导入项目（上传 Excel/CSV），后端只解析不落库
+ * type 指定本次导入的项目类型（1-市场开拓，2-在研），不传则按模板「项目类型」列逐行取值
  */
 export function importProjectApi(
-  file: File
+  file: File,
+  type: number
 ): Promise<ResponseData<ProjectImportRowVO[]>> {
   const formData = new FormData()
   formData.append('file', file)
-  return request.postFile('/space-fusion-biz-ops/project/import', formData)
+  return request.postFile(
+    `/space-fusion-biz-ops/project/import?type=${type}`,
+    formData
+  )
+}
+
+/**
+ * 批量保存项目行
+ * type 指定本次保存的项目类型（1-市场开拓，2-在研），不传则按行内项目类型逐行处理
+ * 后端为整批原子：任一行校验不通过则整批不保存，返回保存后的项目 ID 列表
+ */
+export function batchSaveProjectApi(
+  rows: ProjectBatchSaveRowDTO[],
+  type: number
+): Promise<ResponseData<string[]>> {
+  return request.postJson(
+    `/space-fusion-biz-ops/project/batchSave?type=${type}`,
+    rows
+  )
 }
 
 /**

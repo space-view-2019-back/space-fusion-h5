@@ -9,7 +9,7 @@
   >
     <div class="import-body">
       <p class="tip-text">
-        上传项目模板文件后，解析结果将写入草稿箱，请在草稿中编辑并手动提交。
+        上传项目模板文件后，后端解析并直接保存到项目列表；模板里没有的字段保持为空。
       </p>
       <UploadList
         v-model:file-list="fileList"
@@ -22,40 +22,46 @@
 
     <template #footer>
       <Button @click="handleClose">取消</Button>
-      <Button type="primary" :loading="loading" @click="handleConfirm">
-        确定
+      <Button type="primary" :loading="importing" @click="handleImport">
+        导入
       </Button>
     </template>
   </Dialog>
 </template>
 
 <script setup lang="ts">
-import {
-  importProjectApi,
-  ProjectFormData,
-  ProjectImportRowVO,
-} from '@bizOps/api/project'
-import {
-  getProjectEnumValue,
-  PROJECT_CATEGORY_OPTIONS,
-  PROJECT_TYPE_OPTIONS,
-} from '@bizOps/constants/projectEnums'
-import { useUserStore } from '@common/store'
+import { batchSaveProjectApi, importProjectApi } from '@bizOps/api/project'
+import { PROJECT_TYPE_CODE } from '@bizOps/constants/projectEnums'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage, type UploadUserFile } from 'element-plus'
 
 import { Button, Dialog, UploadList } from '@monorepo/ui'
 
+import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
-import { saveLocalProjectDraft } from './utils/projectDraftStorage'
+import { useProjectDeptOptions } from './utils/deptOptions'
+import {
+  buildDeptIdByNameMap,
+  buildUserIdByNameMap,
+  mapImportRows,
+  SkippedImportRow,
+} from './utils/projectImport'
+import { useProjectMenu } from './utils/useProjectMenu'
 
 const userStore = useUserStore()
+const { getDeptIdByUser } = useProjectDeptOptions()
+const projectMenu = useProjectMenu()
+
+/** 导入的项目类型：所在菜单决定，市场开拓页导入为开拓项目 */
+const projectType = computed(
+  () => projectMenu.value?.projectType ?? PROJECT_TYPE_CODE.EXPLORE
+)
 
 const dialogVisible = ref(false)
-const loading = ref(false)
+const importing = ref(false)
 const fileList = ref<UploadUserFile[]>([])
 
 const handleClose = () => {
@@ -63,98 +69,77 @@ const handleClose = () => {
   fileList.value = []
 }
 
-/** 按姓名匹配用户 ID（用户树叶子节点） */
-const resolveUserIdByName = (name?: string): string => {
-  const keyword = (name || '').trim()
-  if (!keyword) return ''
-
-  const stack = [...(userStore.userList as any[])]
-  while (stack.length) {
-    const node = stack.pop()
-    if (!node) continue
-    if (Array.isArray(node.children) && node.children.length) {
-      stack.push(...node.children)
-      continue
-    }
-    if (String(node.label || '').trim() === keyword) {
-      return String(node.value ?? '')
-    }
-  }
-  return ''
-}
-
-/** 导入行 → 项目表单草稿数据 */
-const mapImportRowToFormData = (row: ProjectImportRowVO): ProjectFormData => {
-  // Excel 填中文 label（或数字 code）→ 枚举 value，供下拉回显
-  const projectCategory = getProjectEnumValue(
-    PROJECT_CATEGORY_OPTIONS,
-    row.projectCategory
+/** 未导入行的原因文案 */
+const describeSkipped = (skipped: SkippedImportRow[]) => {
+  const details = skipped
+    .slice(0, 3)
+    .map(
+      (item) =>
+        `第 ${item.rowNum ?? '-'} 行${item.projectName ? `（${item.projectName}）` : ''}缺少${item.missing.join('、')}`
+    )
+  const rest = skipped.length - details.length
+  return (
+    details.join('；') + (rest > 0 ? `；另有 ${rest} 行同样缺少必填字段` : '')
   )
-  const projectType = getProjectEnumValue(PROJECT_TYPE_OPTIONS, row.projectType)
-
-  return {
-    projectName: (row.projectName || '').trim(),
-    projectNumber: '',
-    projectType: projectType as unknown as number,
-    projectCategory: projectCategory as unknown as number,
-    userName: (row.userName || '').trim(),
-    projectLeaderId: resolveUserIdByName(row.projectLeaderName),
-    // 责任部门需在创建时人工选择
-    responsibleDeptId: '',
-    userInitialDemand: (row.userInitialDemand || '').trim(),
-    // 保留姓名原文，便于负责人未匹配时人工核对
-    projectLeaderName: (row.projectLeaderName || '').trim(),
-  } as ProjectFormData
 }
 
-const handleConfirm = async () => {
-  if (!fileList.value.length) {
+/** 解析模板并直接落库，导入的项目随即出现在项目列表 */
+const handleImport = async () => {
+  const file = fileList.value[0]?.raw
+  if (!file) {
     ElMessage.warning('请上传文件')
     return
   }
 
-  const file = fileList.value[0]?.raw
-  if (!file) {
-    ElMessage.warning('请重新选择文件')
-    return
-  }
-
-  loading.value = true
+  importing.value = true
   try {
     if (!userStore.userList?.length) {
       await userStore.getUserListAndMap()
     }
+    if (!userStore.deptList?.length) {
+      await userStore.getDeptList()
+    }
 
-    const { status, info } = await importProjectApi(file)
+    const { status, info } = await importProjectApi(file, projectType.value)
     if (!status) return
 
-    const rows = Array.isArray(info) ? info : []
-    if (!rows.length) {
+    const importRows = Array.isArray(info) ? info : []
+    if (!importRows.length) {
       ElMessage.warning('未解析到可导入的项目数据')
       return
     }
 
-    let savedCount = 0
-    rows.forEach((row, index) => {
-      const formData = mapImportRowToFormData(row)
-      const projectName =
-        formData.projectName || `导入项目_行${row.rowNum ?? index + 1}`
-      formData.projectName = projectName
-      saveLocalProjectDraft({
-        projectName,
-        projectData: JSON.stringify(formData),
-        sourceType: 'import',
-      })
-      savedCount += 1
+    const { rows, skipped } = mapImportRows(importRows, projectType.value, {
+      userIdByName: buildUserIdByNameMap(userStore.userList as any[]),
+      deptIdByName: buildDeptIdByNameMap(userStore.deptList as any[]),
+      deptIdByUser: getDeptIdByUser,
     })
 
-    ElMessage.success(`已导入 ${savedCount} 条项目到草稿箱`)
+    if (!rows.length) {
+      ElMessage.warning(`没有可导入的数据行：${describeSkipped(skipped)}`)
+      return
+    }
+
+    const { status: saved, info: savedIds } = await batchSaveProjectApi(
+      rows,
+      projectType.value
+    )
+    if (!saved) return
+
+    const savedCount = Array.isArray(savedIds) ? savedIds.length : rows.length
+    ElMessage.success(`已导入 ${savedCount} 条项目`)
+    if (skipped.length) {
+      ElMessage.warning(
+        `${skipped.length} 行未导入：${describeSkipped(skipped)}`
+      )
+    }
+
     handleClose()
-    eventbus.$emit('openProjectDraftDialog')
+    eventbus.$emit('searchProject')
   } catch (error) {
     console.error('导入项目失败:', error)
   } finally {
-    loading.value = false
+    importing.value = false
   }
 }
 

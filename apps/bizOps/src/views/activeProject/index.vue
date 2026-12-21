@@ -23,11 +23,10 @@ import { computed, reactive, ref } from 'vue'
 import { formatAmount } from '@/utils/project'
 
 import CreateProjectDialog from './CreateProjectDialog.vue'
+import { activeProjects } from './mock'
+import type { ActiveProjectItem } from './mock'
 import ProjectTable from './ProjectTable.vue'
 import SearchBar from './SearchBar.vue'
-import { activeProjects } from './mock'
-
-import type { ActiveProjectItem } from './mock'
 
 export interface ActiveProjectQuery {
   keyword: string
@@ -71,10 +70,22 @@ const statCards = computed(() => {
     rows.reduce((total, item) => total + pick(item), 0)
 
   return [
-    { label: '合同总金额(万元)', value: formatAmount(sum((i) => i.contractAmount)) },
-    { label: '年度计划回款(万元)', value: formatAmount(sum((i) => i.planAmount)) },
-    { label: '已回款(万元)', value: formatAmount(sum((i) => i.receivedAmount)) },
-    { label: '到期应收款(万元)', value: formatAmount(sum((i) => i.overdueAmount)) },
+    {
+      label: '合同总金额(万元)',
+      value: formatAmount(sum((i) => i.contractAmount)),
+    },
+    {
+      label: '年度计划回款(万元)',
+      value: formatAmount(sum((i) => i.planAmount)),
+    },
+    {
+      label: '已回款(万元)',
+      value: formatAmount(sum((i) => i.receivedAmount)),
+    },
+    {
+      label: '到期应收款(万元)',
+      value: formatAmount(sum((i) => i.overdueAmount)),
+    },
   ]
 })
 </script>
@@ -83,7 +94,8 @@ const statCards = computed(() => {
 .page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  width: 100%;
   height: 100%;
   min-height: 0;
   overflow: hidden;
